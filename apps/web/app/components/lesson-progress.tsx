@@ -43,15 +43,10 @@ function topOf(start: HTMLElement): number {
 function fitEndSpace(last: HTMLElement) {
   const shell = last.closest<HTMLElement>(".lesson-shell");
   if (!shell) return;
-  const box = shell.getBoundingClientRect();
-  const style = getComputedStyle(shell);
-  // The desktop layout zooms the lesson (styles.css): measurements come in
-  // screen pixels, the padding in the shell's own. This is screen per own.
-  const scale = box.height / parseFloat(style.height) || 1;
   // Where the lesson's content ends: the shell's bottom edge, less its padding.
-  const contentEnd = box.bottom - (parseFloat(style.paddingBottom) || 0) * scale;
+  const contentEnd = shell.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(shell).paddingBottom) || 0);
   const below = contentEnd - topOf(last);
-  shell.style.setProperty("--lesson-end-space", `${Math.max(0, window.innerHeight - below) / scale}px`);
+  shell.style.setProperty("--lesson-end-space", `${Math.max(0, window.innerHeight - below)}px`);
 }
 
 /**

@@ -49,21 +49,11 @@ describe("the stylesheet", () => {
     }
   });
 
-  it("scales the page under the topbar to three-quarters, with quotations back at full size", () => {
-    const zoomOf = (target: RegExp) =>
-      declarationsFor(target).flatMap((declarations) =>
-        Array.from(declarations.matchAll(/(?:^|[\s;])zoom\s*:\s*([\d.]+|var\(--quote-zoom\))/g), (match) =>
-          Number(match[1].startsWith("var(") ? declarations.match(/--quote-zoom\s*:\s*([\d.]+)/)?.[1] : match[1]),
-        ),
-      );
-
-    const [page] = zoomOf(/^\.lesson-shell$/);
-    expect(page).toBe(0.75);
-    for (const quotation of [/^\.lesson-quote$/, /^\.dictionary-examples$/]) {
-      expect(zoomOf(quotation)).toHaveLength(1);
-      expect(page * zoomOf(quotation)[0]).toBeCloseTo(1, 3);
-    }
-    expect(zoomOf(/^\.topbar$/)).toEqual([]);
+  it("sets real sizes, with no CSS zoom anywhere", () => {
+    // Zoom made a rule's numbers differ from what renders and distorted
+    // viewport units (#102): every size is written as it shows on screen.
+    expect(styles).not.toMatch(/(?:^|[\s;{])zoom\s*:/);
+    expect(styles).not.toMatch(/--quote-zoom/);
   });
 
   it("crossfades mapped tokens in both states without changing their weight", () => {
