@@ -59,6 +59,12 @@ shows whole. Keep the marker before the introduction, never between the
 introduction and the display, and with no other display or divider between it
 and the display it belongs to.
 
+To add a stop of your own anywhere, as for a note that opens with prose, put
+`<ChapterMark marker="※" />` on its own line where the stop should begin. The
+strip shows the marker character in reading order, and the jump puts the end
+of the element just above the mark at the top of the screen, as for
+`<ChapterStart />`. Nothing shows on the page.
+
 
 ## The components
 
@@ -167,6 +173,10 @@ by that fraction of its size, positive to the right and negative to the left,
 as in `nudge="0.03"` or `nudge="-0.02"`; its captions stay where they are. The
 build accepts values between -0.5 and 0.5.
 
+Add a bare `unlisted` to a `<CharacterFocus>` with children to show the row
+without counting its characters as displayed by the lesson, so the dictionary
+does not link them to it.
+
 A single illustrated child works too. Give each picture its local forms filename
 and a short English description. Register its source under that exact name in
 `formSources`. The picture links to its source and uses the surrounding ink.
@@ -218,6 +228,14 @@ position; it may appear once and is not added automatically. Within a
 `FormRow`, blank lines and indentation are ignored. Filenames keep the usual extension rules, and
 `glyph:X` still displays a text form. Use body rows instead of `historical`
 and `forms`; the existing prop form keeps its automatic balanced layout.
+A current form listed in `app/content/forms/redrawn-glyphs.ts` is drawn from
+its picture in `public/forms/`, over the real character as transparent text,
+wherever it is the current form. 眞 is ZenKai's 眞 with its 匕 at 65%, since
+no free font draws it well.
+
+Add `font="wenkai"` to draw the current form in LXGW WenKai instead of
+TW-Kai, for a character TW-Kai draws out of style (its 眞 is lighter and
+stiffer than its 主 or 丹).
 `FormRow` takes no attributes and must be directly inside `CharacterForms`.
 The original body shorthand (one row per source line, without `FormRow`)
 also works, but cannot be mixed with explicit rows in the same component.
@@ -348,6 +366,29 @@ When the font draws two parts as separate shapes, as TW-Kai does for 蒜, the
 file only groups whole shapes. Where a shape crosses between parts it has to be
 cut by hand, as for the strokes of 示. Record how a file was made in its
 `notes`.
+
+### Historical forms in parts
+
+A picture in `<CharacterForms>` can be drawn in parts in the same way. Add
+`apps/web/app/content/form-parts/<picture name>.json`, named after the picture
+in `public/forms/`, with its `viewBox`, the `transform` of the picture's `<g>`,
+and its shapes grouped under each part's name. The shapes are the picture's own
+SVG paths, copied unchanged (a test checks this), so the parts line up with it.
+Here a part's name may be a word, and `"red": ["cinnabar"]` makes the named
+parts, and the words linked to them, turn red while lit instead of ink.
+`"quiet": true` drops the cues: parts and words rest in ink with their usual
+cursor, and the source link shows no tooltip (it still opens the source), so
+only a tone shows, as a hidden extra. Words between two drawings in parts link to both,
+so pointing at a part on one side lights the same-named parts on the other. The picture is then drawn as an inline SVG
+instead of a mask, and `<PartWords>` in the blocks before or after the
+`<CharacterForms>` light its parts as above. Pick or cut the shapes so each part
+is whole shapes; potrace joins strokes that touch.
+
+```mdx
+<CharacterForms description="…" layout="liushutong-丹-v2-n93-L2" />
+
+They represent the <PartWords part="crucible">crucible</PartWords> of the Taoist alchemists, with <PartWords part="cinnabar">cinnabar</PartWords> in it.
+```
 
 ## Stroke outlines
 

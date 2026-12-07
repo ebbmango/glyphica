@@ -29,6 +29,11 @@ describe("remarkLessonCharacters", () => {
     );
   });
 
+  it("leaves out the characters of an unlisted row, which is written bare", async () => {
+    expect(await displayed('<CharacterFocus character="二" />\n\n<CharacterFocus size="small" unlisted>\n  <FocusItem character="上" />\n</CharacterFocus>')).toEqual(["二"]);
+    await expect(displayed('<CharacterFocus unlisted="yes">\n  <FocusItem character="上" />\n</CharacterFocus>')).rejects.toThrow("writes unlisted bare");
+  });
+
   it("rejects ambiguous, empty or expression-based focus groups", async () => {
     await expect(displayed('<CharacterFocus character="二" characters="二 上" />')).rejects.toThrow("uses either character or characters, not both");
     for (const prop of ['characters=" "', 'characters={"二 上"}']) {
@@ -95,6 +100,8 @@ describe("remarkLessonCharacters", () => {
     expect(await displayed('<CharacterFocus character="蒜" parts />\n\nThe <PartWords part="艸">*vegetable*</PartWords> called <PartWords part="祘">*suàn*</PartWords>.')).toEqual(["蒜"]);
     await expect(displayed('<CharacterFocus character="蒜" parts />\n\nThe <PartWords part="木">tree</PartWords>.')).rejects.toThrow("<PartWords> names 木; it must name one of 艸 祘");
     await expect(displayed('The <PartWords part="艸">vegetable</PartWords>.')).rejects.toThrow("in this lesson");
+    expect(await displayed('<CharacterForms description="Old 丹" layout="liushutong-丹-v2-n93-L2" />\n\nThe <PartWords part="crucible">crucible</PartWords>, with <PartWords part="cinnabar">cinnabar</PartWords> in it.')).toEqual([]);
+    await expect(displayed('<CharacterForms description="Old 丹" layout="liushutong-丹-v2-n93-L2" />\n\nThe <PartWords part="well">well</PartWords>.')).rejects.toThrow("<PartWords> names well; it must name one of crucible cinnabar");
     await expect(displayed('<CharacterFocus size="small">\n  <FocusItem character="蒜" size="large" />\n</CharacterFocus>')).rejects.toThrow("unexpected or repeated attribute size");
   });
 

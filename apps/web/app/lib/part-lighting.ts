@@ -5,9 +5,16 @@
  * with the class `part-lit`. The words are those in the blocks beside the drawn
  * character, before or after, up to the next character drawn in parts either way.
  */
+const litEvent = "part-light";
+const darkEvent = "part-dark";
+
 export function linkParts(block: HTMLElement): () => void {
-  const groups = new Map<string, Element>();
-  for (const group of block.querySelectorAll("[data-part]")) groups.set(group.getAttribute("data-part") ?? "", group);
+  // A block can hold several drawings in parts (a row of historical forms); a name lights all its parts.
+  const groups = new Map<string, Element[]>();
+  for (const group of block.querySelectorAll("[data-part]")) {
+    const name = group.getAttribute("data-part") ?? "";
+    groups.set(name, [...(groups.get(name) ?? []), group]);
+  }
 
   const blocks: Element[] = [];
   for (const step of ["previousElementSibling", "nextElementSibling"] as const) {
@@ -21,17 +28,37 @@ export function linkParts(block: HTMLElement): () => void {
 
   const cleanups: (() => void)[] = [];
   for (const [name, linked] of words) {
-    const pair = [groups.get(name)!, ...linked];
+    const parts = groups.get(name)!;
+    const pair = [...parts, ...linked];
+    // The part's tone and quietness (see form-parts) pass to its words.
+    const marks = ["data-part-tone", "data-part-quiet"].flatMap((mark) => {
+      const value = parts[0].getAttribute(mark);
+      return value === null ? [] : [[mark, value] as const];
+    });
+    for (const [mark, value] of marks) linked.forEach((element) => element.setAttribute(mark, value));
     const on = () => pair.forEach((element) => element.classList.add("part-lit"));
     const off = () => pair.forEach((element) => element.classList.remove("part-lit"));
+    // Words can be shared by drawings on both sides of them: pointing at a
+    // part tells its words, so every drawing linked to them lights too.
+    const tell = (type: string) => () => linked.forEach((element) => element.dispatchEvent(new Event(type)));
+    const partOn = () => (on(), tell(litEvent)());
+    const partOff = () => (off(), tell(darkEvent)());
     for (const element of pair) {
+      const isPart = parts.includes(element);
       element.setAttribute("data-part-linked", "");
-      element.addEventListener("pointerenter", on);
-      element.addEventListener("pointerleave", off);
+      element.addEventListener("pointerenter", isPart ? partOn : on);
+      element.addEventListener("pointerleave", isPart ? partOff : off);
+      if (!isPart) {
+        element.addEventListener(litEvent, on);
+        element.addEventListener(darkEvent, off);
+      }
       cleanups.push(() => {
-        element.removeEventListener("pointerenter", on);
-        element.removeEventListener("pointerleave", off);
+        element.removeEventListener("pointerenter", isPart ? partOn : on);
+        element.removeEventListener("pointerleave", isPart ? partOff : off);
+        element.removeEventListener(litEvent, on);
+        element.removeEventListener(darkEvent, off);
         element.removeAttribute("data-part-linked");
+        if (!parts.includes(element)) marks.forEach(([mark]) => element.removeAttribute(mark));
         element.classList.remove("part-lit");
       });
     }

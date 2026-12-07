@@ -4,7 +4,8 @@
  * the lessons that display its headword. A radical or compatibility form is
  * read as the character it looks like, as the dictionary reads it. A display
  * without its character in quotes, or a <CharDisplay> without the reading it
- * teaches, fails the build, naming the file. Other MDX is left alone.
+ * teaches, fails the build, naming the file. A `<CharacterFocus unlisted>` row
+ * is shown but not exported. Other MDX is left alone.
  */
 
 import { existsSync, readFileSync } from "node:fs";
@@ -74,17 +75,34 @@ function partNames(character: string): string[] {
   return existsSync(file) ? Object.keys(JSON.parse(readFileSync(file, "utf8")).parts) : [];
 }
 
-/** `<PartWords part="艸">` must name a part of a character the lesson draws with `parts`. */
+/** The part names of a historical form's parts file (app/content/form-parts), or none when it has no file. */
+function formPartNames(form: string): string[] {
+  const file = join(import.meta.dirname, "../content/form-parts", `${form}.json`);
+  return existsSync(file) ? Object.keys(JSON.parse(readFileSync(file, "utf8")).parts) : [];
+}
+
+/**
+ * `<PartWords part="艸">` must name a part of a character the lesson draws with
+ * `parts`, or of a historical form it shows that has a parts file.
+ */
 function checkPartWords(tree: MdastNode, fileName: string) {
   const drawn = findComponents(tree, "CharacterFocus").filter((display) => display.attributes?.some((attribute) => attribute.name === "parts"));
-  const names = new Set(drawn.flatMap((display) => {
-    const character = attributeValue(display, "character");
-    return typeof character === "string" ? partNames(character) : [];
-  }));
+  const forms = findComponents(tree, "CharacterForms").flatMap((display) =>
+    ["historical", "layout"].flatMap((name) => {
+      const value = attributeValue(display, name);
+      return typeof value === "string" ? value.split(/\s+/).filter(Boolean) : [];
+    }));
+  const names = new Set([
+    ...drawn.flatMap((display) => {
+      const character = attributeValue(display, "character");
+      return typeof character === "string" ? partNames(character) : [];
+    }),
+    ...forms.flatMap(formPartNames),
+  ]);
   for (const words of findComponents(tree, "PartWords")) {
     const part = attributeValue(words, "part");
     if (typeof part !== "string" || !names.has(part)) {
-      const known = names.size ? `one of ${[...names].join(" ")}` : `a part of a <CharacterFocus character="…" parts /> in this lesson`;
+      const known = names.size ? `one of ${[...names].join(" ")}` : `a part of a <CharacterFocus character="…" parts /> or of a historical form with a parts file in this lesson`;
       throw new Error(`${fileName}: <PartWords> names ${typeof part === "string" ? part : "no part"}; it must name ${known}`);
     }
   }
@@ -111,7 +129,7 @@ export default function remarkLessonCharacters() {
       if (display.name === "CharacterFocus") {
         const size = attributeValue(display, "size");
         if (size !== undefined && size !== "small") throw new Error(`${fileName}: <CharacterFocus> takes size="small" or no size`);
-        const allowed = ["size", "character", "characters", "highlight", "caption", "subcaption", "spine", "nudge", "parts"];
+        const allowed = ["size", "character", "characters", "highlight", "caption", "subcaption", "spine", "nudge", "parts", ...(content(display).length ? ["unlisted"] : [])];
         const unknown = display.attributes?.find((attribute) => !allowed.includes(attribute.name ?? ""));
         if (unknown) throw new Error(`${fileName}: <CharacterFocus> has no prop ${unknown.name}`);
         const parts = display.attributes?.find((attribute) => attribute.name === "parts");
@@ -126,13 +144,16 @@ export default function remarkLessonCharacters() {
         }
       }
       if (display.name === "CharacterFocus" && content(display).length) {
-        if (display.attributes?.some((attribute) => attribute.name !== "size")) {
-          throw new Error(`${fileName}: <CharacterFocus> with children takes no props but size`);
+        if (display.attributes?.some((attribute) => !["size", "unlisted"].includes(attribute.name ?? ""))) {
+          throw new Error(`${fileName}: <CharacterFocus> with children takes no props but size and unlisted`);
         }
-        return content(display).flatMap(item => {
+        const unlisted = display.attributes?.find((attribute) => attribute.name === "unlisted");
+        if (unlisted && unlisted.value !== null && unlisted.value !== undefined) throw new Error(`${fileName}: <CharacterFocus> writes unlisted bare, as in <CharacterFocus unlisted>`);
+        const references = content(display).flatMap(item => {
           if (!items.delete(item)) throw new Error(`${fileName}: <CharacterFocus> expects direct <FocusItem> children`);
           return focusItemReference(item, fileName ?? path);
         });
+        return unlisted ? [] : references;
       }
       if (display.name === "CharacterFocus" && group !== undefined) {
         if (character !== undefined) {

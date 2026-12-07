@@ -546,6 +546,11 @@ button {
   font-family: var(--font-han-forms);
 }
 
+/* <CharacterForms font="wenkai">: the current form in LXGW WenKai, also inside Commentary. */
+.character-forms-wenkai .form-glyph {
+  font-family: var(--font-han-quote);
+}
+
 /* So does a displayed character (CharDisplay) with its display font. */
 .lesson-note .study-character {
   font-family: var(--font-han-display);
@@ -718,6 +723,27 @@ button {
   mask: var(--form-picture) center / contain no-repeat;
 }
 
+/* A historical form drawn in parts (app/content/form-parts): its own SVG in
+   the text colour, with only the parts' ink taking the pointer, so each part
+   can be lit with the words naming it (see .part-glyph). */
+.form-part-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.form-part-picture svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  pointer-events: none;
+}
+
+.form-part-picture [data-part] {
+  pointer-events: visiblePainted;
+}
+
 .form-placeholder {
   width: 100%;
   height: 100%;
@@ -728,6 +754,18 @@ button {
     var(--rule) 50%,
     transparent 50.2%
   );
+}
+
+/* A link written in a lesson's prose ([text](url)): red and italic, not underlined. */
+.lesson-manuscript p > a {
+  color: var(--red);
+  font-style: italic;
+  text-decoration: none;
+}
+
+.lesson-manuscript p > a:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
 }
 
 /* Commentary */
@@ -787,6 +825,11 @@ button {
   --focus-size: calc(var(--focus-base) * 2 / 3);
 }
 
+/* As far from the text as a form study is, and farther than paragraphs are from each other. */
+.lesson-note > .character-focus {
+  margin-block: 53px;
+}
+
 .lesson-note > .character-focus + p {
   margin-top: 0;
 }
@@ -844,6 +887,28 @@ button {
 
 [data-part-linked]:not(.part-lit) {
   color: color-mix(in srgb, currentColor 55%, var(--paper));
+}
+
+/* A quiet part (form-parts "quiet") and its words give no cue: they rest in
+   the ink around them with their usual cursor, and only a tone shows when lit. */
+[data-part-quiet] {
+  cursor: auto;
+}
+
+[data-part-quiet]:not(.part-lit) {
+  color: inherit;
+}
+
+/* Inside a link (a historical form's source link) a part keeps the link's
+   pointer, so the cursor holds steady across the ink and the gaps. */
+a [data-part-linked] {
+  cursor: pointer;
+}
+
+/* A part given a tone in its parts file (as cinnabar in 丹) takes it while lit,
+   and so do its words. */
+[data-part-tone="red"].part-lit {
+  color: var(--red);
 }
 
 /* A highlight (CharacterFocus highlight="…") keeps the named strokes in ink and

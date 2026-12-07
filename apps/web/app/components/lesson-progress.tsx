@@ -30,13 +30,13 @@ function sectionStart(heading: HTMLElement, index: number): HTMLElement | null {
  * the fade, and nothing of the section itself is cut.
  */
 function topOf(start: HTMLElement): number {
-  const before = start.matches("[data-chapter-start]") ? start.previousElementSibling : null;
+  const before = start.matches("[data-chapter-start], .chapter-mark") ? start.previousElementSibling : null;
   return before ? before.getBoundingClientRect().bottom : start.getBoundingClientRect().top;
 }
 
 /**
- * The strip follows the lesson's character displays and explicitly marked
- * section breaks in reading order.
+ * The strip follows the lesson's character displays, marked section breaks
+ * and ChapterMarks in reading order.
  */
 export function LessonProgress() {
   const [characters, setCharacters] = useState<string[]>([]);
@@ -46,7 +46,7 @@ export function LessonProgress() {
 
   useEffect(() => {
     const markers = [...document.querySelectorAll<HTMLElement>(
-      "h2.study-character[data-character], hr[data-progress-marker]",
+      "h2.study-character[data-character], [data-progress-marker]",
     )];
     starts.current = markers.map(sectionStart);
     setCharacters(markers.map(({ dataset }) => dataset.progressMarker ?? dataset.character ?? ""));
@@ -83,7 +83,7 @@ export function LessonProgress() {
   const jumpTo = (index: number) => {
     const start = starts.current[index];
     if (!start) window.scrollTo({ top: 0 });
-    else if (start.matches("[data-chapter-start]")) window.scrollTo({ top: window.scrollY + topOf(start) });
+    else if (start.matches("[data-chapter-start], .chapter-mark")) window.scrollTo({ top: window.scrollY + topOf(start) });
     else start.scrollIntoView({ block: "start" });
   };
 

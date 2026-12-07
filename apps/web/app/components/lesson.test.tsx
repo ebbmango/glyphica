@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { createRoutesStub } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 
-import { Caption, CharacterFocus, CharacterForms, CharDisplay, FocusItem, formPictureUrl, InlineForm, LessonHeader, PartWords, SectionBreak, Subcaption } from "./lesson";
+import { Caption, CharacterFocus, CharacterForms, CharDisplay, FocusItem, formPictureUrl, InlineForm, LessonHeader, LessonLink, PartWords, SectionBreak, Subcaption } from "./lesson";
 import { compileDictionaryPage, dictionaryDirectory } from "../test/compile-dictionary-page";
 
 // Only 血 has a dictionary page here.
@@ -125,6 +125,120 @@ describe("CharacterFocus in parts", () => {
     const { container } = renderGarlic();
     const item = [...container.querySelectorAll(".focus-item")].find((element) => element.textContent === "艸")!;
     expect(item).not.toHaveAttribute("data-part-linked");
+  });
+});
+
+describe("CharacterForms font", () => {
+  it("draws the current form in TW-Kai unless told to use WenKai", () => {
+    const { container: kai } = render(<CharacterForms character="眞" description="眞" layout="current" />);
+    expect(kai.querySelector(".character-forms")).not.toHaveClass("character-forms-wenkai");
+    const { container: wenkai } = render(<CharacterForms character="眞" description="眞" font="wenkai" layout="current" />);
+    expect(wenkai.querySelector(".character-forms")).toHaveClass("character-forms-wenkai");
+  });
+});
+
+describe("CharacterForms redrawn current form", () => {
+  it("draws 眞 as its redrawn picture over the copyable character", () => {
+    const { container } = render(<CharacterForms character="眞" description="眞" layout="current" />);
+    const form = container.querySelector(".form-glyph .inline-form")!;
+    expect(form.querySelector(".inline-form-text")).toHaveTextContent("眞");
+    expect((form as HTMLElement).style.getPropertyValue("--inline-form-picture")).toContain("771E-zenkai.svg");
+  });
+
+  it("draws other characters as plain text", () => {
+    const { container } = render(<CharacterForms character="主" description="主" layout="current" />);
+    expect(container.querySelector(".form-glyph .inline-form")).toBeNull();
+    expect(container.querySelector(".form-glyph")).toHaveTextContent("主");
+  });
+});
+
+describe("CharacterForms with a form drawn in parts", () => {
+  function renderVessel() {
+    const { container } = render(
+      <div>
+        <CharacterForms description="Old 丹" layout="liushutong-丹-v2-n93-L2" />
+        <p>The <PartWords part="crucible">crucible</PartWords>, with <PartWords part="cinnabar">cinnabar</PartWords> in it.</p>
+      </div>,
+    );
+    const part = (name: string) => container.querySelector(`.form-part-picture [data-part="${name}"]`)!;
+    const words = (name: string) => container.querySelector(`.part-words[data-part-link="${name}"]`)!;
+    return { container, part, words };
+  }
+
+  it("draws the form from its parts' shapes inside its source link", () => {
+    const { container, part } = renderVessel();
+    expect(part("crucible").querySelectorAll("path")).toHaveLength(1);
+    expect(part("cinnabar").querySelectorAll("path")).toHaveLength(1);
+    expect(container.querySelector(".form-source .form-part-picture")).toHaveAttribute("role", "img");
+    expect(container.querySelector(".form-picture")).toBeNull();
+  });
+
+  it("keeps the source link but drops its tooltip for a quiet form", () => {
+    const { container } = renderVessel();
+    const link = container.querySelector(".form-source")!;
+    expect(link).toHaveAttribute("href", "https://archive.org/details/liushutong02minq/page/n93/mode/1up");
+    expect(link).not.toHaveAttribute("title");
+    expect(link.querySelector(".form-part-picture")!.getAttribute("aria-label")).toContain("六書通");
+  });
+
+  it("lights each word with its part of the form, from either side", () => {
+    const { part, words } = renderVessel();
+    const lit = () => ["crucible", "cinnabar"].flatMap((name) => [part(name), words(name)]).filter((element) => element.classList.contains("part-lit"));
+    fireEvent.pointerEnter(words("crucible"));
+    expect(lit()).toEqual([part("crucible"), words("crucible")]);
+    fireEvent.pointerLeave(words("crucible"));
+    fireEvent.pointerEnter(part("cinnabar"));
+    expect(lit()).toEqual([part("cinnabar"), words("cinnabar")]);
+  });
+
+  it("gives the cinnabar dot and its word the red tone, and the crucible none", () => {
+    const { part, words } = renderVessel();
+    expect(part("cinnabar")).toHaveAttribute("data-part-tone", "red");
+    expect(words("cinnabar")).toHaveAttribute("data-part-tone", "red");
+    expect(part("crucible")).not.toHaveAttribute("data-part-tone");
+  });
+
+  it("marks the parts and their words quiet, so they show no resting cue", () => {
+    const { part, words } = renderVessel();
+    for (const name of ["crucible", "cinnabar"]) {
+      expect(part(name)).toHaveAttribute("data-part-quiet");
+      expect(words(name)).toHaveAttribute("data-part-quiet");
+    }
+  });
+});
+
+describe("CharacterForms with two forms in parts in one row", () => {
+  it("lights the cinnabar of both forms from one word", () => {
+    const { container } = render(
+      <div>
+        <p>With <PartWords part="cinnabar">cinnabar</PartWords> in it.</p>
+        <CharacterForms description="Old 眞" layout="liushutong-眞-v2-n28-col5 liushutong-眞-v2-n28-col6" />
+      </div>,
+    );
+    const dots = [...container.querySelectorAll('.form-part-picture [data-part="cinnabar"]')];
+    expect(dots).toHaveLength(2);
+    fireEvent.pointerEnter(container.querySelector(".part-words")!);
+    expect(dots.every((dot) => dot.classList.contains("part-lit"))).toBe(true);
+  });
+
+  it("lights the cinnabar of a form on the other side of the shared word, and lets it go", () => {
+    const { container } = render(
+      <div>
+        <CharacterForms description="Old 丹" layout="liushutong-丹-v2-n93-L2" />
+        <p>With <PartWords part="cinnabar">cinnabar</PartWords> in it.</p>
+        <CharacterForms description="Old 眞" layout="liushutong-眞-v2-n28-col5 liushutong-眞-v2-n28-col6" />
+      </div>,
+    );
+    const dots = [...container.querySelectorAll('.form-part-picture [data-part="cinnabar"]')];
+    expect(dots).toHaveLength(3);
+    const lit = () => dots.filter((dot) => dot.classList.contains("part-lit")).length;
+    fireEvent.pointerEnter(dots[0]);
+    expect(lit()).toBe(3);
+    fireEvent.pointerLeave(dots[0]);
+    expect(lit()).toBe(0);
+    fireEvent.pointerEnter(dots[2]);
+    expect(lit()).toBe(3);
+    expect(container.querySelector('[data-part="crucible"]')).not.toHaveClass("part-lit");
   });
 });
 
@@ -450,5 +564,19 @@ describe("a displayed character", () => {
     expect(heading).not.toHaveAttribute("id");
     expect(heading.nextElementSibling).toHaveTextContent("jí");
     expect(screen.queryByRole("img")).toBeNull();
+  });
+});
+
+describe("LessonLink", () => {
+  it("opens a page on another site in a new tab", () => {
+    render(<LessonLink href="https://www.rujiazg.com/article/28418">Sun and Zhang</LessonLink>);
+    const link = screen.getByRole("link", { name: "Sun and Zhang" });
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("keeps a link within the site in the same tab", () => {
+    render(<LessonLink href="/lessons/14">Lesson 14</LessonLink>);
+    expect(screen.getByRole("link", { name: "Lesson 14" })).not.toHaveAttribute("target");
   });
 });

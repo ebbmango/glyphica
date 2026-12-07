@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ChapterMark } from "./lesson";
 import { LessonProgress } from "./lesson-progress";
 
 function display(character: string, labeled: boolean) {
@@ -66,4 +67,27 @@ describe("the lesson progress strip", () => {
     expect(scrollTo).toHaveBeenCalledWith({ top: 1340 });
     expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
   });
+
+  it("adds a stop for a ChapterMark, in reading order, that jumps to the end of the element before it", () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    vi.spyOn(window, "scrollY", "get").mockReturnValue(1000);
+
+    render(
+      <>
+        {display("丹", true)}
+        <hr className="lesson-divider" />
+        <ChapterMark marker="※" />
+        <p>Note:</p>
+        <LessonProgress />
+      </>,
+    );
+    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["丹", "※"]);
+
+    const divider = document.querySelector("hr.lesson-divider") as HTMLElement;
+    vi.spyOn(divider, "getBoundingClientRect").mockReturnValue({ bottom: 500 } as DOMRect);
+    fireEvent.click(screen.getByRole("button", { name: "※" }));
+    expect(scrollTo).toHaveBeenCalledWith({ top: 1500 });
+  });
+
 });
