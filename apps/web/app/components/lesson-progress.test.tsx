@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ChapterMark } from "./lesson";
 import { LessonProgress } from "./lesson-progress";
 
 function display(character: string, labeled: boolean) {
@@ -65,5 +66,61 @@ describe("the lesson progress strip", () => {
     fireEvent.click(screen.getByRole("button", { name: "極" }));
     expect(scrollTo).toHaveBeenCalledWith({ top: 1340 });
     expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it("adds a stop for a ChapterMark, in reading order, that jumps to the end of the element before it", () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    vi.spyOn(window, "scrollY", "get").mockReturnValue(1000);
+
+    render(
+      <>
+        {display("丹", true)}
+        <hr className="lesson-divider" />
+        <ChapterMark marker="※" />
+        <p>Note:</p>
+        <LessonProgress />
+      </>,
+    );
+    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["丹", "※"]);
+
+    const divider = document.querySelector("hr.lesson-divider") as HTMLElement;
+    vi.spyOn(divider, "getBoundingClientRect").mockReturnValue({ bottom: 500 } as DOMRect);
+    fireEvent.click(screen.getByRole("button", { name: "※" }));
+    expect(scrollTo).toHaveBeenCalledWith({ top: 1500 });
+  });
+
+  describe("leaves enough space below the last stop for its jump to bring it to the top of the screen", () => {
+    // A lesson whose last stop starts at `lastTop` and whose content ends at
+    // `contentEnd`, both measured from the top of a screen 800 tall.
+    function lesson(lastTop: number, contentEnd: number) {
+      vi.spyOn(window, "innerHeight", "get").mockReturnValue(800);
+      const view = render(
+        <main className="lesson-shell" style={{ paddingBottom: "180px" }}>
+          <article className="lesson-manuscript">
+            {display("丹", true)}
+            <hr className="lesson-divider" />
+            {display("主", true)}
+          </article>
+          <LessonProgress />
+        </main>,
+      );
+      const shell = view.container.querySelector(".lesson-shell") as HTMLElement;
+      const divider = view.container.querySelector("hr.lesson-divider") as HTMLElement;
+      vi.spyOn(divider, "getBoundingClientRect").mockReturnValue({ top: lastTop } as DOMRect);
+      vi.spyOn(shell, "getBoundingClientRect").mockReturnValue({ bottom: contentEnd + 180 } as DOMRect);
+      fireEvent(window, new Event("resize"));
+      return shell;
+    }
+
+    it("a short last section gets the rest of a screen below its start", async () => {
+      const shell = lesson(1000, 1300);
+      await vi.waitFor(() => expect(shell.style.getPropertyValue("--lesson-end-space")).toBe("500px"));
+    });
+
+    it("a last section taller than the screen needs none", async () => {
+      const shell = lesson(1000, 2500);
+      await vi.waitFor(() => expect(shell.style.getPropertyValue("--lesson-end-space")).toBe("0px"));
+    });
   });
 });

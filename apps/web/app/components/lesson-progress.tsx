@@ -30,13 +30,28 @@ function sectionStart(heading: HTMLElement, index: number): HTMLElement | null {
  * the fade, and nothing of the section itself is cut.
  */
 function topOf(start: HTMLElement): number {
-  const before = start.matches("[data-chapter-start]") ? start.previousElementSibling : null;
+  const before = start.matches("[data-chapter-start], .chapter-mark") ? start.previousElementSibling : null;
   return before ? before.getBoundingClientRect().bottom : start.getBoundingClientRect().top;
 }
 
 /**
- * The strip follows the lesson's character displays and explicitly marked
- * section breaks in reading order.
+ * Give the lesson enough space below its last stop's start for that stop's
+ * jump to bring it to the top of the screen: the rest of a screen, less what
+ * the lesson itself already has below that start. The shell's padding reads
+ * the result, never going below its own floor.
+ */
+function fitEndSpace(last: HTMLElement) {
+  const shell = last.closest<HTMLElement>(".lesson-shell");
+  if (!shell) return;
+  // Where the lesson's content ends: the shell's bottom edge, less its padding.
+  const contentEnd = shell.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(shell).paddingBottom) || 0);
+  const below = contentEnd - topOf(last);
+  shell.style.setProperty("--lesson-end-space", `${Math.max(0, window.innerHeight - below)}px`);
+}
+
+/**
+ * The strip follows the lesson's character displays, marked section breaks
+ * and ChapterMarks in reading order.
  */
 export function LessonProgress() {
   const [characters, setCharacters] = useState<string[]>([]);
@@ -46,7 +61,7 @@ export function LessonProgress() {
 
   useEffect(() => {
     const markers = [...document.querySelectorAll<HTMLElement>(
-      "h2.study-character[data-character], hr[data-progress-marker]",
+      "h2.study-character[data-character], [data-progress-marker]",
     )];
     starts.current = markers.map(sectionStart);
     setCharacters(markers.map(({ dataset }) => dataset.progressMarker ?? dataset.character ?? ""));
@@ -59,22 +74,42 @@ export function LessonProgress() {
         const top = start ? topOf(start) : -1;
         if (top <= window.innerHeight * reachedAt) reached = index;
       });
-      // A short last section can never rise that far: the end of the page is its.
-      const page = document.documentElement;
-      if (window.innerHeight + window.scrollY >= page.scrollHeight - 2) reached = Math.max(0, starts.current.length - 1);
       setCurrent(reached);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
 
+    // The space depends on the screen's height and on the lesson's, which
+    // grows as fonts and pictures load: measure again whenever either changes.
+    const last = starts.current.at(-1);
+    let fitFrame = 0;
+    const fit = () => {
+      fitFrame = 0;
+      if (last) fitEndSpace(last);
+    };
+    const scheduleFit = () => {
+      if (!fitFrame) fitFrame = requestAnimationFrame(fit);
+    };
+    const onResize = () => {
+      schedule();
+      scheduleFit();
+    };
+    const manuscript = last?.closest(".lesson-manuscript");
+    const resized = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(scheduleFit);
+    if (manuscript) resized?.observe(manuscript);
+
+    fit();
     update();
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", onResize);
     return () => {
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", onResize);
+      resized?.disconnect();
+      last?.closest<HTMLElement>(".lesson-shell")?.style.removeProperty("--lesson-end-space");
       if (frame) cancelAnimationFrame(frame);
+      if (fitFrame) cancelAnimationFrame(fitFrame);
     };
   }, []);
 
@@ -83,7 +118,7 @@ export function LessonProgress() {
   const jumpTo = (index: number) => {
     const start = starts.current[index];
     if (!start) window.scrollTo({ top: 0 });
-    else if (start.matches("[data-chapter-start]")) window.scrollTo({ top: window.scrollY + topOf(start) });
+    else if (start.matches("[data-chapter-start], .chapter-mark")) window.scrollTo({ top: window.scrollY + topOf(start) });
     else start.scrollIntoView({ block: "start" });
   };
 

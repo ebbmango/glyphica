@@ -4,7 +4,9 @@ import { Link } from "react-router";
 
 import { dictionaryPath } from "../content/dictionary/dictionary-files";
 import { hasDictionaryPage } from "../content/dictionary/headwords";
+import { formPartData } from "../content/form-parts";
 import { formSources } from "../content/forms/form-sources";
+import { redrawnGlyphs } from "../content/forms/redrawn-glyphs";
 import { characterParts } from "../content/parts";
 import { highlightedStrokes } from "../content/strokes";
 import type { LessonHeaderData } from "../mdx/remark-lesson-header";
@@ -56,9 +58,9 @@ export function LessonHeader({ number, subtitle, children }: PropsWithChildren<O
 }
 
 /** A character the lesson displays, linking to its dictionary page when it has one; a look-alike form links to its character's. */
-function DisplayedCharacter({ character }: { character: string }) {
+function DisplayedCharacter({ character, children = character }: { character: string; children?: ReactNode }) {
   const headword = character.normalize("NFKC");
-  return hasDictionaryPage(headword) ? <Link to={dictionaryPath(headword)}>{character}</Link> : character;
+  return hasDictionaryPage(headword) ? <Link to={dictionaryPath(headword)}>{children}</Link> : children;
 }
 
 type CharDisplayProps = {
@@ -89,6 +91,8 @@ type CharacterFormsProps = {
   historical?: string;
   /** Explicit form rows, supplied by the MDX body-row compiler. `current` places `character`. */
   layout?: string;
+  /** The font of the current form: TW-Kai by default, or `"wenkai"` (LXGW WenKai) where TW-Kai draws the character out of style, as with 眞. */
+  font?: "tw-kai" | "wenkai";
 };
 
 /** Where a historical-form picture is served; a name without an extension means `.svg`. */
@@ -117,20 +121,47 @@ export function InlineForm({ name, character, description = "Historical form" }:
 }
 
 /** A historical-form picture, linking to the page it was taken from. */
+/**
+ * A historical form drawn from its parts (app/content/form-parts), each linked
+ * to the `<PartWords>` naming it, as for a character drawn in parts.
+ */
+function FormPartsPicture({ name, label }: { name: string; label: string }) {
+  const data = formPartData.get(name)!;
+  const ref = useRef<HTMLSpanElement>(null);
+  useLinkedParts(ref, ".character-forms");
+  return (
+    <span ref={ref} aria-label={label} className="form-part-picture" role="img">
+      <svg aria-hidden="true" viewBox={data.viewBox}>
+        <g transform={data.transform}>
+          {Object.entries(data.parts).map(([part, paths]) => (
+            <g key={part} data-part={part} data-part-tone={data.red?.includes(part) ? "red" : undefined} data-part-quiet={data.quiet ? "" : undefined}>
+              {paths.map((path, index) => <path key={index} d={path} />)}
+            </g>
+          ))}
+        </g>
+      </svg>
+    </span>
+  );
+}
+
 function FormPicture({ name }: { name: string }) {
   const source = formSources[name];
+  const label = source ? `Historical form, from ${source.label}` : "Historical form";
   // Drawn as a mask over the text colour, so a picture takes the ink of its surroundings (muted in a Commentary).
-  const picture = (
+  const picture = formPartData.has(name) ? (
+    <FormPartsPicture name={name} label={label} />
+  ) : (
     <span
-      aria-label={source ? `Historical form, from ${source.label}` : "Historical form"}
+      aria-label={label}
       className="form-picture"
       role="img"
-      style={{ "--form-picture": `url("${formPictureUrl(name)}")` } as CSSProperties}
+      style={{ "--form-picture": `url("${formPictureUrl(name)}")`, aspectRatio: source?.aspectRatio, height: source?.aspectRatio && "auto" } as CSSProperties}
     />
   );
 
   return source ? (
-    <a className="form-source" href={source.href} rel="noopener noreferrer" target="_blank" title={source.label}>
+    // A quiet form in parts drops the tooltip, so pointing at it shows nothing but its hidden lighting; the label stays in aria-label.
+    <a className="form-source" href={source.href} rel="noopener noreferrer" target="_blank" title={formPartData.get(name)?.quiet ? undefined : source.label}>
       {picture}
     </a>
   ) : (
@@ -138,7 +169,23 @@ function FormPicture({ name }: { name: string }) {
   );
 }
 
-export function CharacterForms({ character, description, forms = 2, historical = "", layout }: CharacterFormsProps) {
+/** A current form: its font glyph, or its redrawn picture (app/content/forms/redrawn-glyphs) over the copyable character. */
+function CurrentForm({ character }: { character: string }) {
+  const picture = redrawnGlyphs[character];
+  return (
+    <DisplayedCharacter character={character}>
+      {picture ? (
+        <span className="inline-form" style={formMaskStyle(picture)}>
+          <FormOverlay character={character} />
+        </span>
+      ) : (
+        character
+      )}
+    </DisplayedCharacter>
+  );
+}
+
+export function CharacterForms({ character, description, font = "tw-kai", forms = 2, historical = "", layout }: CharacterFormsProps) {
   const rows = layout?.split(/\r?\n/).map((line) => line.trim().split(/\s+/).filter(Boolean)).filter((row) => row.length);
   const pictures = rows ? rows.flat() : historical.split(/\s+/).filter(Boolean);
   const cards = rows ? pictures.length : Math.max(forms, pictures.length + (character ? 1 : 0));
@@ -156,7 +203,7 @@ export function CharacterForms({ character, description, forms = 2, historical =
         ) : isCurrent || glyph ? (
           <>
             <span className="form-glyph" lang="zh-Hant">
-              <DisplayedCharacter character={(glyph ?? character) as string} />
+              <CurrentForm character={(glyph ?? character) as string} />
             </span>
             <span className="visually-hidden">Current form</span>
           </>
@@ -173,7 +220,7 @@ export function CharacterForms({ character, description, forms = 2, historical =
   // Authored rows stay intact; otherwise balance rows of at most four (see rowSizes).
   let next = 0;
   return (
-    <figure className="character-forms">
+    <figure className={font === "wenkai" ? "character-forms character-forms-wenkai" : "character-forms"}>
       <figcaption className="visually-hidden">{description}</figcaption>
       <div className="form-grid">
         {(rows ? rows.map((row) => row.length) : rowSizes(cards)).map((size) => {
@@ -229,6 +276,15 @@ export function ChapterStart() {
   return <div aria-hidden="true" className="chapter-start" data-chapter-start="" />;
 }
 
+/**
+ * An invisible stop on the chapter strip, anywhere in the lesson, shown on the
+ * strip as `marker`: `<ChapterMark marker="注" />`. Its jump works like
+ * ChapterStart's: the element before it ends at the top of the screen.
+ */
+export function ChapterMark({ marker }: { marker: string }) {
+  return <div aria-hidden="true" className="chapter-mark" data-progress-marker={marker} />;
+}
+
 type FocusItemProps = { headword?: string; caption?: string; subcaption?: string; spine?: boolean; nudge?: string; parts?: boolean; children?: ReactNode } & (
   | { character: string; name?: never; description?: never }
   | { name: string; description: string; character?: string }
@@ -253,6 +309,21 @@ export function PartWords({ part, children }: PropsWithChildren<{ part: string }
   return <span className="part-words" data-part-link={part}>{children}</span>;
 }
 
+/** Marks the block holding a drawing in parts and links its parts to their words (see `linkParts`). */
+function useLinkedParts(ref: { current: HTMLElement | null }, blockSelector: string) {
+  useEffect(() => {
+    const block = ref.current?.closest<HTMLElement>(blockSelector);
+    // Several drawings in one block (forms in a row) are linked once, by the first.
+    if (!block || block.hasAttribute("data-parts")) return;
+    block.setAttribute("data-parts", "");
+    const unlink = linkParts(block);
+    return () => {
+      unlink();
+      block.removeAttribute("data-parts");
+    };
+  }, [ref, blockSelector]);
+}
+
 /**
  * A character drawn from its parts' outlines (app/content/parts) over its
  * copyable text. Each part is linked to the `<PartWords>` naming it (see
@@ -261,16 +332,7 @@ export function PartWords({ part, children }: PropsWithChildren<{ part: string }
 function PartsGlyph({ character }: { character: string }) {
   const data = characterParts(character);
   const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const block = ref.current?.closest<HTMLElement>(".character-focus");
-    if (!block) return;
-    block.setAttribute("data-parts", "");
-    const unlink = linkParts(block);
-    return () => {
-      unlink();
-      block.removeAttribute("data-parts");
-    };
-  }, []);
+  useLinkedParts(ref, ".character-focus");
   return (
     <span ref={ref} className="part-glyph">
       <span className="inline-form-text">{character}</span>
@@ -346,7 +408,8 @@ function FocusPicture({ name, description, character }: { name: string; descript
   ) : picture;
 }
 
-type CharacterFocusProps = { size?: "small" } & (
+// `unlisted` is read at build time only (remark-lesson-characters).
+type CharacterFocusProps = { size?: "small"; unlisted?: boolean } & (
   | { character: string; highlight?: string; caption?: string; subcaption?: string; spine?: boolean; nudge?: string; parts?: boolean; characters?: never; children?: never }
   | { character?: never; highlight?: never; caption?: never; subcaption?: never; spine?: never; nudge?: never; parts?: never; characters: string; children?: never }
   | { character?: never; highlight?: never; caption?: never; subcaption?: never; spine?: never; nudge?: never; parts?: never; characters?: never; children: ReactNode }
@@ -424,15 +487,23 @@ function LessonParagraph(props: ComponentPropsWithoutRef<"p">) {
   return <p {...props} />;
 }
 
+/** A link written in a lesson's prose ([text](url)): a page on another site opens in a new tab, keeping the lesson open. */
+export function LessonLink({ href, ...props }: ComponentPropsWithoutRef<"a">) {
+  const external = /^https?:\/\//.test(href ?? "");
+  return <a href={href} {...(external && { target: "_blank", rel: "noopener noreferrer" })} {...props} />;
+}
+
 export const lessonComponents = {
   hr: LessonDivider,
   p: LessonParagraph,
+  a: LessonLink,
   CharDisplay,
   CharacterFocus,
   PartWords,
   Caption,
   Subcaption,
   ChapterStart,
+  ChapterMark,
   FocusItem,
   CharacterForms,
   InlineForm,

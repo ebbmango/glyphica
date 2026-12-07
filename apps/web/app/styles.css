@@ -33,10 +33,10 @@
     serif;
   --font-han-forms: "TW-Kai Forms", "BiauKai TC", "Kaiti TC", var(--font-han-quote);
 
-  --measure-lesson: 52rem;
-  --measure-copy: 32rem;
-  --measure-study: 29rem;
-  --measure-prose: 611px;
+  --measure-lesson: 617.76px;
+  --measure-copy: 380.16px;
+  --measure-study: 344.52px;
+  --measure-prose: 453.67px;
 }
 
 /* Document foundation */
@@ -76,8 +76,8 @@ button {
 .dictionary-gloss:focus-visible,
 .dictionary-tags a:focus-visible,
 .brand:focus-visible {
-  outline: 2px solid var(--green);
-  outline-offset: 4px;
+  outline: 1.49px solid var(--green);
+  outline-offset: 2.97px;
 }
 
 /* Text for assistive technology only, where a drawing says it to the eye */
@@ -93,9 +93,9 @@ button {
 /* Seals: baked images (scripts/bake-seals.ts) of a seal and a margin a quarter of its size on each side */
 
 .seal-logo {
-  width: 48px;
-  height: 48px;
-  margin: -8px;
+  width: 47.52px;
+  height: 47.52px;
+  margin: -7.92px;
 }
 
 /* Application shell */
@@ -106,11 +106,11 @@ button {
 
 /* The room the topbar took above every page but a lesson, which sets its own. */
 .paper:not(:has(.lesson-manuscript)) {
-  padding-top: 4.5rem;
+  padding-top: 79.2px;
 }
 
-/* The bottom of a lesson's screen is a fixed band of clear paper, 80px tall like
-   an empty toolbar, with the text fading out into it over another 80px above. It
+/* The bottom of a lesson's screen is a fixed band of clear paper, 79.2px tall like
+   an empty toolbar, with the text fading out into it over another 79.2px above. It
    stays put as the page scrolls, so text is never cut by the screen's edge. */
 .paper:has(.lesson-manuscript)::after {
   content: "";
@@ -118,7 +118,7 @@ button {
   right: 0;
   bottom: 0;
   left: 0;
-  height: 160px;
+  height: 158.4px;
   background: linear-gradient(to bottom, transparent, var(--paper) 50%);
   pointer-events: none;
 }
@@ -131,7 +131,7 @@ button {
   right: 0;
   left: 0;
   z-index: 1;
-  height: 80px;
+  height: 79.2px;
   background: linear-gradient(to top, transparent, var(--paper));
   pointer-events: none;
 }
@@ -147,19 +147,19 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(0rem, 0.8vw, 0.5rem);
-  height: 80px;
-  padding: 0 1rem;
+  gap: clamp(0px, 0.72vw, 7.92px);
+  height: 79.2px;
+  padding: 0 15.84px;
   pointer-events: none;
 }
 
 .lesson-progress-stop {
-  padding: 0.65rem;
+  padding: 10.3px;
   border: 0;
   background: none;
   color: var(--ink);
   font-family: var(--font-han-quote);
-  font-size: 1.5rem;
+  font-size: 23.76px;
   line-height: 1;
   cursor: pointer;
   opacity: 0.18;
@@ -178,8 +178,8 @@ button {
 }
 
 .lesson-progress-stop:focus-visible {
-  outline: 2px solid var(--green);
-  outline-offset: 2px;
+  outline: 1.98px solid var(--green);
+  outline-offset: 1.98px;
 }
 
 /* Site header */
@@ -193,24 +193,24 @@ button {
    at the top of the page; beside the page on a wider screen (below). */
 .side-nav {
   position: absolute;
-  top: 16px;
-  left: 16px;
+  top: 15.84px;
+  left: 15.84px;
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 13.86px;
 }
 
 .side-nav .brand {
-  margin-right: 4px;
+  margin-right: 3.96px;
 }
 
 .side-nav-item {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 39.6px;
+  height: 39.6px;
   color: var(--ink);
   /* The chapter strip's rest and hover steps, matched by eye: a solid icon
      reads darker than thin brush strokes at the same opacity. No icon is marked
@@ -230,31 +230,30 @@ button {
 }
 
 .side-nav-item:focus-visible {
-  outline: 2px solid var(--green);
-  outline-offset: 2px;
+  outline: 1.98px solid var(--green);
+  outline-offset: 1.98px;
 }
 
 .side-nav-icon {
-  width: 28px;
-  height: 28px;
+  width: 27.72px;
+  height: 27.72px;
 }
 
 /* Beside the page, not on the screen's edge: the rail a fixed way left of the
    page's centre line and the chapter strip the same way right, both level with
    the middle of the screen. The strip reads downward, first chapter at the top.
    The distance clears the widest block of a lesson, the form pictures, whose
-   half is 281px on screen, by about 56px more than a column's half width (so
-   357px on screen, 397px before the page's 90% zoom), and never lets a column
-   run off a narrow window. */
+   half is 309px, by about 62px more than a column's half width (so
+   393px), and never lets a column run off a narrow window. */
 @media (min-width: 741px) {
   .paper {
-    --rail-offset: min(397px, calc(50% - 28px));
+    --rail-offset: min(393.03px, calc(50% - 27.72px));
   }
 
   /* A dictionary entry hangs its source names in a 12rem column left of the
      page, so the rail stands further out, clear of that column. */
   .paper:has(.dictionary-page) {
-    --rail-offset: min(455px, calc(50% - 28px));
+    --rail-offset: min(450.45px, calc(50% - 27.72px));
   }
 
   .side-nav {
@@ -267,12 +266,12 @@ button {
 
   .side-nav .brand {
     margin-right: 0;
-    margin-bottom: 4px;
+    margin-bottom: 3.96px;
   }
 
   /* Nothing sits in the bottom band any more: a plain fade, no clear paper */
   .paper:has(.lesson-manuscript)::after {
-    height: 80px;
+    height: 79.2px;
     background: linear-gradient(to bottom, transparent, var(--paper));
   }
 
@@ -296,7 +295,7 @@ button {
   }
 
   .lesson-progress-stop {
-    flex: 0 1 2.8rem;
+    flex: 0 1 44.35px;
     min-width: 0;
     padding-inline: 0;
   }
@@ -304,13 +303,13 @@ button {
 
 .profile-button {
   display: grid;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 26.73px;
+  height: 26.73px;
   justify-self: end;
   place-items: center end;
   color: var(--ink);
   font-family: var(--font-ui);
-  font-size: 0.9rem;
+  font-size: 10.69px;
   font-weight: 750;
   text-decoration: none;
 }
@@ -320,14 +319,18 @@ button {
 }
 
 .profile-button svg {
-  height: 22px;
+  height: 16.34px;
 }
 
 /* Lesson frame and body copy */
 
+/* Sizes are the ones the page renders at: the design's px for its 1512 px
+   frame, set at 0.7425 (three-quarters, then 99% for reading). Phones and touch
+   screens share them for now; only the phone rules below have their own. */
 .lesson-shell {
   overflow: clip;
-  padding: 4.75rem 1.5rem 7rem;
+  padding: 56.43px 17.82px 83.16px;
+  font-size: 11.88px;
 }
 
 .lesson {
@@ -340,41 +343,42 @@ button {
 .account p,
 .landing p {
   width: min(100%, var(--measure-copy));
-  margin: 1.4rem auto 0;
+  margin: 16.63px auto 0;
   color: #565850;
-  font-size: 1rem;
+  font-size: 11.88px;
   font-weight: 400;
   line-height: 1.9;
 }
 
 .lesson-shell:has(.lesson-manuscript) {
   /* Room for the fades: the title starts below the top one, and the Finish
-     lesson button ends a little above the bottom one. */
-  padding-top: 72px;
-  padding-bottom: 180px;
+     lesson button ends a little above the bottom one. Below that, as much as
+     the strip measures the last stop's jump needs (lesson-progress.tsx). */
+  padding-top: 53.46px;
+  padding-bottom: max(133.65px, var(--lesson-end-space, 0px));
 }
 
 /* Source Serif 4's text cut at every size but the title's, as the Figma design sets a lesson. */
 .lesson-manuscript {
-  --divider-intro-gap: 64px;
+  --divider-intro-gap: 47.52px;
   font-optical-sizing: none;
 }
 
 .lesson-manuscript > p {
-  font-size: 1.5rem;
-  line-height: 41px;
+  font-size: 17.82px;
+  line-height: 30.45px;
 }
 
 .lesson-manuscript > p {
   width: min(100%, var(--measure-prose));
-  margin: 41px auto 0;
+  margin: 30.45px auto 0;
 }
 
 /* Lesson heading */
 
 .lesson-heading {
   position: relative;
-  margin-bottom: 8.25rem;
+  margin-bottom: 98.01px;
   text-align: center;
 }
 
@@ -393,12 +397,12 @@ button {
 .study-label {
   margin: 0;
   color: var(--red);
-  font-size: 0.68rem;
+  font-size: 8.07px;
 }
 
 .lesson-heading h1,
 .account h1 {
-  font-size: clamp(2rem, 5vw, 2.65rem);
+  font-size: clamp(23.76px, 3.38vw, 31.48px);
   font-weight: 500;
   letter-spacing: -0.035em;
   line-height: 1;
@@ -414,56 +418,56 @@ button {
 
 /* A lesson's title: its number on the page's axis, the 課 seal hanging to its left */
 .lesson-manuscript .lesson-subtitle {
-  margin: 10px 0 0;
+  margin: 7.43px 0 0;
   color: var(--ink);
-  font-size: 1.5rem;
+  font-size: 17.82px;
   font-style: normal;
-  line-height: 41px;
+  line-height: 30.45px;
 }
 
 .lesson-title {
   position: relative;
   display: inline-block;
   font-optical-sizing: auto;
-  font-size: 5.5rem;
+  font-size: 65.34px;
   font-weight: 900;
   letter-spacing: 0;
-  margin-bottom: 4rem;
-  margin-top: 3rem;
+  margin-bottom: 47.52px;
+  margin-top: 35.64px;
 }
 
 .seal-lesson {
   position: absolute;
-  top: 7px;
-  right: calc(100% + 22px);
-  width: 87px;
-  height: 87px;
-  margin: -14.5px;
+  top: 5.2px;
+  right: calc(100% + 16.34px);
+  width: 64.6px;
+  height: 64.6px;
+  margin: -10.77px;
 }
 
 .lesson-subtitle {
   color: var(--muted);
-  font-size: 0.98rem;
+  font-size: 11.64px;
   font-style: italic;
 }
 
 /* Character sections */
 
 .char-display {
-  --study-size: clamp(5.4rem, 20vw, 9rem);
+  --study-size: clamp(64.15px, 13.5vw, 106.92px);
   position: relative;
-  width: min(100%, 510px);
-  margin: 120px auto 76px;
+  width: min(100%, 378.68px);
+  margin: 89.1px auto 56.43px;
   text-align: center;
 }
 
 .lesson-note + .char-display {
-  margin-top: 77px;
+  margin-top: 57.18px;
 }
 
 /* A character introduced within commentary continues the preceding discussion. */
 .lesson-note > p + .char-display {
-  margin-top: 76px;
+  margin-top: 56.43px;
 }
 
 /* Level with the middle of the character, above its reading */
@@ -472,10 +476,10 @@ button {
   top: calc(var(--study-size) / 2);
   left: 0;
   /* Centred on the character: half the image up, less the margin pulled back in */
-  translate: 0 calc(-50% + 8.5px);
-  width: 51px;
-  height: 51px;
-  margin: -8.5px;
+  translate: 0 calc(-50% + 6.31px);
+  width: 37.87px;
+  height: 37.87px;
+  margin: -6.31px;
 }
 
 .form-glyph,
@@ -486,9 +490,9 @@ button {
 
 .study-character,
 .dictionary-headword {
-  margin: 0.75rem 0 0;
+  margin: 8.91px 0 0;
   font-family: var(--font-han-display);
-  font-size: clamp(5.4rem, 14vw, 7.35rem);
+  font-size: clamp(64.15px, 9.45vw, 87.32px);
   font-weight: 400;
   line-height: 1;
 }
@@ -500,25 +504,27 @@ button {
 }
 
 .study-reading {
-  margin: 41px 0 0;
-  font-size: 2.5rem;
-  line-height: 62px;
+  margin: 30.45px 0 0;
+  font-size: 29.7px;
+  line-height: 46.04px;
 }
 
 /* Quotations */
 
 .lesson-quote {
   position: relative;
-  width: min(100%, 50rem);
-  margin: 51px auto;
+  width: min(100%, 792px);
+  margin: 37.62px auto;
+  /* A third larger than the text around it, so its own text reads at full size. */
+  font-size: 1.3333em;
   color: var(--ink);
   text-align: center;
 }
 
 .lesson-quote p {
-  margin: 5px 0 0;
+  margin: 4.95px 0 0;
   cursor: default;
-  font-size: 1rem;
+  font-size: 15.84px;
   font-weight: 400;
   line-height: 1.75;
 }
@@ -529,8 +535,8 @@ button {
 
 .lesson-quote p:first-child {
   margin-top: 0;
-  font-size: 1.75rem;
-  line-height: 41px;
+  font-size: 27.72px;
+  line-height: 40.59px;
 }
 
 .lesson-quote :lang(zh-Hant),
@@ -544,6 +550,11 @@ button {
 .lesson-note .character-focus,
 .lesson-note .character-focus :lang(zh-Hant) {
   font-family: var(--font-han-forms);
+}
+
+/* <CharacterForms font="wenkai">: the current form in LXGW WenKai, also inside Commentary. */
+.character-forms-wenkai .form-glyph {
+  font-family: var(--font-han-quote);
 }
 
 /* So does a displayed character (CharDisplay) with its display font. */
@@ -569,11 +580,11 @@ button {
 }
 
 .quote-source {
-  margin-top: 5px;
+  margin-top: 4.95px;
   color: rgb(0 0 0 / 0.4);
-  font-size: 13px;
+  font-size: 12.87px;
   font-style: normal;
-  line-height: 28px;
+  line-height: 27.72px;
 }
 
 .quote-source-details {
@@ -619,8 +630,8 @@ button {
 .category-break {
   width: min(100%, var(--measure-prose));
   margin: 0 auto;
-  font-size: 1.5rem;
-  line-height: 41px;
+  font-size: 17.82px;
+  line-height: 30.45px;
 }
 
 .category-break p {
@@ -664,27 +675,27 @@ button {
   width: fit-content;
   min-width: min(100%, var(--measure-study));
   max-width: 100%;
-  margin: 65px auto 68px;
+  margin: 48.27px auto 50.49px;
 }
 
 /* Rows of at most four pictures, the shorter rows centred under the fuller ones. */
 .form-grid {
   display: flex;
   flex-direction: column;
-  gap: clamp(16px, 5vw, 52px);
+  gap: clamp(11.88px, 3.38vw, 38.61px);
 }
 
 .form-row {
   display: flex;
   justify-content: center;
-  gap: clamp(16px, 5vw, 52px);
+  gap: clamp(11.88px, 3.38vw, 38.61px);
 }
 
-/* 120px squares, shrinking together only when the screen is too narrow for one line. */
+/* 89.1px squares, shrinking together only when the screen is too narrow for one line. */
 .form-card {
   display: grid;
   flex: 0 1 auto;
-  width: 120px;
+  width: 89.1px;
   min-width: 0;
   aspect-ratio: 1;
   place-items: center;
@@ -718,10 +729,31 @@ button {
   mask: var(--form-picture) center / contain no-repeat;
 }
 
+/* A historical form drawn in parts (app/content/form-parts): its own SVG in
+   the text colour, with only the parts' ink taking the pointer, so each part
+   can be lit with the words naming it (see .part-glyph). */
+.form-part-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.form-part-picture svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  pointer-events: none;
+}
+
+.form-part-picture [data-part] {
+  pointer-events: visiblePainted;
+}
+
 .form-placeholder {
   width: 100%;
   height: 100%;
-  border: 1px dashed var(--rule);
+  border: 0.75px dashed var(--rule);
   background: linear-gradient(
     135deg,
     transparent 49.8%,
@@ -730,20 +762,37 @@ button {
   );
 }
 
+/* A link written in a lesson's prose ([text](url)): red and italic, not underlined. */
+.lesson-manuscript p > a {
+  color: var(--red);
+  font-style: italic;
+  text-decoration: none;
+}
+
+.lesson-manuscript p > a:focus-visible {
+  outline: 1.49px solid var(--green);
+  outline-offset: 1.49px;
+}
+
 /* Commentary */
 
 .lesson-note {
-  width: min(100%, 688px);
-  margin: 98px auto 77px;
-  padding: 35px 38px 57px;
+  width: min(100%, 510.84px);
+  margin: 72.77px auto 57.18px;
+  padding: 25.98px 28.21px 42.33px;
   background: #f4f4f4;
   color: var(--muted);
-  font-size: 1.5rem;
-  line-height: 41px;
+  font-size: 17.82px;
+  line-height: 30.45px;
 }
 
 .lesson-note > p {
-  margin: 41px 0 0;
+  margin: 30.45px 0 0;
+}
+
+/* A quotation in a Commentary takes three-quarters of the box's width. */
+.lesson-note .lesson-quote {
+  width: min(75%, 792px);
 }
 
 /* The box's padding supplies the closing space when either quote type ends it. */
@@ -758,23 +807,23 @@ button {
 
 .note-title {
   display: block;
-  margin-bottom: 31px;
+  margin-bottom: 23.02px;
   color: var(--faint);
 }
 
 .lesson-note .character-forms {
-  margin-top: 53px;
-  margin-bottom: 53px;
+  margin-top: 39.36px;
+  margin-bottom: 39.36px;
 }
 
 .character-focus {
   display: grid;
-  width: min(100%, 18rem);
-  margin: 28px auto;
+  width: min(100%, 213.84px);
+  margin: 20.79px auto;
   place-items: center;
   /* The characters' full size; --focus-unit is one of the Figma design's px
      beside a 144 px character, so captions keep the design's proportions. */
-  --focus-base: clamp(144px, 24vw, 192px);
+  --focus-base: clamp(106.92px, 16.2vw, 142.56px);
   --focus-unit: calc(var(--focus-base) / 144);
   --focus-size: var(--focus-base);
   font-size: var(--focus-size);
@@ -785,6 +834,11 @@ button {
    96 px character beside its 144 px ones. Captions keep their size. */
 .character-focus[data-size="small"] {
   --focus-size: calc(var(--focus-base) * 2 / 3);
+}
+
+/* As far from the text as a form study is, and farther than paragraphs are from each other. */
+.lesson-note > .character-focus {
+  margin-block: 39.36px;
 }
 
 .lesson-note > .character-focus + p {
@@ -846,6 +900,28 @@ button {
   color: color-mix(in srgb, currentColor 55%, var(--paper));
 }
 
+/* A quiet part (form-parts "quiet") and its words give no cue: they rest in
+   the ink around them with their usual cursor, and only a tone shows when lit. */
+[data-part-quiet] {
+  cursor: auto;
+}
+
+[data-part-quiet]:not(.part-lit) {
+  color: inherit;
+}
+
+/* Inside a link (a historical form's source link) a part keeps the link's
+   pointer, so the cursor holds steady across the ink and the gaps. */
+a [data-part-linked] {
+  cursor: pointer;
+}
+
+/* A part given a tone in its parts file (as cinnabar in 丹) takes it while lit,
+   and so do its words. */
+[data-part-tone="red"].part-lit {
+  color: var(--red);
+}
+
 /* A highlight (CharacterFocus highlight="…") keeps the named strokes in ink and
    shows the rest grey. A solid grey, ink mixed with paper: a see-through stroke
    would show the start of the stroke tucked under it. */
@@ -859,7 +935,7 @@ button {
   justify-content: center;
   /* Characters level along the top, whether or not an item has captions. */
   align-items: flex-start;
-  gap: 1rem clamp(1rem, 4vw, 3rem);
+  gap: 11.88px clamp(11.88px, 2.7vw, 35.64px);
   width: 100%;
 }
 
@@ -943,12 +1019,12 @@ button {
 
 .lesson-closing-quote {
   width: max-content;
-  margin: 61px auto 0;
+  margin: 45.3px auto 0;
   color: var(--ink);
   font-family: var(--font-han-quote);
-  font-size: 1.5rem;
+  font-size: 17.82px;
   font-weight: 700;
-  letter-spacing: 17px;
+  letter-spacing: 12.63px;
   line-height: 1;
   opacity: 0.2;
   text-orientation: upright;
@@ -956,27 +1032,27 @@ button {
 }
 
 .lesson-divider {
-  width: min(100%, 628px);
+  width: min(100%, 466.29px);
   border: 0;
 }
 
 .lesson-divider-solid {
   margin: var(--divider-intro-gap) auto;
-  border-top: 1px solid var(--rule);
+  border-top: 0.75px solid var(--rule);
 }
 
 .lesson-divider-dashed {
-  height: 1px;
-  margin: 76px auto 36px;
+  height: 0.75px;
+  margin: 56.43px auto 26.73px;
   background: repeating-linear-gradient(
     to right,
-    var(--rule) 0 10px,
-    transparent 10px 20px
+    var(--rule) 0 7.43px,
+    transparent 7.43px 14.85px
   );
 }
 
 .lesson-divider-dashed + .lesson-note {
-  margin-top: 36px;
+  margin-top: 26.73px;
 }
 
 /* A prose introduction after a dashed divider follows the same rhythm as
@@ -986,40 +1062,40 @@ button {
 }
 
 .lesson-complete h2 {
-  margin: 0.8rem 0 0;
-  font-size: 1.65rem;
+  margin: 9.5px 0 0;
+  font-size: 19.6px;
   font-weight: 500;
 }
 
 .lesson-complete>p:not(.eyebrow) {
-  margin: 0.8rem auto 0;
+  margin: 9.5px auto 0;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 10.69px;
   line-height: 1.65;
 }
 
 .lesson-complete button,
 .button-primary {
   margin: 0;
-  padding: 0.8rem 1.5rem;
+  padding: 9.5px 17.82px;
   border: 0;
   background: var(--red);
   color: #fffaf1;
   cursor: pointer;
   font-family: var(--font-ui);
-  font-size: 0.74rem;
+  font-size: 8.79px;
   font-weight: 750;
   letter-spacing: 0.02em;
 }
 
 .lesson-complete button {
-  width: 279px;
-  height: 54px;
+  width: 207.16px;
+  height: 40.1px;
   padding: 0;
-  border-radius: 10px;
+  border-radius: 7.43px;
   color: #fff;
   font-family: var(--font-serif);
-  font-size: 1.5rem;
+  font-size: 17.82px;
   font-weight: 400;
   letter-spacing: 0;
 }
@@ -1033,14 +1109,14 @@ button {
 .lesson-finish {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  column-gap: min(33px, 4vw);
+  column-gap: min(24.51px, 2.7vw);
   align-items: center;
-  padding-top: 14px;
+  padding-top: 10.39px;
 }
 
 .lesson-finish::before,
 .lesson-finish::after {
-  width: 100vmax;
+  width: 67.5vmax;
   content: "";
 }
 
@@ -1056,14 +1132,14 @@ button {
 .lesson-finished {
   margin: 0;
   color: var(--green);
-  font-size: 0.74rem;
+  font-size: 8.79px;
 }
 
 .lesson-finish-error {
   grid-column: 1 / -1;
-  margin: 0.8rem 0 0;
+  margin: 9.5px 0 0;
   color: var(--red);
-  font-size: 0.9rem;
+  font-size: 10.69px;
 }
 
 .lesson-complete button:disabled,
@@ -1091,13 +1167,13 @@ button {
 }
 
 .dictionary-header {
-  margin-bottom: 4.5rem;
+  margin-bottom: 53.46px;
   text-align: center;
 }
 
 .dictionary-readings {
-  margin: 1.5rem 0 0;
-  font-size: clamp(1.6rem, 4vw, 2rem);
+  margin: 17.82px 0 0;
+  font-size: clamp(19.01px, 2.7vw, 23.76px);
   line-height: 1.3;
 }
 
@@ -1115,36 +1191,36 @@ button {
 
 .dictionary-label {
   display: inline-block;
-  margin: 0 0 1.4rem;
-  padding: 0.15rem 0.75rem;
+  margin: 0 0 16.63px;
+  padding: 1.78px 8.91px;
   background: var(--red);
   color: #fffaf1;
   font-family: var(--font-serif);
-  font-size: 0.95rem;
+  font-size: 11.29px;
   font-weight: 700;
   line-height: 1.7;
 }
 
 .dictionary-rule {
-  margin-top: 3rem;
-  margin-bottom: 3rem;
+  margin-top: 35.64px;
+  margin-bottom: 35.64px;
   border: 0;
-  border-top: 1px solid rgb(84 72 52 / 18%);
+  border-top: 0.75px solid rgb(84 72 52 / 18%);
 }
 
 .lexical-entry + .lexical-entry {
-  margin-top: 2.25rem;
+  margin-top: 26.73px;
 }
 
 .lexical-entry > .dictionary-readings {
-  margin: 0 0 0.5rem;
-  font-size: 1.25rem;
+  margin: 0 0 5.94px;
+  font-size: 14.85px;
 }
 
 .dictionary-senses {
   margin: 0;
   padding-left: 2em;
-  font-size: 1.15rem;
+  font-size: 13.66px;
   line-height: 1.75;
 }
 
@@ -1184,16 +1260,17 @@ summary.dictionary-gloss::before {
 }
 
 .dictionary-sense details > p {
-  margin: 0.15rem 0 0.4rem;
+  margin: 1.78px 0 4.75px;
   color: var(--muted);
   font-size: 0.85em;
   line-height: 1.7;
 }
 
 .dictionary-examples {
-  margin: 0.15rem 0 0.75rem;
+  margin: 2.38px 0 11.88px;
   padding-left: 1.6em;
-  font-size: 0.85em;
+  /* 0.85em of the sense, set a third larger, as quotations are. */
+  font-size: 1.1333em;
   line-height: 1.75;
   list-style: lower-alpha;
 }
@@ -1217,31 +1294,31 @@ summary.dictionary-gloss::before {
 
 .dictionary-example-source {
   color: var(--red);
-  font-size: 0.62rem;
+  font-size: 9.82px;
   font-style: normal;
   white-space: nowrap;
 }
 
 .dictionary-etymology > p {
-  margin: 0 0 1.4rem;
-  font-size: 1.05rem;
+  margin: 0 0 16.63px;
+  font-size: 12.47px;
   line-height: 1.8;
 }
 
 /* A passage of the etymology, its source named in the margin beside it. */
 .dictionary-source {
   position: relative;
-  margin: 0 0 2rem;
+  margin: 0 0 23.76px;
 }
 
 .dictionary-source-name {
   position: absolute;
   top: 0;
-  right: calc(100% + 1.25rem);
-  width: 12rem;
+  right: calc(100% + 14.85px);
+  width: 142.56px;
   margin: 0;
   color: var(--red);
-  font-size: 1.05rem;
+  font-size: 12.47px;
   line-height: 1.6;
   text-align: right;
 }
@@ -1254,7 +1331,7 @@ summary.dictionary-gloss::before {
 }
 
 .dictionary-source .lesson-quote p {
-  margin-top: 0.75rem;
+  margin-top: 11.88px;
 }
 
 .dictionary-source .lesson-quote > p + p {
@@ -1264,7 +1341,7 @@ summary.dictionary-gloss::before {
 .dictionary-source .lesson-quote p:first-child {
   margin-top: 0;
   color: var(--ink);
-  font-size: 1.35rem;
+  font-size: 21.38px;
   font-weight: 300;
   letter-spacing: 0.025em;
   line-height: 1.65;
@@ -1278,16 +1355,16 @@ summary.dictionary-gloss::before {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 0.75rem;
+  gap: 8.91px;
 }
 
 .dictionary-tags a {
-  min-width: 6.5rem;
-  padding: 0.3rem 1rem;
-  border-radius: 0.65rem;
+  min-width: 77.22px;
+  padding: 3.56px 11.88px;
+  border-radius: 7.72px;
   background: var(--red);
   color: #fffaf1;
-  font-size: 0.85rem;
+  font-size: 10.1px;
   text-align: center;
   text-decoration: none;
 }
@@ -1301,7 +1378,7 @@ summary.dictionary-gloss::before {
   .dictionary-source-name {
     position: static;
     width: auto;
-    margin-bottom: 0.4rem;
+    margin-bottom: 4.75px;
     text-align: left;
   }
 }
@@ -1309,7 +1386,7 @@ summary.dictionary-gloss::before {
 /* Home */
 
 .landing .lesson-heading {
-  margin-bottom: 3rem;
+  margin-bottom: 35.64px;
 }
 
 .landing .button-primary {
@@ -1327,14 +1404,14 @@ summary.dictionary-gloss::before {
 }
 
 .lesson-index li + li {
-  margin-top: 0.4rem;
+  margin-top: 4.75px;
 }
 
 .lesson-index a {
   display: grid;
-  gap: 0.2rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid rgb(84 72 52 / 20%);
+  gap: 2.38px;
+  padding: 11.88px 14.85px;
+  border: 0.75px solid rgb(84 72 52 / 20%);
   background: rgb(255 252 244 / 55%);
   text-align: left;
   text-decoration: none;
@@ -1349,20 +1426,20 @@ summary.dictionary-gloss::before {
 /* As wide as the tile grid and dressed like a tile: beige fill, round corners, no border. */
 .dictionary-search {
   width: min(100%, var(--measure-copy));
-  margin: 0 auto 0.6rem;
+  margin: 0 auto 7.13px;
 }
 
 .dictionary-search input {
   box-sizing: border-box;
   width: 100%;
-  height: 2.75rem;
-  padding: 0 1rem;
+  height: 32.67px;
+  padding: 0 11.88px;
   border: 0;
-  border-radius: 1rem;
+  border-radius: 11.88px;
   background: rgb(84 72 52 / 7%);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-size: 1rem;
+  font-size: 11.88px;
   transition: background-color 0.2s;
 }
 
@@ -1378,8 +1455,8 @@ summary.dictionary-gloss::before {
 /* Tiles filling the copy's width, five to a row (three on a phone): the character, light, over its first reading. */
 .dictionary-index {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
-  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fill, minmax(65.34px, 1fr));
+  gap: 7.13px;
   width: min(100%, var(--measure-copy));
   margin: 0 auto;
   padding: 0;
@@ -1392,8 +1469,8 @@ summary.dictionary-gloss::before {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
-  border-radius: 1rem;
+  gap: 7.13px;
+  border-radius: 11.88px;
   background: rgb(84 72 52 / 7%);
   color: var(--ink);
   text-decoration: none;
@@ -1406,15 +1483,15 @@ summary.dictionary-gloss::before {
 
 .dictionary-index-headword {
   font-family: var(--font-han-quote);
-  font-size: 2rem;
+  font-size: 23.76px;
   font-weight: 300;
   line-height: 1;
 }
 
-/* Italic and near-black, 13px on a zoomed desktop page, so the tone marks read. */
+/* Italic and near-black, 12.87px, so the tone marks read. */
 .dictionary-index-reading {
   color: #2b2b2b;
-  font-size: 1.0833rem;
+  font-size: 12.87px;
   font-style: italic;
   line-height: 1;
 }
@@ -1435,26 +1512,26 @@ summary.dictionary-gloss::before {
 
 .account-form {
   display: grid;
-  gap: 1.1rem;
-  width: min(100%, 22rem);
-  margin: 2.5rem auto 0;
+  gap: 13.07px;
+  width: min(100%, 261.36px);
+  margin: 29.7px auto 0;
   text-align: left;
 }
 
 .account-form label {
   display: grid;
-  gap: 0.45rem;
+  gap: 5.35px;
   color: var(--muted);
-  font-size: 0.62rem;
+  font-size: 7.37px;
 }
 
 .account-form input {
-  padding: 0.7rem 0.85rem;
-  border: 1px solid rgb(84 72 52 / 24%);
+  padding: 8.32px 10.1px;
+  border: 0.75px solid rgb(84 72 52 / 24%);
   background: rgb(255 252 244 / 72%);
   color: var(--ink);
   font-family: var(--font-manuscript);
-  font-size: 1rem;
+  font-size: 11.88px;
   letter-spacing: normal;
   text-transform: none;
 }
@@ -1465,7 +1542,7 @@ summary.dictionary-gloss::before {
 
 .account-form .button-primary {
   justify-self: center;
-  margin-top: 0.4rem;
+  margin-top: 4.75px;
 }
 
 .account-error {
@@ -1483,43 +1560,43 @@ summary.dictionary-gloss::before {
 
 .account-note {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 10.69px;
 }
 
 /* Responsive adjustments */
 
 @media (max-width: 740px) {
   .lesson-shell {
-    padding: 3.5rem 1.4rem 5rem;
+    padding: 41.58px 16.63px 59.4px;
   }
 
   .lesson-heading {
-    margin-bottom: 7rem;
+    margin-bottom: 83.16px;
   }
 
   .section-marker {
-    translate: 0 calc(-50% + 7px);
-    width: 42px;
-    height: 42px;
-    margin: -7px;
+    translate: 0 calc(-50% + 5.2px);
+    width: 31.19px;
+    height: 31.19px;
+    margin: -5.2px;
   }
 
   .lesson-title {
-    font-size: 4rem;
+    font-size: 47.52px;
   }
 
   .seal-lesson {
-    top: 5px;
-    right: calc(100% + 16px);
-    width: 63px;
-    height: 63px;
-    margin: -10.5px;
+    top: 3.72px;
+    right: calc(100% + 11.88px);
+    width: 46.78px;
+    height: 46.78px;
+    margin: -7.8px;
   }
 }
 
 @media (max-width: 640px) {
   .account p {
-    font-size: 0.91rem;
+    font-size: 16.02px;
     line-height: 1.82;
   }
 
@@ -1533,56 +1610,19 @@ summary.dictionary-gloss::before {
   .lesson-manuscript .lesson-subtitle,
   .category-break,
   .lesson-note {
-    font-size: 1.125rem;
+    font-size: 19.8px;
     line-height: 1.7;
   }
 
   .lesson-note {
-    padding: 1.65rem 1.4rem 1.75rem;
+    padding: 29.04px 24.64px 30.8px;
   }
 }
 
 @media (max-width: 470px) {
   .lesson-shell {
-    padding-right: 1.1rem;
-    padding-left: 1.1rem;
-  }
-}
-
-/* The design's pixels are for its 1512 px frame; on a screen they read right at
-   three-quarters. Everything under the topbar takes that scale, and a quotation
-   undoes it, so its text keeps its real size. Phones have their own sizes above,
-   and touch screens are left alone: their controls need their full size. */
-@media (min-width: 641px) and (pointer: fine) {
-  .lesson-shell {
-    zoom: 0.75;
-  }
-
-  /* A lesson's whole page, rail and strips included, reads best at 90% of the
-     above, as if the browser were zoomed to 90%. */
-  .paper:has(.lesson-manuscript) {
-    zoom: 0.9;
-  }
-
-  /* The rail keeps that size on the pages that are not zoomed. */
-  .paper:not(:has(.lesson-manuscript)) .side-nav {
-    zoom: 0.9;
-  }
-
-  .lesson-quote {
-    --quote-zoom: 1.3333;
-    margin-block: 38px;
-    zoom: var(--quote-zoom);
-  }
-
-  /* Keep normal quotation typography, but compensate the width for enlargement
-     so both Quote and LegacyQuote stay inside the commentary's padding. */
-  .lesson-note .lesson-quote {
-    width: min(calc(100% / var(--quote-zoom)), 50rem);
-  }
-
-  .dictionary-examples {
-    zoom: 1.3333;
+    padding-right: 19.36px;
+    padding-left: 19.36px;
   }
 }
 

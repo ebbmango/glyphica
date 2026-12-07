@@ -1,7 +1,28 @@
 /** Where each historical-form picture in `public/forms/` was taken from, by the name a lesson gives it. */
-export type FormSource = { href: string; label: string };
+export type FormSource = {
+  href: string;
+  label: string;
+  /** Width / height of a picture taller than its square card, so the card grows to its shape, as a form drawn in parts does. */
+  aspectRatio?: string;
+};
 
 export const formSources: Record<string, FormSource> = {
+  "sinica-01-oracle-bone-丹": { href: "https://xiaoxue.iis.sinica.edu.tw/yanbian/?char=%E4%B8%B9", label: "小學堂字形演變: 京津3649 · 甲 · 商" },
+  "sinica-02-oracle-bone-丹": { href: "https://xiaoxue.iis.sinica.edu.tw/yanbian/?char=%E4%B8%B9", label: "小學堂字形演變: 京津3050 · 甲 · 商" },
+  "sinica-05-warring-states-丹": { href: "https://xiaoxue.iis.sinica.edu.tw/yanbian/?char=%E4%B8%B9", label: "小學堂字形演變: 璽彙0421 · 戰國.晉" },
+  "sinica-03-bronze-丹": { href: "https://xiaoxue.iis.sinica.edu.tw/yanbian/?char=%E4%B8%B9", label: "小學堂字形演變: 庚贏卣 · 金 · 西周早期" },
+  "sinica-06-chu-slip-丹": { href: "https://xiaoxue.iis.sinica.edu.tw/yanbian/?char=%E4%B8%B9", label: "小學堂字形演變: 包2.76 · 戰國.楚" },
+  "liushutong-丹-v2-n93-L2": { href: "https://archive.org/details/liushutong02minq/page/n93/mode/1up", label: "六書通 (Liushutong), vol. 2, image 93: 丹, column 7 from the right, second form" },
+  "liushutong-眞-v2-n28-col5": { href: "https://archive.org/details/liushutong02minq/page/n28/mode/1up", label: "六書通 (Liushutong), vol. 2, image 28: 眞, column 5 from the right, second form" },
+  "liushutong-眞-v2-n28-col6": { href: "https://archive.org/details/liushutong02minq/page/n28/mode/1up", label: "六書通 (Liushutong), vol. 2, image 28: 眞, column 6 from the right, the form captioned 籀文" },
+  "zdic-small-seal-眞": { href: "https://zdic.net/hant/%F0%A0%A4%9B", label: "漢典 (zdic.net), entry 𠤛: small-seal form of 眞 (file 771E_4288.svg)", aspectRatio: "239 / 361" },
+  "sinica-13-clerical-丹": { href: "https://xiaoxue.iis.sinica.edu.tw/yanbian/?char=%E4%B8%B9", label: "小學堂字形演變: 禮器碑陰 · 隸 · 東漢" },
+  "sinica-14-clerical-丹": { href: "https://xiaoxue.iis.sinica.edu.tw/yanbian/?char=%E4%B8%B9", label: "小學堂字形演變: 武威醫簡86甲 · 隸 · 東漢" },
+  "sinica-03-small-seal-主": { href: "https://xiaoxue.iis.sinica.edu.tw/yanbian/?char=%E4%B8%BB", label: "小學堂字形演變: 說文‧丶部" },
+  "sinica-04-clerical-主": { href: "https://xiaoxue.iis.sinica.edu.tw/yanbian/?char=%E4%B8%BB", label: "小學堂字形演變: 睡虎地簡23.17 · 隸 · 秦" },
+  "sinica-05-clerical-主": { href: "https://xiaoxue.iis.sinica.edu.tw/yanbian/?char=%E4%B8%BB", label: "小學堂字形演變: 孫子119 · 隸 · 西漢" },
+  "sinica-06-clerical-主": { href: "https://xiaoxue.iis.sinica.edu.tw/yanbian/?char=%E4%B8%BB", label: "小學堂字形演變: 漢印徵" },
+  "sinica-07-clerical-主": { href: "https://xiaoxue.iis.sinica.edu.tw/yanbian/?char=%E4%B8%BB", label: "小學堂字形演變: 曹全碑 · 隸 · 東漢" },
   "2011F.svg": { href: "https://zdic.net/hans/𠄟", label: "Zdic, U+2011F (user-supplied SVG)" },
   "極-bronze-spring.svg": { href: "https://commons.wikimedia.org/wiki/File:%E6%A5%B5-bronze-spring.svg", label: "Wikimedia Commons: 極, Spring and Autumn bronze form (public domain; via Wiktionary)" },
   "極-seal.svg": { href: "https://commons.wikimedia.org/wiki/File:%E6%A5%B5-seal.svg", label: "Wikimedia Commons: 極, small-seal form (public domain; via Wiktionary)" },
