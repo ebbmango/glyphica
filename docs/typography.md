@@ -3,7 +3,7 @@
 Reference for the design follow-ups labelled `design` in the issue tracker.
 
 - Font loading and all visual styles are in `apps/web/app/styles.css`.
-- The sizes below are the Figma design's, drawn for a 1512 px frame. `styles.css` writes the sizes that render, with no CSS `zoom`: 0.675 of the design's (three-quarters, then 90% for reading), and 0.9 for quotations and dictionary examples, so their text reads larger. The rail and chapter strip are at 0.9. Phones and touch screens share these sizes for now; only the phone rules (640 px and below) set their own.
+- The sizes below are the Figma design's, drawn for a 1512 px frame. `styles.css` writes the sizes that render, with no CSS `zoom`: 0.7425 of the design's (three-quarters, then 99% for reading), and 0.99 for quotations and dictionary examples, so their text reads larger. The rail and chapter strip are at 0.99. Phones and touch screens share these sizes for now; only the phone rules (640 px and below) set their own.
 - Lesson content is in `apps/web/app/content/lessons/001.mdx`.
 - MDX presentation components are in `apps/web/app/components/lesson.tsx`.
 - Original Chinese quote paragraphs are marked `lang="zh-Hant"`. They use LXGW WenKai Mono TC: in a lesson at weight 400, 28 px; in a dictionary page's etymology at weight 300, smaller.
