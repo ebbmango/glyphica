@@ -349,9 +349,10 @@ button {
 
 .lesson-shell:has(.lesson-manuscript) {
   /* Room for the fades: the title starts below the top one, and the Finish
-     lesson button ends a little above the bottom one. */
+     lesson button ends a little above the bottom one. Below that, as much as
+     the strip measures the last stop's jump needs (lesson-progress.tsx). */
   padding-top: 72px;
-  padding-bottom: 180px;
+  padding-bottom: max(180px, var(--lesson-end-space, 0px));
 }
 
 /* Source Serif 4's text cut at every size but the title's, as the Figma design sets a lesson. */

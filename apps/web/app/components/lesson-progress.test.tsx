@@ -90,4 +90,45 @@ describe("the lesson progress strip", () => {
     expect(scrollTo).toHaveBeenCalledWith({ top: 1500 });
   });
 
+  describe("leaves enough space below the last stop for its jump to bring it to the top of the screen", () => {
+    // A lesson whose last stop starts at `lastTop` and whose content ends at
+    // `contentEnd`, both measured from the top of a screen 800 tall.
+    // `zoom` is how much smaller the page draws the lesson on screen, as the
+    // desktop layout does; the space is set in the lesson's own pixels.
+    function lesson(lastTop: number, contentEnd: number, zoom = 1) {
+      vi.spyOn(window, "innerHeight", "get").mockReturnValue(800);
+      const view = render(
+        <main className="lesson-shell" style={{ paddingBottom: "180px", height: "4000px" }}>
+          <article className="lesson-manuscript">
+            {display("丹", true)}
+            <hr className="lesson-divider" />
+            {display("主", true)}
+          </article>
+          <LessonProgress />
+        </main>,
+      );
+      const shell = view.container.querySelector(".lesson-shell") as HTMLElement;
+      const divider = view.container.querySelector("hr.lesson-divider") as HTMLElement;
+      vi.spyOn(divider, "getBoundingClientRect").mockReturnValue({ top: lastTop } as DOMRect);
+      vi.spyOn(shell, "getBoundingClientRect").mockReturnValue({ bottom: contentEnd + 180 * zoom, height: 4000 * zoom } as DOMRect);
+      fireEvent(window, new Event("resize"));
+      return shell;
+    }
+
+    it("a short last section gets the rest of a screen below its start", async () => {
+      const shell = lesson(1000, 1300);
+      await vi.waitFor(() => expect(shell.style.getPropertyValue("--lesson-end-space")).toBe("500px"));
+    });
+
+    it("on a zoomed page, measures on screen and sets the space in the lesson's own pixels", async () => {
+      // 300 screen pixels below the start, 500 more needed: 1000 of the lesson's at half size.
+      const shell = lesson(1000, 1300, 0.5);
+      await vi.waitFor(() => expect(shell.style.getPropertyValue("--lesson-end-space")).toBe("1000px"));
+    });
+
+    it("a last section taller than the screen needs none", async () => {
+      const shell = lesson(1000, 2500);
+      await vi.waitFor(() => expect(shell.style.getPropertyValue("--lesson-end-space")).toBe("0px"));
+    });
+  });
 });
