@@ -393,7 +393,7 @@ function FocusPicture({ name, description, character }: { name: string; descript
 // `unlisted` is read at build time only (remark-lesson-characters).
 type CharacterFocusProps = { size?: "small"; unlisted?: boolean } & (
   | { character: string; highlight?: string; caption?: string; subcaption?: string; spine?: boolean; nudge?: string; parts?: boolean; characters?: never; children?: never }
-  | { character?: never; highlight?: never; caption?: never; subcaption?: never; spine?: never; nudge?: never; parts?: never; characters: string; children?: never }
+  | { character?: never; highlight?: string; caption?: never; subcaption?: never; spine?: never; nudge?: never; parts?: never; characters: string; children?: never }
   | { character?: never; highlight?: never; caption?: never; subcaption?: never; spine?: never; nudge?: never; parts?: never; characters?: never; children: ReactNode }
 );
 
@@ -422,8 +422,9 @@ export function InkCentred({ children }: PropsWithChildren) {
 
 /**
  * Large characters in the prose, shown without links; `characters` is a
- * space-separated row; `highlight` names strokes of `character` to keep in ink,
- * the rest shown grey. `size="small"` draws the characters at two-thirds size.
+ * space-separated row; `highlight` names strokes of `character`, or of each of
+ * `characters`, to keep in ink, the rest shown grey. `size="small"` draws
+ * the characters at two-thirds size.
  * `parts` draws `character` from its parts (app/content/parts), each lit with
  * the focus items beside it that show it.
  */
@@ -444,7 +445,9 @@ export function CharacterFocus(props: CharacterFocusProps) {
   return (
     <div ref={ref} className={`character-focus${characters !== undefined || children !== undefined ? " character-focus-group" : ""}`} lang="zh-Hant" data-size={size}>
       {characters !== undefined
-        ? characters.split(/\s+/).filter(Boolean).map((value, index) => <InkCentred key={index}>{value}</InkCentred>)
+        ? characters.split(/\s+/).filter(Boolean).map((value, index) =>
+            highlight !== undefined ? <HighlightedCharacter key={index} character={value} highlight={highlight} /> : <InkCentred key={index}>{value}</InkCentred>,
+          )
         : character !== undefined && highlight !== undefined
           ? <HighlightedCharacter character={character} highlight={highlight} />
           : character ?? children}

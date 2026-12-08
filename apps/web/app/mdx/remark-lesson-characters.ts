@@ -139,7 +139,7 @@ export default function remarkLessonCharacters() {
         if (nudge !== undefined) {
           checkNudge(typeof nudge === "string" ? nudge : "", (message) => { throw new Error(`${fileName}: <CharacterFocus> ${message}`); });
         }
-        if (group !== undefined && ["caption", "subcaption", "spine", "nudge", "parts", "highlight"].some((name) => attributeValue(display, name) !== undefined)) {
+        if (group !== undefined && ["caption", "subcaption", "spine", "nudge", "parts"].some((name) => attributeValue(display, name) !== undefined)) {
           throw new Error(`${fileName}: <CharacterFocus characters> takes no captions; write <FocusItem> children instead`);
         }
       }
