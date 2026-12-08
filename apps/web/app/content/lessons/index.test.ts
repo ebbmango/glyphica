@@ -5,7 +5,7 @@ import { isLessonPath, lessonNumberFromFileName, lessonPath } from "./lesson-fil
 
 describe("lessons", () => {
   it("lists every committed lesson by the number in its file name, in order, with what it displays", () => {
-    expect(lessons.map((lesson) => lesson.number)).toEqual([1, 2, 3, 4]);
+    expect(lessons.map((lesson) => lesson.number)).toEqual([1, 2, 3, 4, 5]);
     expect(lessons[0].subtitle).toBe("About the primitive 一, a single stroke.");
     expect(lessons[0].displayedCharacters).toEqual(["一", "雨", "天", "末", "旦", "立", "本", "閂", "丂", "血"]);
     expect(typeof lessons[0].Content).toBe("function");
@@ -15,6 +15,8 @@ describe("lessons", () => {
     expect(lessons[2].displayedCharacters).toEqual(["三",  "王",  "畺",  "示",  "祘",  "蒜",  "礻",  "衤"]);
     expect(lessons[3].subtitle).toBe("About the dot.");
     expect(lessons[3].displayedCharacters).toEqual(["丶",  "主",  "丹",  "炷",  "亠",  "衣",  "言",  "辛",  "丸",  "小",  "心"]);
+    expect(lessons[4].subtitle).toBe("About 上 and 下.");
+    expect(lessons[4].displayedCharacters).toEqual(["上",  "下",  "二",  "丄",  "辛",  "帝",  "旁",  "𠄟"]);
   });
 
   it("finds a lesson by number and nothing for one that does not exist", () => {
@@ -22,7 +24,8 @@ describe("lessons", () => {
     expect(lessonByNumber(2)?.number).toBe(2);
     expect(lessonByNumber(3)?.number).toBe(3);
     expect(lessonByNumber(4)?.number).toBe(4);
-    expect(lessonByNumber(5)).toBeUndefined();
+    expect(lessonByNumber(5)?.number).toBe(5);
+    expect(lessonByNumber(6)).toBeUndefined();
     expect(lessonByNumber(Number.NaN)).toBeUndefined();
   });
 });
