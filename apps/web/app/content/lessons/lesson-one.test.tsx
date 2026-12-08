@@ -25,8 +25,8 @@ function renderLesson(): HTMLElement {
 }
 
 describe("Lesson 1", () => {
-  it("follows the authoring rules: no raw tags, no className or style, no imports", () => {
-    expect(source).not.toMatch(/<[a-z]|className=|style=|^import /m);
+  it("follows the authoring rules: no raw tags but <hr/>, no className or style, no imports", () => {
+    expect(source).not.toMatch(/<(?!hr[ /])[a-z]|className=|style=|^import /m);
   });
 
   it("keeps its structure: 17 quotations, four divisions under solid rules, five dashed dividers", () => {
@@ -37,7 +37,8 @@ describe("Lesson 1", () => {
     const solidRules = Array.from(article.querySelectorAll("hr.lesson-divider-solid"));
     expect(solidRules).toHaveLength(4);
     for (const rule of solidRules) {
-      expect(rule.nextElementSibling).toHaveClass("category-break");
+      expect(rule.nextElementSibling?.tagName).toBe("P");
+      expect(rule.nextElementSibling?.firstElementChild?.tagName).toBe("STRONG");
     }
   });
 

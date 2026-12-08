@@ -97,6 +97,7 @@ describe("remarkLessonCharacters", () => {
     await expect(displayed('<CharacterFocus character="蒜" parts="yes" />')).rejects.toThrow("writes parts bare");
     await expect(displayed('<CharacterFocus character="示" parts highlight="1" />')).rejects.toThrow("either parts or highlight");
     await expect(displayed('<CharacterFocus characters="蒜 二" parts />')).rejects.toThrow("takes no captions");
+    expect(await displayed('<CharacterFocus characters="辛 帝" highlight="1 2" />')).toEqual(["辛", "帝"]);
     expect(await displayed('<CharacterFocus character="蒜" parts />\n\nThe <PartWords part="艸">*vegetable*</PartWords> called <PartWords part="祘">*suàn*</PartWords>.')).toEqual(["蒜"]);
     await expect(displayed('<CharacterFocus character="蒜" parts />\n\nThe <PartWords part="木">tree</PartWords>.')).rejects.toThrow("<PartWords> names 木; it must name one of 艸 祘");
     await expect(displayed('The <PartWords part="艸">vegetable</PartWords>.')).rejects.toThrow("in this lesson");

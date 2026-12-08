@@ -237,26 +237,17 @@ export function CharacterForms({ character, description, font = "tw-kai", forms 
   );
 }
 
-type SectionBreakProps = PropsWithChildren<{
-  ordinal: string;
-  marker?: string;
-}>;
-
-/** A numbered division of the lesson, under the solid rule that opens it. */
-export function SectionBreak({ children, ordinal, marker }: SectionBreakProps) {
+/**
+ * A horizontal rule, written in a lesson as `<hr/>` (dashed) or `<hr solid/>`;
+ * `chapter="上"` adds a stop on the chapter strip at the rule.
+ */
+export function LessonRule({ solid, chapter }: { solid?: boolean; chapter?: string }) {
   return (
-    <>
-      <hr className="lesson-divider lesson-divider-solid" data-progress-marker={marker} />
-      <section className="category-break">
-        <strong>{ordinal},</strong> {children}
-      </section>
-    </>
+    <hr
+      className={`lesson-divider lesson-divider-${solid ? "solid" : "dashed"}`}
+      data-progress-marker={chapter}
+    />
   );
-}
-
-/** The dashed divider between two characters: what markdown's `---` becomes. */
-export function LessonDivider() {
-  return <hr className="lesson-divider lesson-divider-dashed" />;
 }
 
 export function Commentary({ children }: PropsWithChildren) {
@@ -274,15 +265,6 @@ export function Commentary({ children }: PropsWithChildren) {
  */
 export function ChapterStart() {
   return <div aria-hidden="true" className="chapter-start" data-chapter-start="" />;
-}
-
-/**
- * An invisible stop on the chapter strip, anywhere in the lesson, shown on the
- * strip as `marker`: `<ChapterMark marker="注" />`. Its jump works like
- * ChapterStart's: the element before it ends at the top of the screen.
- */
-export function ChapterMark({ marker }: { marker: string }) {
-  return <div aria-hidden="true" className="chapter-mark" data-progress-marker={marker} />;
 }
 
 type FocusItemProps = { headword?: string; caption?: string; subcaption?: string; spine?: boolean; nudge?: string; parts?: boolean; children?: ReactNode } & (
@@ -411,7 +393,7 @@ function FocusPicture({ name, description, character }: { name: string; descript
 // `unlisted` is read at build time only (remark-lesson-characters).
 type CharacterFocusProps = { size?: "small"; unlisted?: boolean } & (
   | { character: string; highlight?: string; caption?: string; subcaption?: string; spine?: boolean; nudge?: string; parts?: boolean; characters?: never; children?: never }
-  | { character?: never; highlight?: never; caption?: never; subcaption?: never; spine?: never; nudge?: never; parts?: never; characters: string; children?: never }
+  | { character?: never; highlight?: string; caption?: never; subcaption?: never; spine?: never; nudge?: never; parts?: never; characters: string; children?: never }
   | { character?: never; highlight?: never; caption?: never; subcaption?: never; spine?: never; nudge?: never; parts?: never; characters?: never; children: ReactNode }
 );
 
@@ -440,8 +422,9 @@ export function InkCentred({ children }: PropsWithChildren) {
 
 /**
  * Large characters in the prose, shown without links; `characters` is a
- * space-separated row; `highlight` names strokes of `character` to keep in ink,
- * the rest shown grey. `size="small"` draws the characters at two-thirds size.
+ * space-separated row; `highlight` names strokes of `character`, or of each of
+ * `characters`, to keep in ink, the rest shown grey. `size="small"` draws
+ * the characters at two-thirds size.
  * `parts` draws `character` from its parts (app/content/parts), each lit with
  * the focus items beside it that show it.
  */
@@ -462,7 +445,9 @@ export function CharacterFocus(props: CharacterFocusProps) {
   return (
     <div ref={ref} className={`character-focus${characters !== undefined || children !== undefined ? " character-focus-group" : ""}`} lang="zh-Hant" data-size={size}>
       {characters !== undefined
-        ? characters.split(/\s+/).filter(Boolean).map((value, index) => <InkCentred key={index}>{value}</InkCentred>)
+        ? characters.split(/\s+/).filter(Boolean).map((value, index) =>
+            highlight !== undefined ? <HighlightedCharacter key={index} character={value} highlight={highlight} /> : <InkCentred key={index}>{value}</InkCentred>,
+          )
         : character !== undefined && highlight !== undefined
           ? <HighlightedCharacter character={character} highlight={highlight} />
           : character ?? children}
@@ -494,7 +479,6 @@ export function LessonLink({ href, ...props }: ComponentPropsWithoutRef<"a">) {
 }
 
 export const lessonComponents = {
-  hr: LessonDivider,
   p: LessonParagraph,
   a: LessonLink,
   CharDisplay,
@@ -503,7 +487,6 @@ export const lessonComponents = {
   Caption,
   Subcaption,
   ChapterStart,
-  ChapterMark,
   FocusItem,
   CharacterForms,
   InlineForm,
@@ -512,7 +495,7 @@ export const lessonComponents = {
   FinishLesson,
   LessonComplete,
   LessonHeader,
+  LessonRule,
   LegacyQuote,
   Quote,
-  SectionBreak,
 };

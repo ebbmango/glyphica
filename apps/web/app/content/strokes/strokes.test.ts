@@ -18,6 +18,10 @@ describe("stroke data", () => {
   it("gives 示 its five strokes", () => {
     expect(strokeData.get("示")?.strokes).toHaveLength(5);
   });
+
+  it("cuts the top 丄 of 辛 帝 旁 as strokes 1 and 2, the rest as one path", () => {
+    for (const character of ["辛", "帝", "旁"]) expect(strokeData.get(character)?.strokes).toHaveLength(3);
+  });
 });
 
 describe("highlightedStrokes", () => {

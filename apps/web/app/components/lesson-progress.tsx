@@ -30,7 +30,7 @@ function sectionStart(heading: HTMLElement, index: number): HTMLElement | null {
  * the fade, and nothing of the section itself is cut.
  */
 function topOf(start: HTMLElement): number {
-  const before = start.matches("[data-chapter-start], .chapter-mark") ? start.previousElementSibling : null;
+  const before = start.matches("[data-chapter-start]") ? start.previousElementSibling : null;
   return before ? before.getBoundingClientRect().bottom : start.getBoundingClientRect().top;
 }
 
@@ -50,8 +50,8 @@ function fitEndSpace(last: HTMLElement) {
 }
 
 /**
- * The strip follows the lesson's character displays, marked section breaks
- * and ChapterMarks in reading order.
+ * The strip follows the lesson's character displays and the rules written
+ * with chapter="…", in reading order.
  */
 export function LessonProgress() {
   const [characters, setCharacters] = useState<string[]>([]);
@@ -118,7 +118,7 @@ export function LessonProgress() {
   const jumpTo = (index: number) => {
     const start = starts.current[index];
     if (!start) window.scrollTo({ top: 0 });
-    else if (start.matches("[data-chapter-start], .chapter-mark")) window.scrollTo({ top: window.scrollY + topOf(start) });
+    else if (start.matches("[data-chapter-start]")) window.scrollTo({ top: window.scrollY + topOf(start) });
     else start.scrollIntoView({ block: "start" });
   };
 
