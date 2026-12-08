@@ -135,7 +135,7 @@ export function DictionaryQuote({ id }: QuoteProps) {
 
 /** What a dictionary page is written with: markdown as in lessons, quotations, and its own components. */
 export const dictionaryComponents = {
-  hr: lessonComponents.hr,
+  LessonRule: lessonComponents.LessonRule,
   p: lessonComponents.p,
   Quote: DictionaryQuote,
   Entries,

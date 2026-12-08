@@ -627,17 +627,6 @@ button {
 
 /* Category breaks: the ordinal runs on into the sentence */
 
-.category-break {
-  width: min(100%, var(--measure-prose));
-  margin: 0 auto;
-  font-size: 17.82px;
-  line-height: 30.45px;
-}
-
-.category-break p {
-  display: inline;
-}
-
 /* Historical form studies */
 
 .inline-form {
@@ -1055,8 +1044,8 @@ a [data-part-linked] {
   margin-top: 26.73px;
 }
 
-/* A prose introduction after a dashed divider follows the same rhythm as
-   SectionBreak's introduction. The following character block supplies its gap. */
+/* A prose introduction after a dashed divider sits as far below it as one
+   after a solid rule. The following character block supplies its gap. */
 .lesson-divider-dashed + p {
   margin-top: var(--divider-intro-gap);
 }
@@ -1608,7 +1597,6 @@ summary.dictionary-gloss::before {
 
   .lesson-manuscript > p,
   .lesson-manuscript .lesson-subtitle,
-  .category-break,
   .lesson-note {
     font-size: 19.8px;
     line-height: 1.7;

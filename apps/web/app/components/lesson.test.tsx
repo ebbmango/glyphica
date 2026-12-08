@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { createRoutesStub } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 
-import { Caption, CharacterFocus, CharacterForms, CharDisplay, FocusItem, formPictureUrl, InlineForm, LessonHeader, LessonLink, PartWords, SectionBreak, Subcaption } from "./lesson";
+import { Caption, CharacterFocus, CharacterForms, CharDisplay, FocusItem, formPictureUrl, InlineForm, LessonHeader, LessonLink, LessonRule, PartWords, Subcaption } from "./lesson";
 import { compileDictionaryPage, dictionaryDirectory } from "../test/compile-dictionary-page";
 
 // Only 血 has a dictionary page here.
@@ -479,16 +479,19 @@ describe("CharacterForms", () => {
   });
 });
 
-describe("SectionBreak", () => {
-  it("runs its ordinal on into its sentence", () => {
-    const { container } = render(
-      <SectionBreak ordinal="First">
-        <p>when written on top of the compound</p>
-      </SectionBreak>,
-    );
+describe("LessonRule", () => {
+  it("draws a dashed rule by default and a solid one when solid", () => {
+    const { container } = render(<><LessonRule /><LessonRule solid /></>);
+    const [dashed, solid] = container.querySelectorAll("hr");
 
-    expect(container.querySelector(".category-break")?.textContent).toBe("First, when written on top of the compound");
-    expect(container.querySelector(".category-break strong")?.textContent).toBe("First,");
+    expect(dashed).toHaveClass("lesson-divider", "lesson-divider-dashed");
+    expect(solid).toHaveClass("lesson-divider", "lesson-divider-solid");
+    expect(dashed).not.toHaveAttribute("data-progress-marker");
+  });
+
+  it("carries its chapter to the strip as a progress marker", () => {
+    const { container } = render(<LessonRule solid chapter="上" />);
+    expect(container.querySelector("hr")).toHaveAttribute("data-progress-marker", "上");
   });
 });
 

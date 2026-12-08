@@ -36,8 +36,8 @@ describe("the lesson page", () => {
 
   it("jumps to Lesson 2's section dividers, and to the chapter start before the 極 display", () => {
     const { container } = renderLessonAt("/lessons/2");
-    const secondDivider = [...container.querySelectorAll(".category-break")]
-      .find((section) => section.textContent?.startsWith("Second,"))?.previousElementSibling;
+    const secondDivider = [...container.querySelectorAll("hr.lesson-divider-solid + p")]
+      .find((intro) => intro.textContent?.startsWith("Second,"))?.previousElementSibling;
     const chapterStart = screen.getByRole("heading", { level: 2, name: "極" }).closest(".lesson-note")
       ?.querySelector("[data-chapter-start]");
     const formsBefore = chapterStart?.previousElementSibling;

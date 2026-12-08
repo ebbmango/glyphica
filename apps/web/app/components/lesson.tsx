@@ -237,26 +237,17 @@ export function CharacterForms({ character, description, font = "tw-kai", forms 
   );
 }
 
-type SectionBreakProps = PropsWithChildren<{
-  ordinal: string;
-  marker?: string;
-}>;
-
-/** A numbered division of the lesson, under the solid rule that opens it. */
-export function SectionBreak({ children, ordinal, marker }: SectionBreakProps) {
+/**
+ * A horizontal rule, written in a lesson as `<hr/>` (dashed) or `<hr solid/>`;
+ * `chapter="上"` adds a stop on the chapter strip at the rule.
+ */
+export function LessonRule({ solid, chapter }: { solid?: boolean; chapter?: string }) {
   return (
-    <>
-      <hr className="lesson-divider lesson-divider-solid" data-progress-marker={marker} />
-      <section className="category-break">
-        <strong>{ordinal},</strong> {children}
-      </section>
-    </>
+    <hr
+      className={`lesson-divider lesson-divider-${solid ? "solid" : "dashed"}`}
+      data-progress-marker={chapter}
+    />
   );
-}
-
-/** The dashed divider between two characters: what markdown's `---` becomes. */
-export function LessonDivider() {
-  return <hr className="lesson-divider lesson-divider-dashed" />;
 }
 
 export function Commentary({ children }: PropsWithChildren) {
@@ -274,15 +265,6 @@ export function Commentary({ children }: PropsWithChildren) {
  */
 export function ChapterStart() {
   return <div aria-hidden="true" className="chapter-start" data-chapter-start="" />;
-}
-
-/**
- * An invisible stop on the chapter strip, anywhere in the lesson, shown on the
- * strip as `marker`: `<ChapterMark marker="注" />`. Its jump works like
- * ChapterStart's: the element before it ends at the top of the screen.
- */
-export function ChapterMark({ marker }: { marker: string }) {
-  return <div aria-hidden="true" className="chapter-mark" data-progress-marker={marker} />;
 }
 
 type FocusItemProps = { headword?: string; caption?: string; subcaption?: string; spine?: boolean; nudge?: string; parts?: boolean; children?: ReactNode } & (
@@ -494,7 +476,6 @@ export function LessonLink({ href, ...props }: ComponentPropsWithoutRef<"a">) {
 }
 
 export const lessonComponents = {
-  hr: LessonDivider,
   p: LessonParagraph,
   a: LessonLink,
   CharDisplay,
@@ -503,7 +484,6 @@ export const lessonComponents = {
   Caption,
   Subcaption,
   ChapterStart,
-  ChapterMark,
   FocusItem,
   CharacterForms,
   InlineForm,
@@ -512,7 +492,7 @@ export const lessonComponents = {
   FinishLesson,
   LessonComplete,
   LessonHeader,
+  LessonRule,
   LegacyQuote,
   Quote,
-  SectionBreak,
 };

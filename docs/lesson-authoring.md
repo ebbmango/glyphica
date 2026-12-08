@@ -35,20 +35,31 @@ decision requires, applied to what Lesson 1 needed.
 | `<strong>…</strong>` | `**…**` |
 | `<br/>` inside a paragraph | End the line with a backslash: `Blood.\` then the next line. |
 | `<span lang="zh-Hant">一</span>` | `一` |
-| `<hr className="lesson-divider lesson-divider-dashed" />` | `---` on a line of its own, with a blank line above and below it (without the blank line above, markdown turns the previous line into a heading). |
-| `<hr className="lesson-divider lesson-divider-solid" />` before a `<SectionBreak>` | Nothing: `SectionBreak` draws the solid rule itself. |
+| `<hr className="lesson-divider lesson-divider-dashed" />` | `<hr/>` on a line of its own, with a blank line above and below it. |
+| `<hr className="lesson-divider lesson-divider-solid" />` | `<hr solid/>`, the same way. |
+| `---` | `<hr/>`: markdown's `---` stops the build, so every rule reads the same way. |
 | `<blockquote className="lesson-closing-quote" lang="zh-Hant">…</blockquote>` | `<ClosingLine>千里之行　始於足下</ClosingLine>` inside `<LessonComplete>`. |
 
-Markdown a lesson may use: paragraphs, `**bold**`, `*italic*`, a hard line
-break (`\` at the end of a line) and the `---` divider. Everything else is a
-component.
+Markdown a lesson may use: paragraphs, `**bold**`, `*italic*` and a hard line
+break (`\` at the end of a line). Everything else is a component, apart from
+`<hr/>`, the one plain tag a lesson writes.
 
-`---` is the one visual separator a lesson writes itself: the dashed line
-between two characters of the same division. A new division of the lesson
-(*First*, *Second*, …) is a `SectionBreak`, which carries its own solid rule.
-Use `<SectionBreak ordinal="Third" marker="上">` to add a progress marker
-for 上 (“up”) at the rule itself. This is useful when the division opens
-with prose or a comparison instead of a character heading.
+A lesson draws its rules itself:
+
+| Write | What it draws |
+| --- | --- |
+| `<hr/>` | The dashed line, as between two characters of the same division. |
+| `<hr solid/>` | The solid line that opens a new division. |
+| `<hr chapter="上"/>`, `<hr solid chapter="上"/>` | Either line, plus a stop for 上 on the chapter strip at the rule. Use it when what follows opens with prose or a note instead of a character heading. |
+
+A new division's opening words are an ordinary paragraph under the solid
+rule, its ordinal in bold:
+
+```mdx
+<hr solid/>
+
+**First,** it means *two*. For example:
+```
 
 A character's stop on the chapter strip jumps to its section's divider or, in
 a Commentary, to the display itself. When that would cut off the prose that
@@ -58,12 +69,6 @@ top of the screen, so the fade swallows that element and the introduction
 shows whole. Keep the marker before the introduction, never between the
 introduction and the display, and with no other display or divider between it
 and the display it belongs to.
-
-To add a stop of your own anywhere, as for a note that opens with prose, put
-`<ChapterMark marker="※" />` on its own line where the stop should begin. The
-strip shows the marker character in reading order, and the jump puts the end
-of the element just above the mark at the top of the screen, as for
-`<ChapterStart />`. Nothing shows on the page.
 
 
 ## The components
@@ -75,7 +80,6 @@ of the element just above the mark at the top of the screen, as for
 | `<CharDisplay character="極" reading="jí" />` | The same display without `label`, for a character shown in passing, as inside a `<Commentary>`: no letter seal and no section anchor, same size, still a heading, and its dictionary page still names this lesson. |
 | `<CharacterForms character="雨" description="Old and new forms of the character" historical="sinica-03-oracle-bone-雨 sinica-08-bronze-雨" />` | The historical-forms study. `historical` names the pictures in `apps/web/public/forms/`, oldest first, by file name, separated by spaces (a name without an extension means `.svg`; give other names in full, e.g. `….png`); `character` fills the last card. Pictures take the colour of the text around them. `forms` is a minimum card count; cards without a picture show a placeholder. |
 | `<Quote id="L001B-Q01" />` | A quotation by its Quote ID; the quotation file carries the text, provenance and source link. |
-| `<SectionBreak ordinal="First">…</SectionBreak>` | One of the lesson's numbered divisions; its text is a paragraph that reads on from the ordinal ("First, when written…"), so it starts in lower case. |
 | `<Commentary>…</Commentary>` | An aside of paragraphs; may contain `<CharacterForms>`. |
 | `<CharacterFocus character="丂" />` | One large character standing alone in the prose; not linked. |
 | `<CharacterFocus character="示" highlight="1 2" />` | One large character with some strokes in ink and the rest grey, the ink ones named by their numbers in stroke order, separated by spaces. Needs the character's stroke outlines in `app/content/strokes/<character>.json` (see below); a number the character lacks stops the build. |
@@ -322,7 +326,7 @@ The font is OFL 1.1; its licence stays beside it.
 - A blank line separates paragraphs. Wrapping a paragraph over several lines
   is fine: the web collapses the wraps and the phone build will too.
 - Put a component's text on its own lines, as Lesson 1 does for
-  `<SectionBreak>` and `<Commentary>`: markdown then makes it a paragraph,
+  `<Commentary>`: markdown then makes it a paragraph,
   and the build marks its Chinese. Text written on the tag's own line is
   handed to the component as it is, which is what `<ClosingLine>` wants.
 - Comments `{/* … */}` vanish from both builds; Lesson 1 keeps each
