@@ -250,12 +250,6 @@ button {
     --rail-offset: min(393.03px, calc(50% - 27.72px));
   }
 
-  /* A dictionary entry hangs its source names in a 12rem column left of the
-     page, so the rail stands further out, clear of that column. */
-  .paper:has(.dictionary-page) {
-    --rail-offset: min(450.45px, calc(50% - 27.72px));
-  }
-
   .side-nav {
     position: fixed;
     top: 50%;
@@ -601,8 +595,7 @@ button {
 }
 
 .quote-source a,
-.dictionary-example-source a,
-.dictionary-source-name a {
+.dictionary-example-source a {
   text-decoration: none;
 }
 
@@ -1150,6 +1143,7 @@ a [data-part-linked] {
 /* A dictionary page: the headword and its readings, centred; then a column of its senses and etymology, as the Figma design draws them */
 
 .dictionary-page {
+  container-type: inline-size;
   width: min(100%, var(--measure-lesson));
   margin: 0 auto;
   font-family: var(--font-manuscript);
@@ -1294,50 +1288,12 @@ summary.dictionary-gloss::before {
   line-height: 1.8;
 }
 
-/* A passage of the etymology, its source named in the margin beside it. */
-.dictionary-source {
-  position: relative;
-  margin: 0 0 23.76px;
-}
-
-.dictionary-source-name {
-  position: absolute;
-  top: 0;
-  right: calc(100% + 14.85px);
-  width: 142.56px;
-  margin: 0;
-  color: var(--red);
-  font-size: 12.47px;
-  line-height: 1.6;
-  text-align: right;
-}
-
-.dictionary-source .lesson-quote {
+/* A quotation is as wide as in a lesson, past both sides of the etymology's
+   column, so its lines break where they do there. */
+.dictionary-etymology > .lesson-quote {
   width: auto;
-  margin: 0;
-  color: #555850;
-  text-align: left;
-}
-
-.dictionary-source .lesson-quote p {
-  margin-top: 11.88px;
-}
-
-.dictionary-source .lesson-quote > p + p {
-  font-weight: 350;
-}
-
-.dictionary-source .lesson-quote p:first-child {
-  margin-top: 0;
-  color: var(--ink);
-  font-size: 21.38px;
-  font-weight: 300;
-  letter-spacing: 0.025em;
-  line-height: 1.65;
-}
-
-.dictionary-source .quote-source:empty {
-  display: none;
+  margin-right: calc((100% - 100cqw) / 2);
+  margin-left: calc((100% - 100cqw) / 2);
 }
 
 .dictionary-tags {
@@ -1360,16 +1316,6 @@ summary.dictionary-gloss::before {
 
 .dictionary-tags a:hover {
   background: #b9353b;
-}
-
-/* Below this width a source's name goes above its passage. */
-@media (max-width: 1000px) {
-  .dictionary-source-name {
-    position: static;
-    width: auto;
-    margin-bottom: 4.75px;
-    text-align: left;
-  }
 }
 
 /* Home */

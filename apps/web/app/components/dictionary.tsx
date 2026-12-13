@@ -3,7 +3,7 @@ import { Children, isValidElement, type PropsWithChildren, type ReactElement, ty
 import { quotationById } from "../content/quotes";
 import type { QuotationFile } from "../quotation-file";
 import { HanMarkedText, lessonComponents } from "./lesson";
-import { ProvenanceName, type QuoteProps, QuoteView, SourceDetails } from "./quote";
+import { ProvenanceName, Quote, type QuoteProps, SourceDetails } from "./quote";
 
 /** The blocks MDX gives a component, without the line breaks it leaves between them. */
 function blocksOf(children: ReactNode): ReactNode[] {
@@ -57,7 +57,7 @@ export function Reading({ pinyin }: { pinyin: string }) {
 /** One sense of the entry: its gloss in the numbered list, folding its writing and its examples under a chevron. */
 export function Sense({ children, gloss }: PropsWithChildren<{ gloss: string }>) {
   const blocks = blocksOf(children);
-  const isExample = isElementOf(DictionaryQuote);
+  const isExample = isElementOf(Quote);
   const examples = blocks.filter(isExample);
 
   return (
@@ -116,28 +116,13 @@ function QuotedExample({ id }: { id: string }) {
 }
 
 /**
- * `<Quote id="…" />` on a dictionary page. Inside a `<Sense>` it is one of the
- * sense's examples; outside the entries, it is a passage of the etymology,
- * under its source's name.
+ * What a dictionary page is written with: markdown and quotations as in lessons,
+ * and its own components. A `<Sense>` shows its quotations as plain examples instead.
  */
-export function DictionaryQuote({ id }: QuoteProps) {
-  const quotation = quotationById(id);
-  return (
-    <div className="dictionary-source">
-      <p className="dictionary-source-name">
-        <ProvenanceName provenance={quotation.provenance} sourceLink={quotation.sourceLink} />:
-        <SourceDetails sourceDetails={quotation.sourceDetails} />
-      </p>
-      <QuoteView quote={quotation} />
-    </div>
-  );
-}
-
-/** What a dictionary page is written with: markdown as in lessons, quotations, and its own components. */
 export const dictionaryComponents = {
   LessonRule: lessonComponents.LessonRule,
   p: lessonComponents.p,
-  Quote: DictionaryQuote,
+  Quote,
   Entries,
   Entry,
   Etymology,
