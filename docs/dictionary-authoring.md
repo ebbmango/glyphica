@@ -36,8 +36,8 @@ The page has two sections, in this order, whatever order you write it in:
   chevron by a sense folds what you wrote inside it: its writing and its
   examples, a lettered list.
 - **The etymology**, under a red "Etymology:" tag: everything you write outside the entries, prose and
-  quotations alike, in the order you write it. A quotation there shows under
-  its source's name, in the margin.
+  quotations alike, in the order you write it. A quotation there looks as it
+  does in a lesson, its source's name below it.
 
 Every Chinese character a lesson writes outside its quotations needs a page:
 the characters it teaches and the ones its prose names as their parts. To list

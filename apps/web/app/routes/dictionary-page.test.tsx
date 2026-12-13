@@ -103,14 +103,14 @@ describe("the dictionary page", () => {
     expect(senses[1].querySelector("details")).toBeNull();
   });
 
-  it("puts the writing outside the entries under Etymology, each quotation under its source", () => {
+  it("puts the writing outside the entries under Etymology, each quotation over its source as in lessons", () => {
     renderDictionaryAt("/dictionary/血");
 
     const etymology = section("Etymology:");
     expect(within(etymology).getByText("Prose before the entry.")).toBeInTheDocument();
-    const source = etymology.querySelector(".dictionary-source") as HTMLElement;
-    expect(source.querySelector(".dictionary-source-name")).toHaveTextContent("Shuowen Jiezi:");
-    expect(source.querySelector("blockquote.lesson-quote")).not.toBeNull();
+    const quotation = etymology.querySelector("blockquote.lesson-quote") as HTMLElement;
+    expect(quotation.lastElementChild).toHaveClass("quote-source");
+    expect(quotation.lastElementChild).toHaveTextContent(/^Shuowen Jiezi/);
   });
 
   it("links to the lessons that display the headword and to the dictionary", () => {

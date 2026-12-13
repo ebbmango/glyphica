@@ -49,6 +49,10 @@ describe("the stylesheet", () => {
     }
   });
 
+  it("keeps the navigation rail in one place on every page", () => {
+    expect(styles.match(/--rail-offset\s*:/g)).toHaveLength(1);
+  });
+
   it("sets real sizes, with no CSS zoom anywhere", () => {
     // Zoom made a rule's numbers differ from what renders and distorted
     // viewport units (#102): every size is written as it shows on screen.
