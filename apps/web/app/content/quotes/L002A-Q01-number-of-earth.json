@@ -1,0 +1,57 @@
+{
+  "formatVersion": 1,
+  "provenance": "Shuowen Jiezi",
+  "sourceLink": "https://ctext.org/shuo-wen-jie-zi/er-bu3#:~:text=%E4%BA%8C%EF%BC%9A%E5%9C%B0%E4%B9%8B%E6%95%B8%E4%B9%9F",
+  "attestation": {
+    "tokens": [
+      { "id": 0, "text": "地", "pinyin": "di4", "type": "character" },
+      { "id": 1, "text": "之", "pinyin": "zhi1", "type": "character" },
+      { "id": 2, "text": "數", "pinyin": "shu4", "type": "character" },
+      { "id": 3, "text": "也", "type": "character" },
+      { "id": 4, "text": "。", "pinyin": null, "type": "punctuation" },
+      { "id": 5, "text": "从", "pinyin": "cong2", "type": "character" },
+      { "id": 6, "text": "偶", "pinyin": "ou3", "type": "character" },
+      { "id": 7, "text": "一", "pinyin": "yi1", "type": "character" },
+      { "id": 8, "text": "。", "pinyin": null, "type": "punctuation" }
+    ]
+  },
+  "translation": {
+    "tokens": [
+      { "id": 0, "text": "The", "type": "text" },
+      { "id": 1, "text": " ", "type": "whitespace" },
+      { "id": 2, "text": "number", "type": "text" },
+      { "id": 3, "text": " ", "type": "whitespace" },
+      { "id": 4, "text": "of", "type": "text" },
+      { "id": 5, "text": " ", "type": "whitespace" },
+      { "id": 6, "text": "Earth.", "type": "text" },
+      { "id": 7, "text": " ", "type": "whitespace" },
+      { "id": 8, "text": "Formed", "type": "text" },
+      { "id": 9, "text": " ", "type": "whitespace" },
+      { "id": 10, "text": "from", "type": "text" },
+      { "id": 11, "text": " ", "type": "whitespace" },
+      { "id": 12, "text": "a", "type": "text" },
+      { "id": 13, "text": " ", "type": "whitespace" },
+      { "id": 14, "text": "pair", "type": "text" },
+      { "id": 15, "text": " ", "type": "whitespace" },
+      { "id": 16, "text": "of", "type": "text" },
+      { "id": 17, "text": " ", "type": "whitespace" },
+      { "id": 18, "text": "horizontal", "type": "text" },
+      { "id": 19, "text": " ", "type": "whitespace" },
+      { "id": 20, "text": "strokes.", "type": "text" }
+    ]
+  },
+  "alignment": {
+    "mappings": [
+      { "id": "476f7c4f-806d-423c-a949-136ef2c8d5c7", "sourceTokenIds": [0], "targetTokenIds": [6] },
+      { "id": "39d5f187-d60e-4e2f-8105-17a4cc0e09cc", "sourceTokenIds": [1], "targetTokenIds": [4] },
+      { "id": "aafc5b2f-86fc-4fbe-b4c1-99665de89808", "sourceTokenIds": [2], "targetTokenIds": [0, 2] },
+      { "id": "d997e9b4-aee6-4b25-8458-bb6e39714428", "sourceTokenIds": [5], "targetTokenIds": [8, 10] },
+      { "id": "2899f802-bd50-4d04-b6c7-3e27c879f38f", "sourceTokenIds": [6], "targetTokenIds": [12, 14, 16] },
+      { "id": "e102f9de-b287-4682-9c65-a5c4e9bf8517", "sourceTokenIds": [7], "targetTokenIds": [18, 20] }
+    ],
+    "breaks": {
+      "attestation": [],
+      "translation": [8]
+    }
+  }
+}

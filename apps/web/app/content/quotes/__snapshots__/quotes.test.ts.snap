@@ -119,6 +119,90 @@ exports[`L001J-Q03 alignment data > preserves canonical text and optional pinyin
 }
 `;
 
+exports[`L002A-Q01 alignment data > preserves canonical text and optional pinyin semantics 1`] = `
+{
+  "attestation": "地之數也。从偶一。",
+  "translation": "The number of Earth. Formed from a pair of horizontal strokes.",
+}
+`;
+
+exports[`L002A-Q02 alignment data > preserves canonical text and optional pinyin semantics 1`] = `
+{
+  "attestation": "二者陰陽之數也。",
+  "translation": "As for two, it is the number of Yin and Yang.",
+}
+`;
+
+exports[`L002B-Q01 alignment data > preserves canonical text and optional pinyin semantics 1`] = `
+{
+  "attestation": "親也。从人从二。",
+  "translation": "Kinship. After 人 and 二.",
+}
+`;
+
+exports[`L002B-Q02 alignment data > preserves canonical text and optional pinyin semantics 1`] = `
+{
+  "attestation": "上下相親，謂之仁。",
+  "translation": "High and low hold one another dear; this is called rén.",
+}
+`;
+
+exports[`L002B-Q03 alignment data > preserves canonical text and optional pinyin semantics 1`] = `
+{
+  "attestation": "純乎天地生物之理。",
+  "translation": "Wholly in accord with the principle by which Heaven and Earth bring forth living things.",
+}
+`;
+
+exports[`L002C-Q01 alignment data > preserves canonical text and optional pinyin semantics 1`] = `
+{
+  "attestation": "佞者巧諂高才也。",
+  "translation": "The smooth-tongued is artful in flattery, of great talent.",
+}
+`;
+
+exports[`L002C-Q02 alignment data > preserves canonical text and optional pinyin semantics 1`] = `
+{
+  "attestation": "佞者女子之仁，故于文女仁為佞。",
+  "translation": "Fawning is a womanly kindliness; thus, in writing, 女 and 仁 make 佞.",
+}
+`;
+
+exports[`L002C-Q03 alignment data > preserves canonical text and optional pinyin semantics 1`] = `
+{
+  "attestation": "有小才不以正道近其君，曰佞也。",
+  "translation": "Having petty talent and using improper means to gain closeness to one's ruler is called nìng.",
+}
+`;
+
+exports[`L002C-Q04 alignment data > preserves canonical text and optional pinyin semantics 1`] = `
+{
+  "attestation": "佞是口才捷利之名，本非善惡之稱。",
+  "translation": "Nìng is the name for quick and sharp verbal talent; originally not a designation of good or evil.",
+}
+`;
+
+exports[`L002D-Q01 alignment data > preserves canonical text and optional pinyin semantics 1`] = `
+{
+  "attestation": "人生天地間，手口並作，敏疾成事也。",
+  "translation": "Man lives between Heaven and Earth; hand and mouth working together, he swiftly brings his affairs to completion.",
+}
+`;
+
+exports[`L002D-Q02 alignment data > preserves canonical text and optional pinyin semantics 1`] = `
+{
+  "attestation": "邊事甚亟。",
+  "translation": "Affairs on the frontier were very urgent.",
+}
+`;
+
+exports[`L002D-Q03 alignment data > preserves canonical text and optional pinyin semantics 1`] = `
+{
+  "attestation": "樂不可極。",
+  "translation": "Pleasure must not be carried to extremes.",
+}
+`;
+
 exports[`Quote Slicer browser export alignment data > preserves canonical text and optional pinyin semantics 1`] = `
 {
   "attestation": "惟初太始，道立於一，造分天地，化成萬物。",

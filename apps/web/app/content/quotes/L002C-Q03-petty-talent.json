@@ -1,0 +1,81 @@
+{
+  "formatVersion": 1,
+  "provenance": "Shuowen Jiezi Xizhuan",
+  "sourceDetails": "Xu Kai · vol. 35",
+  "sourceLink": "https://ctext.org/library.pl?if=en&file=77400&page=87",
+  "attestation": {
+    "tokens": [
+      { "id": 0, "text": "有", "pinyin": "you3", "type": "character" },
+      { "id": 1, "text": "小", "pinyin": "xiao3", "type": "character" },
+      { "id": 2, "text": "才", "pinyin": "cai2", "type": "character" },
+      { "id": 3, "text": "不", "pinyin": "bu4", "type": "character" },
+      { "id": 4, "text": "以", "pinyin": "yi3", "type": "character" },
+      { "id": 5, "text": "正", "pinyin": "zheng4", "type": "character" },
+      { "id": 6, "text": "道", "pinyin": "dao4", "type": "character" },
+      { "id": 7, "text": "近", "pinyin": "jin4", "type": "character" },
+      { "id": 8, "text": "其", "pinyin": "qi2", "type": "character" },
+      { "id": 9, "text": "君", "pinyin": "jun1", "type": "character" },
+      { "id": 10, "text": "，", "pinyin": null, "type": "punctuation" },
+      { "id": 11, "text": "曰", "pinyin": "yue1", "type": "character" },
+      { "id": 12, "text": "佞", "pinyin": "ning4", "type": "character" },
+      { "id": 13, "text": "也", "type": "character" },
+      { "id": 14, "text": "。", "pinyin": null, "type": "punctuation" }
+    ]
+  },
+  "translation": {
+    "tokens": [
+      { "id": 0, "text": "Having", "type": "text" },
+      { "id": 1, "text": " ", "type": "whitespace" },
+      { "id": 2, "text": "petty", "type": "text" },
+      { "id": 3, "text": " ", "type": "whitespace" },
+      { "id": 4, "text": "talent", "type": "text" },
+      { "id": 5, "text": " ", "type": "whitespace" },
+      { "id": 6, "text": "and", "type": "text" },
+      { "id": 7, "text": " ", "type": "whitespace" },
+      { "id": 8, "text": "using", "type": "text" },
+      { "id": 9, "text": " ", "type": "whitespace" },
+      { "id": 10, "text": "improper", "type": "text" },
+      { "id": 11, "text": " ", "type": "whitespace" },
+      { "id": 12, "text": "means", "type": "text" },
+      { "id": 13, "text": " ", "type": "whitespace" },
+      { "id": 14, "text": "to", "type": "text" },
+      { "id": 15, "text": " ", "type": "whitespace" },
+      { "id": 16, "text": "gain", "type": "text" },
+      { "id": 17, "text": " ", "type": "whitespace" },
+      { "id": 18, "text": "closeness", "type": "text" },
+      { "id": 19, "text": " ", "type": "whitespace" },
+      { "id": 20, "text": "to", "type": "text" },
+      { "id": 21, "text": " ", "type": "whitespace" },
+      { "id": 22, "text": "one's", "type": "text" },
+      { "id": 23, "text": " ", "type": "whitespace" },
+      { "id": 24, "text": "ruler", "type": "text" },
+      { "id": 25, "text": " ", "type": "whitespace" },
+      { "id": 26, "text": "is", "type": "text" },
+      { "id": 27, "text": " ", "type": "whitespace" },
+      { "id": 28, "text": "called", "type": "text" },
+      { "id": 29, "text": " ", "type": "whitespace" },
+      { "id": 30, "text": "n", "type": "text" },
+      { "id": 31, "text": "ì", "type": "text" },
+      { "id": 32, "text": "ng.", "type": "text" }
+    ]
+  },
+  "alignment": {
+    "mappings": [
+      { "id": "e0db787e-be34-4034-af44-d0cd8ac31841", "sourceTokenIds": [0], "targetTokenIds": [0] },
+      { "id": "f12448da-d8ee-45c6-a253-9baa9251c8ff", "sourceTokenIds": [1], "targetTokenIds": [2] },
+      { "id": "11df5594-2a65-42d9-975f-3e0cfe060a3a", "sourceTokenIds": [2], "targetTokenIds": [4] },
+      { "id": "c5864912-859d-4891-924c-dbf8909158b4", "sourceTokenIds": [3, 5], "targetTokenIds": [10] },
+      { "id": "ebc3a3f6-cb4f-4fe0-85c6-e9acd56790e3", "sourceTokenIds": [4], "targetTokenIds": [8] },
+      { "id": "7501458d-ee43-4809-af7f-e4011da9f536", "sourceTokenIds": [6], "targetTokenIds": [12] },
+      { "id": "73e47df3-9804-4ab5-bf1f-60f4ebe6b4a2", "sourceTokenIds": [7], "targetTokenIds": [14, 16, 18, 20] },
+      { "id": "cb51dfb2-6556-4c12-9673-da07bed3dd78", "sourceTokenIds": [8], "targetTokenIds": [22] },
+      { "id": "d0bf37a4-5ddd-470b-8833-5ec9e8194044", "sourceTokenIds": [9], "targetTokenIds": [24] },
+      { "id": "5a9d7bda-2dfb-4511-95d6-22d4c62847af", "sourceTokenIds": [11], "targetTokenIds": [26, 28] },
+      { "id": "ebe9640b-3ad3-451e-b90f-641bd5acb146", "sourceTokenIds": [12], "targetTokenIds": [30, 31, 32] }
+    ],
+    "breaks": {
+      "attestation": [11],
+      "translation": []
+    }
+  }
+}

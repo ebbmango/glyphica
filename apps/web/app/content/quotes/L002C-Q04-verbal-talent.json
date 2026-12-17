@@ -1,0 +1,89 @@
+{
+  "formatVersion": 1,
+  "provenance": "Chunqiu Zuozhuan Zhengyi",
+  "sourceDetails": "Kong Yingda’s subcommentary · vol. 27",
+  "sourceLink": "https://zh.wikisource.org/zh-hant/%E6%98%A5%E7%A7%8B%E5%B7%A6%E5%82%B3%E6%AD%A3%E7%BE%A9/%E5%8D%B727#成公十有三年傳",
+  "attestation": {
+    "tokens": [
+      { "id": 0, "text": "佞", "pinyin": "ning4", "type": "character" },
+      { "id": 1, "text": "是", "pinyin": "shi4", "type": "character" },
+      { "id": 2, "text": "口", "pinyin": "kou3", "type": "character" },
+      { "id": 3, "text": "才", "pinyin": "cai2", "type": "character" },
+      { "id": 4, "text": "捷", "pinyin": "jie2", "type": "character" },
+      { "id": 5, "text": "利", "pinyin": "li4", "type": "character" },
+      { "id": 6, "text": "之", "pinyin": "zhi1", "type": "character" },
+      { "id": 7, "text": "名", "pinyin": "ming2", "type": "character" },
+      { "id": 8, "text": "，", "pinyin": null, "type": "punctuation" },
+      { "id": 9, "text": "本", "pinyin": "ben3", "type": "character" },
+      { "id": 10, "text": "非", "pinyin": "fei1", "type": "character" },
+      { "id": 11, "text": "善", "pinyin": "shan4", "type": "character" },
+      { "id": 12, "text": "惡", "pinyin": "e4", "type": "character" },
+      { "id": 13, "text": "之", "pinyin": "zhi1", "type": "character" },
+      { "id": 14, "text": "稱", "pinyin": "cheng1", "type": "character" },
+      { "id": 15, "text": "。", "pinyin": null, "type": "punctuation" }
+    ]
+  },
+  "translation": {
+    "tokens": [
+      { "id": 0, "text": "N", "type": "text" },
+      { "id": 1, "text": "ì", "type": "text" },
+      { "id": 2, "text": "ng", "type": "text" },
+      { "id": 3, "text": " ", "type": "whitespace" },
+      { "id": 4, "text": "is", "type": "text" },
+      { "id": 5, "text": " ", "type": "whitespace" },
+      { "id": 6, "text": "the", "type": "text" },
+      { "id": 7, "text": " ", "type": "whitespace" },
+      { "id": 8, "text": "name", "type": "text" },
+      { "id": 9, "text": " ", "type": "whitespace" },
+      { "id": 10, "text": "for", "type": "text" },
+      { "id": 11, "text": " ", "type": "whitespace" },
+      { "id": 12, "text": "quick", "type": "text" },
+      { "id": 13, "text": " ", "type": "whitespace" },
+      { "id": 14, "text": "and", "type": "text" },
+      { "id": 15, "text": " ", "type": "whitespace" },
+      { "id": 16, "text": "sharp", "type": "text" },
+      { "id": 17, "text": " ", "type": "whitespace" },
+      { "id": 18, "text": "verbal", "type": "text" },
+      { "id": 19, "text": " ", "type": "whitespace" },
+      { "id": 20, "text": "talent;", "type": "text" },
+      { "id": 21, "text": " ", "type": "whitespace" },
+      { "id": 22, "text": "originally", "type": "text" },
+      { "id": 23, "text": " ", "type": "whitespace" },
+      { "id": 24, "text": "not", "type": "text" },
+      { "id": 25, "text": " ", "type": "whitespace" },
+      { "id": 26, "text": "a", "type": "text" },
+      { "id": 27, "text": " ", "type": "whitespace" },
+      { "id": 28, "text": "designation", "type": "text" },
+      { "id": 29, "text": " ", "type": "whitespace" },
+      { "id": 30, "text": "of", "type": "text" },
+      { "id": 31, "text": " ", "type": "whitespace" },
+      { "id": 32, "text": "good", "type": "text" },
+      { "id": 33, "text": " ", "type": "whitespace" },
+      { "id": 34, "text": "or", "type": "text" },
+      { "id": 35, "text": " ", "type": "whitespace" },
+      { "id": 36, "text": "evil.", "type": "text" }
+    ]
+  },
+  "alignment": {
+    "mappings": [
+      { "id": "fca38809-b794-4baf-a2b5-28123a60b278", "sourceTokenIds": [0], "targetTokenIds": [0, 1, 2] },
+      { "id": "42601e50-c82d-4caa-946f-47f847a92c35", "sourceTokenIds": [1], "targetTokenIds": [4] },
+      { "id": "72b8a151-4c5a-4bcc-b294-113ff9d64db8", "sourceTokenIds": [2], "targetTokenIds": [18] },
+      { "id": "1b898415-727c-4fae-9ce1-d8fd6acaec1c", "sourceTokenIds": [3], "targetTokenIds": [20] },
+      { "id": "9d934e94-7ad6-4357-b256-004fe43883b5", "sourceTokenIds": [4], "targetTokenIds": [12] },
+      { "id": "4ba79813-8c13-49a5-8b43-9832e9a66031", "sourceTokenIds": [5], "targetTokenIds": [16] },
+      { "id": "e783e07e-e3e6-4978-9140-d5f156a971be", "sourceTokenIds": [6], "targetTokenIds": [10] },
+      { "id": "b4d35080-c35d-4efe-abd6-554e264c09ff", "sourceTokenIds": [7], "targetTokenIds": [6, 8] },
+      { "id": "acd8e246-c0e5-432a-93db-801b20a30109", "sourceTokenIds": [9], "targetTokenIds": [22] },
+      { "id": "f4536c12-fccf-4f06-a6c2-141265420f0f", "sourceTokenIds": [10], "targetTokenIds": [24] },
+      { "id": "bf7a0328-1bdf-44f1-8efa-b3ab53a2339f", "sourceTokenIds": [11], "targetTokenIds": [32] },
+      { "id": "78a0bb32-38ed-49b6-aaa9-bf30c865bc35", "sourceTokenIds": [12], "targetTokenIds": [36] },
+      { "id": "a273633d-4f46-495c-a887-b94e70bf6558", "sourceTokenIds": [13], "targetTokenIds": [30] },
+      { "id": "4a6b8b3d-8554-4acf-bf53-7eb6bfae0e8e", "sourceTokenIds": [14], "targetTokenIds": [26, 28] }
+    ],
+    "breaks": {
+      "attestation": [9],
+      "translation": [22]
+    }
+  }
+}
