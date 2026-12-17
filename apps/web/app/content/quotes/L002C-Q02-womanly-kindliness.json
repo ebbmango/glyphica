@@ -1,0 +1,75 @@
+{
+  "formatVersion": 1,
+  "provenance": "Shuowen Jiezi Xizhuan",
+  "sourceDetails": "Xu Kai · vol. 35",
+  "sourceLink": "https://ctext.org/library.pl?if=en&file=77400&page=88",
+  "attestation": {
+    "tokens": [
+      { "id": 0, "text": "佞", "pinyin": "ning4", "type": "character" },
+      { "id": 1, "text": "者", "pinyin": "zhe3", "type": "character" },
+      { "id": 2, "text": "女", "pinyin": "nü3", "type": "character" },
+      { "id": 3, "text": "子", "pinyin": "zi3", "type": "character" },
+      { "id": 4, "text": "之", "pinyin": "zhi1", "type": "character" },
+      { "id": 5, "text": "仁", "pinyin": "ren2", "type": "character" },
+      { "id": 6, "text": "，", "pinyin": null, "type": "punctuation" },
+      { "id": 7, "text": "故", "pinyin": "gu4", "type": "character" },
+      { "id": 8, "text": "于", "pinyin": "yu2", "type": "character" },
+      { "id": 9, "text": "文", "pinyin": "wen2", "type": "character" },
+      { "id": 10, "text": "女", "pinyin": "nü3", "type": "character" },
+      { "id": 11, "text": "仁", "pinyin": "ren2", "type": "character" },
+      { "id": 12, "text": "為", "pinyin": "wei2", "type": "character" },
+      { "id": 13, "text": "佞", "pinyin": "ning4", "type": "character" },
+      { "id": 14, "text": "。", "pinyin": null, "type": "punctuation" }
+    ]
+  },
+  "translation": {
+    "tokens": [
+      { "id": 0, "text": "Fawning", "type": "text" },
+      { "id": 1, "text": " ", "type": "whitespace" },
+      { "id": 2, "text": "is", "type": "text" },
+      { "id": 3, "text": " ", "type": "whitespace" },
+      { "id": 4, "text": "a", "type": "text" },
+      { "id": 5, "text": " ", "type": "whitespace" },
+      { "id": 6, "text": "womanly", "type": "text" },
+      { "id": 7, "text": " ", "type": "whitespace" },
+      { "id": 8, "text": "kindliness;", "type": "text" },
+      { "id": 9, "text": " ", "type": "whitespace" },
+      { "id": 10, "text": "thus,", "type": "text" },
+      { "id": 11, "text": " ", "type": "whitespace" },
+      { "id": 12, "text": "in", "type": "text" },
+      { "id": 13, "text": " ", "type": "whitespace" },
+      { "id": 14, "text": "writing,", "type": "text" },
+      { "id": 15, "text": " ", "type": "whitespace" },
+      { "id": 16, "text": "女", "type": "hanzi" },
+      { "id": 17, "text": " ", "type": "whitespace" },
+      { "id": 18, "text": "and", "type": "text" },
+      { "id": 19, "text": " ", "type": "whitespace" },
+      { "id": 20, "text": "仁", "type": "hanzi" },
+      { "id": 21, "text": " ", "type": "whitespace" },
+      { "id": 22, "text": "make", "type": "text" },
+      { "id": 23, "text": " ", "type": "whitespace" },
+      { "id": 24, "text": "佞", "type": "hanzi" },
+      { "id": 25, "text": ".", "type": "punctuation" }
+    ]
+  },
+  "alignment": {
+    "mappings": [
+      { "id": "7089e6fa-9073-4224-aa94-629c5d884c8f", "sourceTokenIds": [0], "targetTokenIds": [0] },
+      { "id": "00236933-9aa7-483e-bcf0-7c0bfef46659", "sourceTokenIds": [1], "targetTokenIds": [2] },
+      { "id": "cb68edf8-11bf-43ed-8725-9fedef9f2e97", "sourceTokenIds": [2, 3], "targetTokenIds": [6] },
+      { "id": "0180c815-7fd4-4a02-b835-88b1a5f6e8ad", "sourceTokenIds": [4], "targetTokenIds": [4] },
+      { "id": "7829de73-7a51-4285-b9e7-61174cf84411", "sourceTokenIds": [5], "targetTokenIds": [8] },
+      { "id": "0316de09-6a39-4086-878a-a6852e351d93", "sourceTokenIds": [7], "targetTokenIds": [10] },
+      { "id": "88f4db77-f401-4398-aee5-e7e7a432bc8b", "sourceTokenIds": [8], "targetTokenIds": [12] },
+      { "id": "6ffee904-8391-4411-a8a5-a5478e1af771", "sourceTokenIds": [9], "targetTokenIds": [14] },
+      { "id": "f7861369-57d5-42f7-97fd-dfb6f7ca644a", "sourceTokenIds": [10], "targetTokenIds": [16] },
+      { "id": "1375506c-606b-4680-9c86-59613482387b", "sourceTokenIds": [11], "targetTokenIds": [20] },
+      { "id": "dc83d6ce-184a-4ad9-a37e-566da0293e95", "sourceTokenIds": [12], "targetTokenIds": [22] },
+      { "id": "8b5c63a9-858c-4e1a-af7a-2a0d6daddb42", "sourceTokenIds": [13], "targetTokenIds": [24] }
+    ],
+    "breaks": {
+      "attestation": [7],
+      "translation": [10]
+    }
+  }
+}

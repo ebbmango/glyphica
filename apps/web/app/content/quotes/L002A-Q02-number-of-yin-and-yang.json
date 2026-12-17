@@ -1,0 +1,58 @@
+{
+  "formatVersion": 1,
+  "provenance": "Shuoyuan",
+  "sourceDetails": "“Bianwu” (Distinguishing Things)",
+  "sourceLink": "https://ctext.org/text.pl?if=gb&node=22109&show=parallel#:~:text=%E4%BA%8C%E8%80%85%E9%99%B0%E9%99%BD%E4%B9%8B%E6%95%B8%E4%B9%9F",
+  "attestation": {
+    "tokens": [
+      { "id": 0, "text": "二", "pinyin": "er4", "type": "character" },
+      { "id": 1, "text": "者", "pinyin": "zhe3", "type": "character" },
+      { "id": 2, "text": "陰", "pinyin": "yin1", "type": "character" },
+      { "id": 3, "text": "陽", "pinyin": "yang2", "type": "character" },
+      { "id": 4, "text": "之", "pinyin": "zhi1", "type": "character" },
+      { "id": 5, "text": "數", "pinyin": "shu4", "type": "character" },
+      { "id": 6, "text": "也", "pinyin": "ye3", "type": "character" },
+      { "id": 7, "text": "。", "pinyin": null, "type": "punctuation" }
+    ]
+  },
+  "translation": {
+    "tokens": [
+      { "id": 0, "text": "As", "type": "text" },
+      { "id": 1, "text": " ", "type": "whitespace" },
+      { "id": 2, "text": "for", "type": "text" },
+      { "id": 3, "text": " ", "type": "whitespace" },
+      { "id": 4, "text": "two,", "type": "text" },
+      { "id": 5, "text": " ", "type": "whitespace" },
+      { "id": 6, "text": "it", "type": "text" },
+      { "id": 7, "text": " ", "type": "whitespace" },
+      { "id": 8, "text": "is", "type": "text" },
+      { "id": 9, "text": " ", "type": "whitespace" },
+      { "id": 10, "text": "the", "type": "text" },
+      { "id": 11, "text": " ", "type": "whitespace" },
+      { "id": 12, "text": "number", "type": "text" },
+      { "id": 13, "text": " ", "type": "whitespace" },
+      { "id": 14, "text": "of", "type": "text" },
+      { "id": 15, "text": " ", "type": "whitespace" },
+      { "id": 16, "text": "Yin", "type": "text" },
+      { "id": 17, "text": " ", "type": "whitespace" },
+      { "id": 18, "text": "and", "type": "text" },
+      { "id": 19, "text": " ", "type": "whitespace" },
+      { "id": 20, "text": "Yang.", "type": "text" }
+    ]
+  },
+  "alignment": {
+    "mappings": [
+      { "id": "c023113a-1e2e-46fa-b0c2-19d8d21fe094", "sourceTokenIds": [0], "targetTokenIds": [4] },
+      { "id": "6401eb21-e9a8-46eb-9937-370b89073dc8", "sourceTokenIds": [1], "targetTokenIds": [0, 2] },
+      { "id": "01ab98c9-272d-4c9c-bc03-a845cf149c3b", "sourceTokenIds": [2], "targetTokenIds": [16] },
+      { "id": "72fd75e6-42ad-477b-b1c7-d49faf62943d", "sourceTokenIds": [3], "targetTokenIds": [20] },
+      { "id": "15577df9-5439-45f2-9250-1e70c43d2687", "sourceTokenIds": [4], "targetTokenIds": [14] },
+      { "id": "746b2f63-1063-4c77-8bcd-960399b24b46", "sourceTokenIds": [5], "targetTokenIds": [10, 12] },
+      { "id": "eccf3c4a-d9f5-4c7d-a689-20f4aa6da100", "sourceTokenIds": [6], "targetTokenIds": [6, 8] }
+    ],
+    "breaks": {
+      "attestation": [],
+      "translation": []
+    }
+  }
+}

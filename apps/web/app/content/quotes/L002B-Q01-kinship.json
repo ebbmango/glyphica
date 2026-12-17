@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "provenance": "Shuowen Jiezi",
+  "sourceLink": "https://ctext.org/shuo-wen-jie-zi/ren-bu1#:~:text=%E4%BB%81%EF%BC%9A%E8%A6%AA%E4%B9%9F%E3%80%82%E4%BB%8E%E4%BA%BA%E4%BB%8E%E4%BA%8C%E3%80%82",
+  "attestation": {
+    "tokens": [
+      { "id": 0, "text": "親", "pinyin": "qin1", "type": "character" },
+      { "id": 1, "text": "也", "type": "character" },
+      { "id": 2, "text": "。", "pinyin": null, "type": "punctuation" },
+      { "id": 3, "text": "从", "pinyin": "cong2", "type": "character" },
+      { "id": 4, "text": "人", "pinyin": "ren2", "type": "character" },
+      { "id": 5, "text": "从", "pinyin": "cong2", "type": "character" },
+      { "id": 6, "text": "二", "pinyin": "er4", "type": "character" },
+      { "id": 7, "text": "。", "pinyin": null, "type": "punctuation" }
+    ]
+  },
+  "translation": {
+    "tokens": [
+      { "id": 0, "text": "Kinship.", "type": "text" },
+      { "id": 1, "text": " ", "type": "whitespace" },
+      { "id": 2, "text": "After", "type": "text" },
+      { "id": 3, "text": " ", "type": "whitespace" },
+      { "id": 4, "text": "人", "type": "hanzi" },
+      { "id": 5, "text": " ", "type": "whitespace" },
+      { "id": 6, "text": "and", "type": "text" },
+      { "id": 7, "text": " ", "type": "whitespace" },
+      { "id": 8, "text": "二", "type": "hanzi" },
+      { "id": 9, "text": ".", "type": "punctuation" }
+    ]
+  },
+  "alignment": {
+    "mappings": [
+      { "id": "cfccfc62-29e4-4479-b5de-a0f98c0ded03", "sourceTokenIds": [0], "targetTokenIds": [0] },
+      { "id": "50730add-8b1e-4ae7-9386-d0eaad0d52c5", "sourceTokenIds": [3, 5], "targetTokenIds": [2] },
+      { "id": "99fe37a6-e605-4edb-8d60-47b09811d3db", "sourceTokenIds": [4], "targetTokenIds": [4] },
+      { "id": "d5016608-93bd-4137-b036-374a442ffa07", "sourceTokenIds": [6], "targetTokenIds": [8] }
+    ],
+    "breaks": {
+      "attestation": [],
+      "translation": []
+    }
+  }
+}

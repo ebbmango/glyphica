@@ -39,7 +39,7 @@ it("has a file for every Quote ID the lessons use, and a lesson for every file",
   );
 
   expect(Array.from(used).sort()).toEqual(committed.map(([quoteId]) => quoteId));
-  expect(used.size).toBe(17);
+  expect(used.size).toBe(29);
 });
 
 describe.each(Object.entries(texts))("%s", (path, text) => {

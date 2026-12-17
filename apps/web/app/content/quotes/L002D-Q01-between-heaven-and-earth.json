@@ -1,0 +1,86 @@
+{
+  "formatVersion": 1,
+  "provenance": "Shuowen Tongxun Dingsheng",
+  "sourceDetails": "Zhu Junsheng",
+  "sourceLink": "https://archive.org/details/shuowentongxundi110zhuj/page/n852/mode/1up",
+  "attestation": {
+    "tokens": [
+      { "id": 0, "text": "人", "pinyin": "ren2", "type": "character" },
+      { "id": 1, "text": "生", "pinyin": "sheng1", "type": "character" },
+      { "id": 2, "text": "天", "pinyin": "tian1", "type": "character" },
+      { "id": 3, "text": "地", "pinyin": "di4", "type": "character" },
+      { "id": 4, "text": "間", "pinyin": "jian1", "type": "character" },
+      { "id": 5, "text": "，", "pinyin": null, "type": "punctuation" },
+      { "id": 6, "text": "手", "pinyin": "shou3", "type": "character" },
+      { "id": 7, "text": "口", "pinyin": "kou3", "type": "character" },
+      { "id": 8, "text": "並", "pinyin": "bing4", "type": "character" },
+      { "id": 9, "text": "作", "pinyin": "zuo4", "type": "character" },
+      { "id": 10, "text": "，", "pinyin": null, "type": "punctuation" },
+      { "id": 11, "text": "敏", "pinyin": "min3", "type": "character" },
+      { "id": 12, "text": "疾", "pinyin": "ji2", "type": "character" },
+      { "id": 13, "text": "成", "pinyin": "cheng2", "type": "character" },
+      { "id": 14, "text": "事", "pinyin": "shi4", "type": "character" },
+      { "id": 15, "text": "也", "type": "character" },
+      { "id": 16, "text": "。", "pinyin": null, "type": "punctuation" }
+    ]
+  },
+  "translation": {
+    "tokens": [
+      { "id": 0, "text": "Man", "type": "text" },
+      { "id": 1, "text": " ", "type": "whitespace" },
+      { "id": 2, "text": "lives", "type": "text" },
+      { "id": 3, "text": " ", "type": "whitespace" },
+      { "id": 4, "text": "between", "type": "text" },
+      { "id": 5, "text": " ", "type": "whitespace" },
+      { "id": 6, "text": "Heaven", "type": "text" },
+      { "id": 7, "text": " ", "type": "whitespace" },
+      { "id": 8, "text": "and", "type": "text" },
+      { "id": 9, "text": " ", "type": "whitespace" },
+      { "id": 10, "text": "Earth;", "type": "text" },
+      { "id": 11, "text": " ", "type": "whitespace" },
+      { "id": 12, "text": "hand", "type": "text" },
+      { "id": 13, "text": " ", "type": "whitespace" },
+      { "id": 14, "text": "and", "type": "text" },
+      { "id": 15, "text": " ", "type": "whitespace" },
+      { "id": 16, "text": "mouth", "type": "text" },
+      { "id": 17, "text": " ", "type": "whitespace" },
+      { "id": 18, "text": "working", "type": "text" },
+      { "id": 19, "text": " ", "type": "whitespace" },
+      { "id": 20, "text": "together,", "type": "text" },
+      { "id": 21, "text": " ", "type": "whitespace" },
+      { "id": 22, "text": "he", "type": "text" },
+      { "id": 23, "text": " ", "type": "whitespace" },
+      { "id": 24, "text": "swiftly", "type": "text" },
+      { "id": 25, "text": " ", "type": "whitespace" },
+      { "id": 26, "text": "brings", "type": "text" },
+      { "id": 27, "text": " ", "type": "whitespace" },
+      { "id": 28, "text": "his", "type": "text" },
+      { "id": 29, "text": " ", "type": "whitespace" },
+      { "id": 30, "text": "affairs", "type": "text" },
+      { "id": 31, "text": " ", "type": "whitespace" },
+      { "id": 32, "text": "to", "type": "text" },
+      { "id": 33, "text": " ", "type": "whitespace" },
+      { "id": 34, "text": "completion.", "type": "text" }
+    ]
+  },
+  "alignment": {
+    "mappings": [
+      { "id": "504a30c4-ce11-47bb-a461-3d7ef7030476", "sourceTokenIds": [0], "targetTokenIds": [0] },
+      { "id": "b9686b1e-9d28-46d1-9a06-e3940114eb80", "sourceTokenIds": [1], "targetTokenIds": [2] },
+      { "id": "6f2e14fd-fd12-440c-b587-b15165113105", "sourceTokenIds": [2], "targetTokenIds": [6] },
+      { "id": "059f87f9-edb1-4b81-bf8b-dee62dceeeb1", "sourceTokenIds": [3], "targetTokenIds": [10] },
+      { "id": "70733cd1-1ed6-4678-8c0c-48855a55f23c", "sourceTokenIds": [4], "targetTokenIds": [4] },
+      { "id": "ec044d2e-b0a2-4922-902c-7510b4ba3487", "sourceTokenIds": [6], "targetTokenIds": [12] },
+      { "id": "e17ed560-0133-49d5-88d8-ad39027d547f", "sourceTokenIds": [7], "targetTokenIds": [16] },
+      { "id": "8f4b2ad7-1022-48be-bfa7-4dae8168f28b", "sourceTokenIds": [8], "targetTokenIds": [20] },
+      { "id": "974df65c-cf35-4dc7-9baf-c5e5b1d53502", "sourceTokenIds": [9], "targetTokenIds": [18] },
+      { "id": "dff6c46c-2817-408c-963b-195c4662b2ae", "sourceTokenIds": [11, 12], "targetTokenIds": [24] },
+      { "id": "20604cac-7784-402a-96ed-e86ae9ebfb8f", "sourceTokenIds": [13], "targetTokenIds": [26, 32, 34] },
+      { "id": "cc7d4428-9564-4d2c-91c2-4d0821b55d0e", "sourceTokenIds": [14], "targetTokenIds": [28, 30] }
+    ],
+    "breaks": {
+      "attestation": [],
+      "translation": [12, 22]
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "formatVersion": 1,
+  "provenance": "The Book of Rites",
+  "sourceDetails": "“Quli I” (Rules of Propriety I), §2",
+  "sourceLink": "https://ctext.org/text.pl?if=en&node=9482&show=parallel",
+  "attestation": {
+    "tokens": [
+      { "id": 0, "text": "樂", "pinyin": "le4", "type": "character" },
+      { "id": 1, "text": "不", "pinyin": "bu4", "type": "character" },
+      { "id": 2, "text": "可", "pinyin": "ke3", "type": "character" },
+      { "id": 3, "text": "極", "pinyin": "ji2", "type": "character" },
+      { "id": 4, "text": "。", "pinyin": null, "type": "punctuation" }
+    ]
+  },
+  "translation": {
+    "tokens": [
+      { "id": 0, "text": "Pleasure", "type": "text" },
+      { "id": 1, "text": " ", "type": "whitespace" },
+      { "id": 2, "text": "must", "type": "text" },
+      { "id": 3, "text": " ", "type": "whitespace" },
+      { "id": 4, "text": "not", "type": "text" },
+      { "id": 5, "text": " ", "type": "whitespace" },
+      { "id": 6, "text": "be", "type": "text" },
+      { "id": 7, "text": " ", "type": "whitespace" },
+      { "id": 8, "text": "carried", "type": "text" },
+      { "id": 9, "text": " ", "type": "whitespace" },
+      { "id": 10, "text": "to", "type": "text" },
+      { "id": 11, "text": " ", "type": "whitespace" },
+      { "id": 12, "text": "extremes.", "type": "text" }
+    ]
+  },
+  "alignment": {
+    "mappings": [
+      { "id": "6177f488-8855-4710-942d-577e4820f849", "sourceTokenIds": [0], "targetTokenIds": [0] },
+      { "id": "f5a9cd11-341e-4e27-aea4-08a3a862ae26", "sourceTokenIds": [1], "targetTokenIds": [4] },
+      { "id": "41d0831d-7789-4e55-a7c6-83709df87fff", "sourceTokenIds": [2], "targetTokenIds": [2] },
+      { "id": "996775ea-93e3-46e1-866b-7e7211fad0e8", "sourceTokenIds": [3], "targetTokenIds": [6, 8, 10, 12] }
+    ],
+    "breaks": {
+      "attestation": [],
+      "translation": []
+    }
+  }
+}
