@@ -18,7 +18,7 @@
   "畺": [{"part": "三 partitions", "name": "partitions", "strokes": [1, 7, 13]}, {"part": "田 field", "name": "fields", "strokes": [2, 3, 4, 5, 6]}, {"part": "田 field", "name": "fields", "strokes": [8, 9, 10, 11, 12]}],
   "示": [{"part": "二 above", "name": "above", "strokes": [1, 2]}, {"part": "influx", "name": "influx", "strokes": [3, 4, 5]}],
   "祘": [{"part": "示", "strokes": [1, 2, 3, 4, 5]}, {"part": "示", "strokes": [6, 7, 8, 9, 10]}],
-  "蒜": [{"part": "艹 grass", "strokes": [1, 2, 3]}, {"part": "示", "strokes": [4, 5, 6, 7, 8]}, {"part": "示", "strokes": [9, 10, 11, 12, 13]}],
+  "蒜": [{"part": "艹 grass", "strokes": [1, 2, 3]}, {"part": "祘", "strokes": [4, 5, 6, 7, 8, 9, 10, 11, 12, 13]}],
   "主": [{"part": "flame", "name": "flame", "strokes": [1]}, {"part": "lamp", "name": "lamp", "strokes": [2, 3, 4, 5]}],
   "丹": [{"part": "井 mine", "name": "mine", "strokes": [1, 2, 4]}, {"part": "dot, the red mineral", "name": "mineral", "strokes": [3]}],
   "上": [{"part": "stroke placed above", "name": "stroke", "strokes": [1, 2]}, {"part": "fundamental line", "name": "line", "strokes": [3]}],
