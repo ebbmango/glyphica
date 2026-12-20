@@ -965,8 +965,21 @@ button {
   pointer-events: none;
 }
 
-.part-glyph g {
+.part-glyph .part-ink {
   pointer-events: visiblePainted;
+}
+
+/* The parts' invisible margins, under the ink (see haloWidths). */
+.part-glyph .part-halo {
+  fill: none;
+  stroke: transparent;
+  stroke-linejoin: round;
+  pointer-events: stroke;
+}
+
+/* As in a headword's components view: while a part is lit the rest is grey. */
+.part-glyph svg:has(.part-lit) .part-ink:not(.part-lit) {
+  color: color-mix(in srgb, currentColor 30%, var(--paper));
 }
 
 /* A part and the words linked to it (see
@@ -1711,7 +1724,8 @@ summary.dictionary-gloss::before {
 
   .lesson-quote [data-mapping-id],
   .headword-parts .stroke-group path,
-  [data-stroke-linked] {
+  [data-stroke-linked],
+  [data-part-linked] {
     transition: none;
   }
 }

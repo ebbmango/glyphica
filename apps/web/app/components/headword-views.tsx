@@ -206,7 +206,7 @@ function StrokeAnimation({ data }: { data: StrokeOrder }) {
  * reaches about 8px at headword size). Laid widest first under the ink, so a
  * stroke's ink always wins, and between strokes about the nearest one does.
  */
-const haloWidths = [160, 130, 100, 70, 40];
+export const haloWidths = [160, 130, 100, 70, 40];
 
 /**
  * The headword drawn in its components: each group of strokes (stroke-groups)

@@ -144,6 +144,17 @@ describe("CharacterFocus in parts", () => {
     expect(part("艸")).toHaveClass("part-lit");
   });
 
+  it("lights in red from a quiet rest, like the components view, with margins under the ink", () => {
+    const { container, part, words } = renderGarlic();
+    expect(words("祘")).toHaveAttribute("data-part-tone", "red");
+    expect(words("祘")).toHaveAttribute("data-part-quiet");
+    expect(part("祘")).toHaveClass("part-halo");
+    fireEvent.pointerEnter(part("祘"));
+    const ink = [...container.querySelectorAll(".part-ink")];
+    expect(ink.filter((each) => each.classList.contains("part-lit")).map((each) => each.getAttribute("data-part"))).toEqual(["祘"]);
+    expect(container.querySelector(".part-glyph svg")!.lastElementChild).toHaveClass("part-ink");
+  });
+
   it("leaves a focus item showing a part unlinked", () => {
     const { container } = renderGarlic();
     const item = [...container.querySelectorAll(".focus-item")].find((element) => element.textContent === "艸")!;

@@ -353,9 +353,9 @@ name is a character, as a `<FocusItem>` shows it (蒜 has `艸` and `祘`).
 
 Words of the prose wrapped in `<PartWords part="艸">` link to that part, in
 the blocks before or after the drawn character, up to the next character drawn
-in parts. Linked words and parts rest grey, which shows they respond to the
-pointer. Pointing at the words or at the part's ink brings both back to ink, in
-and out over 280 ms like a quotation's mappings; the rest stays grey. A `<PartWords>`
+in parts. They behave like a headword's components view: everything rests in
+ink, and pointing at the words or at the part turns both red and the rest of
+the character grey, in and out over 280 ms. A `<PartWords>`
 naming no part of a character drawn in parts in the lesson stops the build.
 `parts` is written bare, takes captions like any single character, and can't be
 combined with `highlight`.
@@ -373,7 +373,8 @@ cut by hand, as for the strokes of 示. Record how a file was made in its
 
 ### Historical forms in parts
 
-A picture in `<CharacterForms>` can be drawn in parts in the same way. Add
+A picture in `<CharacterForms>` can be drawn in parts too, with its own cues:
+linked parts and words rest grey and come back to ink when pointed at. Add
 `apps/web/app/content/form-parts/<picture name>.json`, named after the picture
 in `public/forms/`, with its `viewBox`, the `transform` of the picture's `<g>`,
 and its shapes grouped under each part's name. The shapes are the picture's own

@@ -15,7 +15,7 @@ import { useInkCentring } from "../lib/ink-centring";
 import { linkParts } from "../lib/part-lighting";
 import { splitHanRuns } from "../lib/han-runs";
 import { FinishLesson } from "./finish-lesson";
-import { Headword } from "./headword-views";
+import { haloWidths, Headword } from "./headword-views";
 import { LegacyQuote, Quote } from "./quote";
 import { LetterSeal } from "./seal";
 
@@ -299,8 +299,8 @@ export function Subcaption({ children }: PropsWithChildren) {
 
 /**
  * Words in the prose that name a part of a character drawn in parts
- * (`<CharacterFocus character="蒜" parts />`): they rest grey with the part,
- * and pointing at either brings both back to ink (see `linkParts`). They can
+ * (`<CharacterFocus character="蒜" parts />`): pointing at either lights both in
+ * red (see `linkParts`). They can
  * also name a stroke group of their section's headword, lit with it in red in
  * the components view (see `linkStrokeGroups`).
  */
@@ -326,18 +326,26 @@ function useLinkedParts(ref: { current: HTMLElement | null }, blockSelector: str
 /**
  * A character drawn from its parts' outlines (app/content/parts) over its
  * copyable text. Each part is linked to the `<PartWords>` naming it (see
- * `linkParts`).
+ * `linkParts`) and behaves like a headword's components view: all in ink until
+ * a part or its words are pointed at, then that pair in red over a grey rest,
+ * with the same invisible margins under the ink (see `haloWidths`).
  */
 function PartsGlyph({ character }: { character: string }) {
   const data = characterParts(character);
+  const size = Number(data.viewBox.split(/\s+/)[2]);
   const ref = useRef<HTMLSpanElement>(null);
   useLinkedParts(ref, ".character-focus");
   return (
     <span ref={ref} className="part-glyph">
       <span className="inline-form-text">{character}</span>
       <svg aria-hidden="true" viewBox={data.viewBox}>
+        {haloWidths.flatMap((width) => Object.entries(data.parts).map(([name, paths]) => (
+          <g className="part-halo" key={`${width}-${name}`} data-part={name} data-part-tone="red" data-part-quiet="" strokeWidth={(width / 1024) * size}>
+            {paths.map((path, index) => <path key={index} d={path} />)}
+          </g>
+        )))}
         {Object.entries(data.parts).map(([name, paths]) => (
-          <g key={name} data-part={name}>
+          <g className="part-ink" key={name} data-part={name} data-part-tone="red" data-part-quiet="">
             {paths.map((path, index) => <path key={index} d={path} />)}
           </g>
         ))}
