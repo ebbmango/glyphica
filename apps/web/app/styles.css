@@ -478,11 +478,6 @@ button {
   text-align: center;
 }
 
-/* A character introduced within commentary continues the preceding discussion. */
-.lesson-note > p + .char-display {
-  margin-top: 56.43px;
-}
-
 /* Level with the middle of the character, above its reading */
 .section-marker {
   position: absolute;
