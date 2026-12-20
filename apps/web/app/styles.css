@@ -8,6 +8,28 @@
   font-display: swap;
 }
 
+/* TW-Kai's second file, Ext-B (rare characters from U+20000 up, such as 𠄟),
+   joined to the same family. Cut down to the site's characters by
+   scripts/subset-headword-font.py. */
+@font-face {
+  font-family: "TW-Kai Forms";
+  src: url("/fonts/tw-kai-ext-b.woff2") format("woff2");
+  unicode-range: U+20000-3FFFF;
+  font-display: swap;
+}
+
+/* Headword font, for headwords without stroke data and until a headword's
+   data loads (Headword in headword-views.tsx draws the rest): TW-Kai first, as
+   its Taiwan shapes match animCJK's Taiwan data, then AR PL UKai TW, which
+   Make Me a Hanzi's data is drawn from. UKai is cut down to the site's
+   characters by scripts/subset-headword-font.py; licence (Arphic Public
+   License) in public/fonts/ARPHICPL.TXT. */
+@font-face {
+  font-family: "AR PL UKai TW";
+  src: url("/fonts/ukai-tw.woff2") format("woff2");
+  font-display: swap;
+}
+
 /* Design tokens */
 
 :root {
@@ -31,6 +53,7 @@
   --font-han-display: "Noto Serif TC", "Noto Serif CJK TC", "Songti TC", serif;
   --font-han-quote: "LXGW WenKai Mono TC", "Kaiti TC", "Kaiti SC", STKaiti,
     serif;
+  --font-han-headword: "TW-Kai Forms", "AR PL UKai TW", var(--font-han-display);
   --font-han-forms: "TW-Kai Forms", "BiauKai TC", "Kaiti TC", var(--font-han-quote);
 
   --measure-lesson: 617.76px;
@@ -448,15 +471,11 @@ button {
 /* Character sections */
 
 .char-display {
-  --study-size: clamp(64.15px, 13.5vw, 106.92px);
+  --study-size: clamp(76.98px, 16.2vw, 128.3px);
   position: relative;
   width: min(100%, 378.68px);
   margin: 89.1px auto 56.43px;
   text-align: center;
-}
-
-.lesson-note + .char-display {
-  margin-top: 57.18px;
 }
 
 /* A character introduced within commentary continues the preceding discussion. */
@@ -485,16 +504,91 @@ button {
 .study-character,
 .dictionary-headword {
   margin: 8.91px 0 0;
-  font-family: var(--font-han-display);
-  font-size: clamp(64.15px, 9.45vw, 87.32px);
+  font-family: var(--font-han-headword);
+  font-size: clamp(76.98px, 11.34vw, 104.78px);
   font-weight: 400;
   line-height: 1;
+}
+
+/* A headword drawn from its stroke data (Headword in headword-views.tsx):
+   a 1em square, as the font's glyph is, always in ink: no link hover colour. */
+.headword-drawing {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: top;
+}
+
+.headword-drawing[hidden] {
+  display: none;
+}
+
+.headword-drawing svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.headword-drawing path {
+  fill: var(--ink);
+}
+
+/* The animation's pen: a wide round line clipped to the stroke's outline. */
+.headword-drawing .stroke-pen {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Clicked to pause, play or restart; dragged sideways to scrub. Vertical
+   touch drags still scroll the page. */
+.headword-animation {
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+/* The components view: pointing at any stroke lights its whole group in red and
+   greys the rest, a solid grey as in stroke highlights (lib/part-lighting.ts
+   sets stroke-lit). Ink, not the text colour, so a lesson's link hover doesn't
+   redden the whole character. */
+.headword-parts .stroke-group path {
+  fill: var(--ink);
+  transition: fill 280ms ease;
+}
+
+.headword-parts svg:has(.stroke-lit) .stroke-group path {
+  fill: color-mix(in srgb, var(--ink) 30%, var(--paper));
+}
+
+.headword-parts svg .stroke-group.stroke-lit path {
+  fill: var(--red);
+}
+
+/* The strokes' invisible margins, under the ink (see haloWidths). */
+.headword-parts .stroke-halo path {
+  fill: none;
+  stroke: transparent;
+  stroke-linejoin: round;
+  pointer-events: stroke;
+}
+
+/* Words linked to a stroke group (lib/part-lighting.ts), only while the
+   components view shows: plain prose until either is pointed at, then both red. */
+[data-stroke-linked] {
+  cursor: default;
+  transition: color 280ms ease;
+}
+
+[data-stroke-linked].stroke-lit {
+  color: var(--red);
 }
 
 .study-character {
   margin: 0;
   font-size: var(--study-size);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .study-reading {
@@ -768,6 +862,13 @@ button {
   line-height: 30.45px;
 }
 
+/* Straight after a paragraph, the box sits as far below its text as another
+   paragraph's text would: the paragraph gap (30.45px) plus the blank space a
+   line carries above its capitals, which a box has not. */
+.lesson-manuscript > p + .lesson-note {
+  margin-top: 39.42px;
+}
+
 .lesson-note > p {
   margin: 30.45px 0 0;
 }
@@ -827,7 +928,7 @@ button {
   margin-top: 0;
 }
 
-/* A character drawn from stroke outlines (app/content/strokes) over its transparent text, which stays copyable. */
+/* A character drawn from its stroke-order data (app/content/stroke-order) over its transparent text, which stays copyable. */
 .stroke-glyph {
   position: relative;
   display: inline-block;
@@ -1152,6 +1253,49 @@ a [data-part-linked] {
 .dictionary-header {
   margin-bottom: 53.46px;
   text-align: center;
+}
+
+/* The headword's views, as pale icons centred above it; the chosen one is darker. */
+.headword-views {
+  display: flex;
+  justify-content: center;
+  gap: 5.94px;
+  margin-bottom: 23.76px;
+}
+
+/* Above a lesson section's character, out of the flow so the seal stays level with it. */
+.char-display > .headword-views {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+}
+
+.headword-view {
+  display: grid;
+  width: 23.76px;
+  height: 23.76px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  cursor: pointer;
+}
+
+.headword-view:hover,
+.headword-view[aria-pressed="true"] {
+  color: var(--muted);
+}
+
+.headword-view:focus-visible {
+  outline: 1.49px solid var(--green);
+  outline-offset: 2.97px;
+}
+
+.headword-view svg {
+  width: 17.82px;
+  height: 17.82px;
 }
 
 .dictionary-readings {
@@ -1565,7 +1709,9 @@ summary.dictionary-gloss::before {
     scroll-behavior: auto;
   }
 
-  .lesson-quote [data-mapping-id] {
+  .lesson-quote [data-mapping-id],
+  .headword-parts .stroke-group path,
+  [data-stroke-linked] {
     transition: none;
   }
 }

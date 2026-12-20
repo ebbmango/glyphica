@@ -65,3 +65,39 @@ export function linkParts(block: HTMLElement): () => void {
   }
   return () => cleanups.forEach((cleanup) => cleanup());
 }
+
+/**
+ * Lights a headword's stroke groups in its components view, with the words
+ * naming them (`<PartWords part="drops">`): pointing at a group's ink, its
+ * margins or its words gives them all the class `stroke-lit`. The words are those between the headword's block and the
+ * next one, so each character's groups reach only its own section.
+ */
+export function linkStrokeGroups(block: HTMLElement): () => void {
+  const groups = [...block.querySelectorAll("[data-group]")];
+  const words: Element[] = [];
+  for (let sibling = block.nextElementSibling; sibling && !sibling.matches(".char-display"); sibling = sibling.nextElementSibling) {
+    words.push(...sibling.querySelectorAll("[data-part-link]"));
+  }
+
+  const cleanups: (() => void)[] = [];
+  for (const name of new Set(groups.map((group) => group.getAttribute("data-group")))) {
+    const linked = words.filter((each) => each.getAttribute("data-part-link") === name);
+    const pair = [...groups.filter((group) => group.getAttribute("data-group") === name), ...linked];
+    const on = () => pair.forEach((element) => element.classList.add("stroke-lit"));
+    const off = () => pair.forEach((element) => element.classList.remove("stroke-lit"));
+    linked.forEach((element) => element.setAttribute("data-stroke-linked", ""));
+    for (const element of pair) {
+      element.addEventListener("pointerenter", on);
+      element.addEventListener("pointerleave", off);
+    }
+    cleanups.push(() => {
+      off();
+      linked.forEach((element) => element.removeAttribute("data-stroke-linked"));
+      for (const element of pair) {
+        element.removeEventListener("pointerenter", on);
+        element.removeEventListener("pointerleave", off);
+      }
+    });
+  }
+  return () => cleanups.forEach((cleanup) => cleanup());
+}

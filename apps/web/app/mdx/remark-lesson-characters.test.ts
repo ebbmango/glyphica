@@ -106,6 +106,15 @@ describe("remarkLessonCharacters", () => {
     await expect(displayed('<CharacterFocus size="small">\n  <FocusItem character="蒜" size="large" />\n</CharacterFocus>')).rejects.toThrow("unexpected or repeated attribute size");
   });
 
+  it("lets <PartWords> name a stroke group of its own section's headword only", async () => {
+    const rain = '<CharDisplay character="雨" label="B" reading="yǔ" />\n\n';
+    const heaven = '<CharDisplay character="天" label="C" reading="tiān" />\n\n';
+    const words = 'From <PartWords part="cloud">a cloud</PartWords>.\n\n';
+    expect(await displayed(rain + words + heaven)).toEqual(["雨", "天"]);
+    await expect(displayed(rain + heaven + words)).rejects.toThrow("<PartWords> names cloud");
+    await expect(displayed(rain + 'A <PartWords part="clod">cloud</PartWords>.')).rejects.toThrow("it must name one of heaven cloud falling drops");
+  });
+
   it("leaves MDX outside the lessons alone", async () => {
     const page = await compileDictionaryPage(
       '<CharDisplay character="雨" label="B" />\n\n<Entry>\n  <Reading pinyin="yǔ" />\n\n  <Sense gloss="rain" />\n</Entry>\n',
