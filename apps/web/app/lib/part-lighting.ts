@@ -1,8 +1,7 @@
 /**
  * Links a character drawn in parts (`<CharacterFocus character="蒜" parts />`)
  * to the words that name those parts (`<PartWords part="艸">vegetable</PartWords>`):
- * all rest grey, and pointing at a part or its words brings both back to ink,
- * with the class `part-lit`. The words are those in the blocks beside the drawn
+ * pointing at a part or its words gives both the class `part-lit`. The words are those in the blocks beside the drawn
  * character, before or after, up to the next character drawn in parts either way.
  */
 const litEvent = "part-light";
