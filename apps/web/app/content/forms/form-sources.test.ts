@@ -15,7 +15,7 @@ const lessonSources = readdirSync(lessonsFolder)
 /** Every picture a lesson's form studies name; current and glyph:X are text. */
 function picturesInSource(source: string): string[] {
   const formLists = [
-    ...source.matchAll(/historical="([^"]*)"/g),
+    ...source.matchAll(/\b(?:historical|layout)="([^"]*)"/g),
     ...source.matchAll(/<CharacterForms\b(?![^>]*\/>)[^>]*>([\s\S]*?)<\/CharacterForms>/g),
   ];
   return formLists.flatMap((match) => match[1].replace(/<\/?FormRow\s*>/g, " ").split(/\s+/)
@@ -28,6 +28,8 @@ const shownPictures = [...new Set(lessonSources.flatMap(picturesInSource))];
 describe("historical-form pictures", () => {
   it("checks pictures from both automatic and authored rows, excluding text forms", () => {
     expect(picturesInSource(`<CharacterForms historical="old-雨 glyph:門" />
+<CharacterForms description="Set rows" layout="set-雨
+  set-門.svg current" />
 Some prose between studies.
 <CharacterForms character="示" description="Forms">
   old-示 another-示.png
@@ -41,7 +43,7 @@ Some prose between studies.
   <FormRow>glyph:門 current</FormRow>
 </CharacterForms>
 <FocusItem name="focus-示.svg" description="Forms" />`)).toEqual([
-      "old-雨", "old-示", "another-示.png", "row-示", "other-row-示.svg", "focus-示.svg",
+      "old-雨", "set-雨", "set-門.svg", "old-示", "another-示.png", "row-示", "other-row-示.svg", "focus-示.svg",
     ]);
   });
 

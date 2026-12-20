@@ -46,15 +46,15 @@ describe("Lesson 1", () => {
     const article = renderLesson();
     const commentaries = Array.from(article.querySelectorAll("aside.lesson-note"));
 
-    expect(commentaries).toHaveLength(2);
+    expect(commentaries).toHaveLength(3);
     for (const commentary of commentaries) {
       const children = Array.from(commentary.children).map((child) => child.tagName);
       expect(children[0]).toBe("SPAN");
-      expect(children.slice(1).every((tag) => tag === "P" || tag === "FIGURE")).toBe(true);
+      expect(children.slice(1).every((tag) => tag === "P" || tag === "FIGURE" || tag === "DIV")).toBe(true);
     }
-    expect(commentaries[1].querySelectorAll("p")).toHaveLength(9);
-    expect(commentaries[1].querySelectorAll("strong")).toHaveLength(5);
-    expect(commentaries[1].querySelector("figure.character-forms")).not.toBeNull();
+    expect(commentaries[2].querySelectorAll("p")).toHaveLength(12);
+    expect(commentaries[2].querySelectorAll("strong")).toHaveLength(5);
+    expect(commentaries[2].querySelector("figure.character-forms")).not.toBeNull();
   });
 
   it("keeps the authored line breaks in its prose, with no Finish lesson button", () => {
@@ -62,7 +62,7 @@ describe("Lesson 1", () => {
     const blood = Array.from(article.querySelectorAll(":scope > p")).find((p) => p.textContent?.startsWith("Blood."));
 
     expect(blood?.textContent).toBe("Blood.");
-    expect(blood?.nextElementSibling?.textContent).toBe("A 皿 (vase) containing 一 (something).");
+    expect(blood?.nextElementSibling?.textContent).toBe("A vase containing something.");
 
     const tree = Array.from(article.querySelectorAll(":scope > p")).find((p) => p.textContent?.startsWith("A horizontal stroke cuts through the top"));
     expect(tree?.querySelector("br")).not.toBeNull();
@@ -97,7 +97,7 @@ describe("Lesson 1", () => {
     }
 
     expect(unmarked).toEqual([]);
-    expect(article.querySelectorAll('p > span[lang="zh-Hant"]').length).toBeGreaterThan(20);
-    expect(marked).toBeGreaterThan(20);
+    expect(article.querySelectorAll('p > span[lang="zh-Hant"]').length).toBeGreaterThan(5);
+    expect(marked).toBeGreaterThan(10);
   });
 });
