@@ -82,7 +82,7 @@ and the display it belongs to.
 | `<Quote id="L001B-Q01" />` | A quotation by its Quote ID; the quotation file carries the text, provenance and source link. |
 | `<Commentary>…</Commentary>` | An aside of paragraphs; may contain `<CharacterForms>`. |
 | `<CharacterFocus character="丂" />` | One large character standing alone in the prose; not linked. |
-| `<CharacterFocus character="示" highlight="1 2" />` | One large character with some strokes in ink and the rest grey, the ink ones named by their numbers in stroke order, separated by spaces. Needs the character's stroke outlines in `app/content/strokes/<character>.json` (see below); a number the character lacks stops the build. |
+| `<CharacterFocus character="示" highlight="1 2" />` | One large character with some strokes in ink and the rest grey, the ink ones named by their numbers in stroke order, separated by spaces. Needs the character's stroke-order data in `app/content/stroke-order/<character>.json` (see below); a number the character lacks fails the tests. |
 | `<CharacterFocus character="丂" size="small" />` | Any `<CharacterFocus>` at two-thirds size, as the design sets a 96 px character beside its 144 px ones; captions keep their size. `size="small"` is the only size. |
 | `<CharacterFocus characters="二 上" />` | Multiple large characters side by side, separated by spaces in the prop; not linked. The row is centered and wraps on narrow screens. Use either `character` or `characters`. Each character is recorded for the dictionary's lesson references. |
 | `<LessonComplete>` with `<FinishLesson lesson={1} />` and `<ClosingLine>…</ClosingLine>` | The end of the lesson: the button that records the completion, then the vertical closing line. Lessons after Lesson 1 close with `盡人事　聽天命`: the full-width space (U+3000) is the gap between the words, as in Lesson 1's line ([#25](https://github.com/ebbmango/verbarium/issues/25)). |
@@ -353,9 +353,9 @@ name is a character, as a `<FocusItem>` shows it (蒜 has `艸` and `祘`).
 
 Words of the prose wrapped in `<PartWords part="艸">` link to that part, in
 the blocks before or after the drawn character, up to the next character drawn
-in parts. Linked words and parts rest grey, which shows they respond to the
-pointer. Pointing at the words or at the part's ink brings both back to ink, in
-and out over 280 ms like a quotation's mappings; the rest stays grey. A `<PartWords>`
+in parts. They behave like a headword's components view: everything rests in
+ink, and pointing at the words or at the part turns both red and the rest of
+the character grey, in and out over 280 ms. A `<PartWords>`
 naming no part of a character drawn in parts in the lesson stops the build.
 `parts` is written bare, takes captions like any single character, and can't be
 combined with `highlight`.
@@ -373,7 +373,8 @@ cut by hand, as for the strokes of 示. Record how a file was made in its
 
 ### Historical forms in parts
 
-A picture in `<CharacterForms>` can be drawn in parts in the same way. Add
+A picture in `<CharacterForms>` can be drawn in parts too, with its own cues:
+linked parts and words rest grey and come back to ink when pointed at. Add
 `apps/web/app/content/form-parts/<picture name>.json`, named after the picture
 in `public/forms/`, with its `viewBox`, the `transform` of the picture's `<g>`,
 and its shapes grouped under each part's name. The shapes are the picture's own
@@ -394,15 +395,29 @@ is whole shapes; potrace joins strokes that touch.
 They represent the <PartWords part="crucible">crucible</PartWords> of the Taoist alchemists, with <PartWords part="cinnabar">cinnabar</PartWords> in it.
 ```
 
+### Headword strokes and their words
+
+In a headword's components view, a group of strokes can light words of the
+prose, and the words the strokes, both in red. Give the group a `name` in
+`apps/web/app/content/stroke-groups/wieger.json`, beside its stroke numbers,
+and wrap the words in `<PartWords>` with that name:
+
+```mdx
+<PartWords part="drops">Drops of water</PartWords> <PartWords part="falling">falling</PartWords> from <PartWords part="cloud">a cloud</PartWords>
+```
+
+The words must stand in that character's own section, between its
+`<CharDisplay>` and the next one; any other name stops the build. Groups with
+the same name light together, so give each its own name to tell them apart. In
+the other views the words are plain prose.
+
 ## Stroke outlines
 
-`<CharacterFocus highlight>` draws its character from
-`apps/web/app/content/strokes/<character>.json`: the strokes as SVG paths, in
-stroke order, cut from TW-Kai, the font `<CharacterFocus>` uses. A font stores
-filled shapes, not strokes, and joins touching strokes into one shape, so each
-file is split by hand from the glyph's outlines: whole contours where a stroke
-stands alone, and a cut along the joined stroke's own edge where two strokes
-meet. Strokes are painted last first, so an earlier stroke lies over the start of
-a later one; a stroke that starts on another runs a little way under it, which
-keeps the join seamless. The outlines derive from TW-Kai and stay under its SIL
-Open Font License. Record how a file was split in its `notes`.
+`<CharacterFocus highlight>` and the headwords draw characters from
+`apps/web/app/content/stroke-order/<character>.json`: each stroke as an SVG
+outline, in stroke order, with its median line for the animation. The files are
+copied unchanged by `apps/web/scripts/extract-stroke-order.ts` from animCJK
+(Taiwan stroke order) or, where animCJK lacks the character, Make Me a Hanzi
+(mainland order); rerun it when a lesson adds a highlighted character. Both are
+drawn from AR PL UKai and carry the Arphic Public License. The strokes are
+counted in that data's stroke order, which `highlight` numbers follow.

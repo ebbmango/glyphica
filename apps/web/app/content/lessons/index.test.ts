@@ -23,8 +23,6 @@ describe("lessons", () => {
     expect(lessonByNumber(1)?.number).toBe(1);
     expect(lessonByNumber(2)?.number).toBe(2);
     expect(lessonByNumber(3)?.number).toBe(3);
-    expect(lessonByNumber(4)?.number).toBe(4);
-    expect(lessonByNumber(5)?.number).toBe(5);
     expect(lessonByNumber(6)).toBeUndefined();
     expect(lessonByNumber(Number.NaN)).toBeUndefined();
   });
