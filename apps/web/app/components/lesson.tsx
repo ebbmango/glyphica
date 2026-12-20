@@ -8,13 +8,14 @@ import { formPartData } from "../content/form-parts";
 import { formSources } from "../content/forms/form-sources";
 import { redrawnGlyphs } from "../content/forms/redrawn-glyphs";
 import { characterParts } from "../content/parts";
-import { highlightedStrokes } from "../content/strokes";
+import { highlightedStrokes, useStrokeOrder } from "../content/stroke-order";
 import type { LessonHeaderData } from "../mdx/remark-lesson-header";
 import { rowSizes } from "../lib/form-rows";
 import { useInkCentring } from "../lib/ink-centring";
 import { linkParts } from "../lib/part-lighting";
 import { splitHanRuns } from "../lib/han-runs";
 import { FinishLesson } from "./finish-lesson";
+import { Headword } from "./headword-views";
 import { LegacyQuote, Quote } from "./quote";
 import { LetterSeal } from "./seal";
 
@@ -75,9 +76,19 @@ export function CharDisplay({ character, label, reading }: CharDisplayProps) {
   return (
     <div className="char-display">
       {label ? <LetterSeal character={character} className="section-marker" letter={label} /> : null}
-      <h2 className="study-character" data-character={character} id={label ? `character-${label.toLowerCase()}` : undefined} lang="zh-Hant">
-        <DisplayedCharacter character={character} />
-      </h2>
+      {label ? (
+        <Headword
+          character={character}
+          className="study-character"
+          heading="h2"
+          id={`character-${label.toLowerCase()}`}
+          wrap={(content) => <DisplayedCharacter character={character}>{content}</DisplayedCharacter>}
+        />
+      ) : (
+        <h2 className="study-character" data-character={character} lang="zh-Hant">
+          <DisplayedCharacter character={character} />
+        </h2>
+      )}
       <p className="study-reading">{reading}</p>
     </div>
   );
@@ -186,12 +197,16 @@ function CurrentForm({ character }: { character: string }) {
 }
 
 export function CharacterForms({ character, description, font = "tw-kai", forms = 2, historical = "", layout }: CharacterFormsProps) {
-  const rows = layout?.split(/\r?\n/).map((line) => line.trim().split(/\s+/).filter(Boolean)).filter((row) => row.length);
+  // The current form is now drawn in the brush font on the character head, so the box no longer repeats it.
+  // const rows = layout?.split(/\r?\n/).map((line) => line.trim().split(/\s+/).filter(Boolean)).filter((row) => row.length);
+  const rows = layout?.split(/\r?\n/).map((line) => line.trim().split(/\s+/).filter((entry) => entry && entry !== "current")).filter((row) => row.length);
   const pictures = rows ? rows.flat() : historical.split(/\s+/).filter(Boolean);
-  const cards = rows ? pictures.length : Math.max(forms, pictures.length + (character ? 1 : 0));
+  // const cards = rows ? pictures.length : Math.max(forms, pictures.length + (character ? 1 : 0));
+  const cards = rows ? pictures.length : Math.max(forms - (character ? 1 : 0), pictures.length);
 
   const cardElements = Array.from({ length: cards }, (_, index) => {
-    const isCurrent = rows ? pictures[index] === "current" : Boolean(character) && index === cards - 1;
+    // const isCurrent = rows ? pictures[index] === "current" : Boolean(character) && index === cards - 1;
+    const isCurrent = false;
     const entry = isCurrent ? undefined : pictures[index];
     const glyph = entry?.startsWith("glyph:") ? entry.slice("glyph:".length) : undefined;
     const picture = glyph ? undefined : entry;
@@ -285,7 +300,9 @@ export function Subcaption({ children }: PropsWithChildren) {
 /**
  * Words in the prose that name a part of a character drawn in parts
  * (`<CharacterFocus character="蒜" parts />`): they rest grey with the part,
- * and pointing at either brings both back to ink (see `linkParts`).
+ * and pointing at either brings both back to ink (see `linkParts`). They can
+ * also name a stroke group of their section's headword, lit with it in red in
+ * the components view (see `linkStrokeGroups`).
  */
 export function PartWords({ part, children }: PropsWithChildren<{ part: string }>) {
   return <span className="part-words" data-part-link={part}>{children}</span>;
@@ -397,17 +414,25 @@ type CharacterFocusProps = { size?: "small"; unlisted?: boolean } & (
   | { character?: never; highlight?: never; caption?: never; subcaption?: never; spine?: never; nudge?: never; parts?: never; characters?: never; children: ReactNode }
 );
 
-/** A character drawn from its stroke outlines, the named strokes in ink and the rest grey, over its copyable text. */
+/**
+ * A character drawn from its stroke-order data (app/content/stroke-order), the
+ * named strokes in ink and the rest grey, over its copyable text. The plain
+ * character shows until the data arrives.
+ */
 function HighlightedCharacter({ character, highlight }: { character: string; highlight: string }) {
-  const { data, strokes } = highlightedStrokes(character, highlight);
+  const data = useStrokeOrder(character);
+  if (!data) return <span className="stroke-glyph">{character}</span>;
+  const strokes = highlightedStrokes(data, highlight);
   return (
     <span className="stroke-glyph">
       <span className="inline-form-text">{character}</span>
-      <svg aria-hidden="true" viewBox={data.viewBox}>
-        {/* Painted last stroke first, so an earlier stroke lies over the start of a later one. */}
-        {data.strokes.map((path, index) => ({ path, stroke: index + 1 })).reverse().map(({ path, stroke }) => (
-          <path key={stroke} className={strokes.has(stroke) ? "stroke-highlight" : undefined} d={path} data-stroke={stroke} />
-        ))}
+      <svg aria-hidden="true" viewBox="0 0 1024 1024">
+        <g transform="scale(1, -1) translate(0, -900)">
+          {/* Painted last stroke first, so an earlier stroke lies over the start of a later one. */}
+          {data.strokes.map((path, index) => ({ path, stroke: index + 1 })).reverse().map(({ path, stroke }) => (
+            <path key={stroke} className={strokes.has(stroke) ? "stroke-highlight" : undefined} d={path} data-stroke={stroke} />
+          ))}
+        </g>
       </svg>
     </span>
   );

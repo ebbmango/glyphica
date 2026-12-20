@@ -1,8 +1,15 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { createRoutesStub } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 
 import DictionaryPage, { meta } from "./dictionary-page";
+
+// A draft Lesson 6 that also displays 血: past the last listed lesson, so no page may link to it.
+vi.mock("../content/lessons", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../content/lessons")>();
+  const draft = { number: 6, subtitle: "A draft.", displayedCharacters: ["血"], Content: () => null };
+  return { ...original, lessons: [...original.lessons, draft] };
+});
 
 // The registry holds two pages compiled the way the build compiles them.
 vi.mock("../content/dictionary", async (importOriginal) => {
@@ -113,7 +120,7 @@ describe("the dictionary page", () => {
     expect(quotation.lastElementChild).toHaveTextContent(/^Shuowen Jiezi/);
   });
 
-  it("links to the lessons that display the headword and to the dictionary", () => {
+  it("links to the listed lessons that display the headword, not drafts past Lesson 5, and to the dictionary", () => {
     renderDictionaryAt("/dictionary/血");
 
     const tags = screen.getByRole("navigation", { name: "Related pages" });
@@ -138,6 +145,23 @@ describe("the dictionary page", () => {
       { title: "血 · Verbarium" },
       { name: "description", content: "blood; variant of 衁" },
     ]);
+  });
+
+  it("puts the headword's three views above it, the character chosen until another is", () => {
+    renderDictionaryAt("/dictionary/血");
+
+    const views = screen.getByRole("group", { name: "Headword view" });
+    expect(views.nextElementSibling).toBe(screen.getByRole("heading", { level: 1, name: "血" }));
+    const buttons = within(views).getAllByRole("button");
+    expect(buttons.map((button) => button.getAttribute("aria-label"))).toEqual([
+      "Character",
+      "Stroke animation",
+      "Components",
+    ]);
+    expect(buttons.map((button) => button.getAttribute("aria-pressed"))).toEqual(["true", "false", "false"]);
+
+    fireEvent.click(buttons[2]);
+    expect(buttons.map((button) => button.getAttribute("aria-pressed"))).toEqual(["false", "false", "true"]);
   });
 
   it("says there is no page for a headword no file carries", () => {

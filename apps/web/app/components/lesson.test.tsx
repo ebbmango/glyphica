@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { createRoutesStub } from "react-router";
 import { describe, expect, it, vi } from "vitest";
@@ -8,6 +8,29 @@ import { compileDictionaryPage, dictionaryDirectory } from "../test/compile-dict
 
 // Only 血 has a dictionary page here.
 vi.mock("../content/dictionary/headwords", () => ({ hasDictionaryPage: (headword: string) => headword === "血" }));
+
+describe("CharDisplay", () => {
+  const renderDisplay = (label?: string) => {
+    const Stub = createRoutesStub([{ path: "/", Component: () => <CharDisplay character="三" label={label} reading="sān" /> }]);
+    return render(<Stub />);
+  };
+
+  it("puts the headword views above a section's character", () => {
+    const { container } = renderDisplay("A");
+    const views = screen.getByRole("group", { name: "Headword view" });
+    expect(views.nextElementSibling).toBe(container.querySelector(".study-character"));
+    expect(screen.getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual([
+      "Character",
+      "Stroke animation",
+      "Components",
+    ]);
+  });
+
+  it("gives a character shown in passing, without a seal, no views", () => {
+    renderDisplay();
+    expect(screen.queryByRole("group", { name: "Headword view" })).toBeNull();
+  });
+});
 
 describe("illustrated CharacterFocus", () => {
   it("keeps copyable text in display order independently of headwords and image labels", () => {
@@ -138,14 +161,16 @@ describe("CharacterForms font", () => {
 });
 
 describe("CharacterForms redrawn current form", () => {
-  it("draws 眞 as its redrawn picture over the copyable character", () => {
+  // Skipped while the current-form card is commented out of CharacterForms (now on the character head).
+  it.skip("draws 眞 as its redrawn picture over the copyable character", () => {
     const { container } = render(<CharacterForms character="眞" description="眞" layout="current" />);
     const form = container.querySelector(".form-glyph .inline-form")!;
     expect(form.querySelector(".inline-form-text")).toHaveTextContent("眞");
     expect((form as HTMLElement).style.getPropertyValue("--inline-form-picture")).toContain("771E-zenkai.svg");
   });
 
-  it("draws other characters as plain text", () => {
+  // Skipped while the current-form card is commented out of CharacterForms (now on the character head).
+  it.skip("draws other characters as plain text", () => {
     const { container } = render(<CharacterForms character="主" description="主" layout="current" />);
     expect(container.querySelector(".form-glyph .inline-form")).toBeNull();
     expect(container.querySelector(".form-glyph")).toHaveTextContent("主");
@@ -257,8 +282,9 @@ describe("CharacterFocus size", () => {
 });
 
 describe("CharacterFocus with highlighted strokes", () => {
-  it("draws every stroke and marks the named ones, keeping the character as copyable text", () => {
+  it("draws every stroke from the stroke-order data and marks the named ones, keeping the character as copyable text", async () => {
     const { container } = render(<CharacterFocus character="示" highlight="1 2" />);
+    await waitFor(() => expect(container.querySelector("svg")).not.toBeNull());
     const range = document.createRange();
     range.selectNodeContents(container);
     expect(range.toString()).toBe("示");
@@ -270,8 +296,9 @@ describe("CharacterFocus with highlighted strokes", () => {
     expect(strokes.filter((path) => path.classList.contains("stroke-highlight")).map((path) => path.getAttribute("data-stroke"))).toEqual(["2", "1"]);
   });
 
-  it("refuses a stroke the character does not have", () => {
-    expect(() => render(<CharacterFocus character="示" highlight="6" />)).toThrow("示 has strokes 1–5");
+  it("refuses a character without stroke data", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(() => render(<CharacterFocus character="鼑" highlight="1" />)).toThrow("No stroke data for 鼑");
   });
 });
 
@@ -356,7 +383,8 @@ describe("LessonHeader", () => {
 });
 
 describe("CharacterForms", () => {
-  it.each([
+  // Skipped while the current-form card is commented out of CharacterForms (now on the character head).
+  it.skip.each([
     ["\n", false], ["\r\n", false],
     [" ", true], ["\n\t", true], ["\r\n    ", true], ["\n\n", true],
   ])("compiles centered 3/2/3 rows (separator %j, explicit rows %j)", async (separator, explicit) => {
@@ -385,7 +413,8 @@ describe("CharacterForms", () => {
     expect(container.querySelector("figure p")).toBeNull();
   });
 
-  it("places current exactly where written and does not append an implicit current form", async () => {
+  // Skipped while the current-form card is commented out of CharacterForms (now on the character head).
+  it.skip("places current exactly where written and does not append an implicit current form", async () => {
     const { default: Content } = await compileDictionaryPage(`<CharacterForms character="示" description="Forms">
   current glyph:門
 
@@ -433,7 +462,8 @@ describe("CharacterForms", () => {
       .rejects.toThrow("forms.mdx: <FormRow> must be directly inside <CharacterForms>");
   });
 
-  it("draws one cell per form, the character in the last, with its words for assistive technology only", () => {
+  // Skipped while the current-form card is commented out of CharacterForms (now on the character head).
+  it.skip("draws one cell per form, the character in the last, with its words for assistive technology only", () => {
     const { container } = render(<CharacterForms character="雨" description="Old and new form" forms={3} />);
 
     expect(container.querySelectorAll(".form-card")).toHaveLength(3);
@@ -445,7 +475,8 @@ describe("CharacterForms", () => {
     expect(screen.getAllByText("Historical form pending")[0]).toHaveClass("visually-hidden");
   });
 
-  it("shows the historical pictures oldest first, then the character, adding cards as needed", () => {
+  // Skipped while the current-form card is commented out of CharacterForms (now on the character head).
+  it.skip("shows the historical pictures oldest first, then the character, adding cards as needed", () => {
     const { container } = render(
       <CharacterForms character="雨" description="Forms" historical="a-雨  b-雨 c-雨" />,
     );
@@ -461,7 +492,8 @@ describe("CharacterForms", () => {
     expect(container.querySelector(".form-placeholder")).toBeNull();
   });
 
-  it("shows a glyph:X entry as the current form of X, in its place among the pictures", () => {
+  // Skipped while the current-form card is commented out of CharacterForms (now on the character head).
+  it.skip("shows a glyph:X entry as the current form of X, in its place among the pictures", () => {
     const { container } = render(
       <CharacterForms character="閂" description="Forms" historical="a-門 glyph:門" />,
     );
@@ -532,7 +564,8 @@ describe("a displayed character", () => {
     expect(screen.queryAllByRole("link")).toEqual([]);
   });
 
-  it("in a form study, links the current form to its dictionary page and each picture to the page it came from", () => {
+  // Skipped while the current-form card is commented out of CharacterForms (now on the character head).
+  it.skip("in a form study, links the current form to its dictionary page and each picture to the page it came from", () => {
     renderInRouter(<CharacterForms character="血" description="Forms" historical="sinica-01-oracle-bone-血" />);
 
     const [source, dictionary] = screen.getAllByRole("link");

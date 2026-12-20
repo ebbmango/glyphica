@@ -154,13 +154,6 @@ exports[`L002B-Q03 alignment data > preserves canonical text and optional pinyin
 }
 `;
 
-exports[`L002C-Q01 alignment data > preserves canonical text and optional pinyin semantics 1`] = `
-{
-  "attestation": "佞者巧諂高才也。",
-  "translation": "The smooth-tongued is artful in flattery, of great talent.",
-}
-`;
-
 exports[`L002C-Q02 alignment data > preserves canonical text and optional pinyin semantics 1`] = `
 {
   "attestation": "佞者女子之仁，故于文女仁為佞。",

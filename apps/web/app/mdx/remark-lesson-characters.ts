@@ -81,9 +81,16 @@ function formPartNames(form: string): string[] {
   return existsSync(file) ? Object.keys(JSON.parse(readFileSync(file, "utf8")).parts) : [];
 }
 
+/** The names given to the stroke groups of a character (app/content/stroke-groups), or none. */
+function strokeGroupNames(character: string): string[] {
+  const readings = JSON.parse(readFileSync(join(import.meta.dirname, "../content/stroke-groups/wieger.json"), "utf8")) as Record<string, { name?: string }[]>;
+  return (readings[character.normalize("NFKC")] ?? []).flatMap((group) => group.name ?? []);
+}
+
 /**
  * `<PartWords part="艸">` must name a part of a character the lesson draws with
- * `parts`, or of a historical form it shows that has a parts file.
+ * `parts`, of a historical form it shows that has a parts file, or a stroke
+ * group of the headword whose section it stands in.
  */
 function checkPartWords(tree: MdastNode, fileName: string) {
   const drawn = findComponents(tree, "CharacterFocus").filter((display) => display.attributes?.some((attribute) => attribute.name === "parts"));
@@ -92,18 +99,27 @@ function checkPartWords(tree: MdastNode, fileName: string) {
       const value = attributeValue(display, name);
       return typeof value === "string" ? value.split(/\s+/).filter(Boolean) : [];
     }));
-  const names = new Set([
+  const lessonNames = [
     ...drawn.flatMap((display) => {
       const character = attributeValue(display, "character");
       return typeof character === "string" ? partNames(character) : [];
     }),
     ...forms.flatMap(formPartNames),
-  ]);
-  for (const words of findComponents(tree, "PartWords")) {
-    const part = attributeValue(words, "part");
-    if (typeof part !== "string" || !names.has(part)) {
-      const known = names.size ? `one of ${[...names].join(" ")}` : `a part of a <CharacterFocus character="…" parts /> or of a historical form with a parts file in this lesson`;
-      throw new Error(`${fileName}: <PartWords> names ${typeof part === "string" ? part : "no part"}; it must name ${known}`);
+  ];
+  // A section runs from one top-level <CharDisplay> to the next; only one with a label has the components view.
+  let names = new Set(lessonNames);
+  for (const block of tree.children ?? []) {
+    if (block.name === "CharDisplay") {
+      const character = attributeValue(block, "character");
+      const hasViews = typeof character === "string" && attributeValue(block, "label") !== undefined;
+      names = new Set([...lessonNames, ...(hasViews ? strokeGroupNames(character) : [])]);
+    }
+    for (const words of findComponents(block, "PartWords")) {
+      const part = attributeValue(words, "part");
+      if (typeof part !== "string" || !names.has(part)) {
+        const known = names.size ? `one of ${[...names].join(" ")}` : `a part of a <CharacterFocus character="…" parts /> or of a historical form with a parts file in this lesson, or a named stroke group of its section's headword`;
+        throw new Error(`${fileName}: <PartWords> names ${typeof part === "string" ? part : "no part"}; it must name ${known}`);
+      }
     }
   }
 }
