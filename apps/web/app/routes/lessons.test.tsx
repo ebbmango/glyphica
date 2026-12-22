@@ -26,6 +26,6 @@ describe("the lesson index", () => {
   });
 
   it("is titled as the lesson index", () => {
-    expect(meta({} as never)[0]).toEqual({ title: "Lessons · Verbarium" });
+    expect(meta({} as never)[0]).toEqual({ title: "Lessons · Glyphica" });
   });
 });
