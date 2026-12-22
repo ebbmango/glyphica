@@ -8,8 +8,8 @@ import type { Route } from "./+types/dictionary";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Dictionary · Verbarium" },
-    { name: "description", content: "Every character Verbarium's lessons write, with its readings and senses." },
+    { title: "Dictionary · Glyphica" },
+    { name: "description", content: "Every character Glyphica's lessons write, with its readings and senses." },
   ];
 }
 

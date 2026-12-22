@@ -7,7 +7,7 @@ import type { Route } from "./+types/home";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Verbarium" },
+    { title: "Glyphica" },
     {
       name: "description",
       content: "Etymological lessons in Literary and Classical Chinese, with quotations you can explore.",
@@ -23,7 +23,7 @@ export default function Home() {
     <main className="lesson-shell">
       <section className="lesson landing">
         <PageHeading
-          title="Verbarium"
+          title="Glyphica"
           subtitle="Reading Literary and Classical Chinese, one character at a time."
         />
         <p>

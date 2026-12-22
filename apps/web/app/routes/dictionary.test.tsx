@@ -67,8 +67,8 @@ describe("the dictionary index", () => {
 
   it("is titled and described as the dictionary", () => {
     expect(meta({} as never)).toEqual([
-      { title: "Dictionary · Verbarium" },
-      { name: "description", content: "Every character Verbarium's lessons write, with its readings and senses." },
+      { title: "Dictionary · Glyphica" },
+      { name: "description", content: "Every character Glyphica's lessons write, with its readings and senses." },
     ]);
   });
 });

@@ -62,7 +62,7 @@ describe("the lesson page", () => {
 
   it("titles and describes the page after the lesson", () => {
     expect(meta({ params: { number: "1" } } as never)).toEqual([
-      { title: "Lesson 1 · Verbarium" },
+      { title: "Lesson 1 · Glyphica" },
       { name: "description", content: "About the primitive 一, a single stroke." },
     ]);
   });
@@ -73,6 +73,6 @@ describe("the lesson page", () => {
     expect(screen.getByRole("heading", { level: 1, name: "404" })).toBeInTheDocument();
     expect(screen.queryByText("Etymological lessons")).toBeNull();
     expect(screen.getByText("There is no Lesson 99.")).toBeInTheDocument();
-    expect(meta({ params: { number: "99" } } as never)).toEqual([{ title: "Lesson not found · Verbarium" }]);
+    expect(meta({ params: { number: "99" } } as never)).toEqual([{ title: "Lesson not found · Glyphica" }]);
   });
 });
