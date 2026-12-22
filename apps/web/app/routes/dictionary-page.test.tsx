@@ -142,7 +142,7 @@ describe("the dictionary page", () => {
 
   it("titles the page after its headword and describes it by its glosses", () => {
     expect(meta({ params: { headword: "血" } } as never)).toEqual([
-      { title: "血 · Verbarium" },
+      { title: "血 · Glyphica" },
       { name: "description", content: "blood; variant of 衁" },
     ]);
   });
@@ -169,6 +169,6 @@ describe("the dictionary page", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "404" })).toBeInTheDocument();
     expect(screen.getByText("水").closest("p")).toHaveTextContent("There is no dictionary page for 水.");
-    expect(meta({ params: { headword: "水" } } as never)).toEqual([{ title: "Dictionary page not found · Verbarium" }]);
+    expect(meta({ params: { headword: "水" } } as never)).toEqual([{ title: "Dictionary page not found · Glyphica" }]);
   });
 });

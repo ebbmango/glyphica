@@ -13,7 +13,7 @@ describe("SideNav", () => {
   it("leads home from the logo, and to each section from its icon", () => {
     renderWithSession(<SideNav />, "/");
 
-    expect(screen.getByRole("link", { name: "Verbarium home" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Glyphica home" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "Lessons" })).toHaveAttribute("href", "/lessons");
     expect(screen.getByRole("link", { name: "Dictionary" })).toHaveAttribute("href", "/dictionary");
     expect(screen.getByRole("link", { name: "Flashcards" })).toHaveAttribute("href", "#flashcards");

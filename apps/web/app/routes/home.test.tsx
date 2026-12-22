@@ -13,7 +13,7 @@ describe("the home page", () => {
     ]);
     render(<Stub initialEntries={["/"]} />);
 
-    expect(screen.getByRole("heading", { level: 1, name: "Verbarium" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Glyphica" })).toBeInTheDocument();
     expect(screen.queryByText("Etymological lessons")).toBeNull();
     expect(screen.getByRole("link", { name: "Begin with Lesson 1" })).toHaveAttribute("href", "/lessons/1");
     expect(screen.getByRole("link", { name: "All lessons" })).toHaveAttribute("href", "/lessons");

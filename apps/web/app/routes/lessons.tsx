@@ -7,8 +7,8 @@ import type { Route } from "./+types/lessons";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Lessons · Verbarium" },
-    { name: "description", content: "Every lesson of Verbarium's etymological course that is written so far." },
+    { title: "Lessons · Glyphica" },
+    { name: "description", content: "Every lesson of Glyphica's etymological course that is written so far." },
   ];
 }
 
