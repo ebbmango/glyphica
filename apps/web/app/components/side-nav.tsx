@@ -43,7 +43,7 @@ function SideNavItem({ children, label, to }: { children: ReactNode; label: stri
 export function SideNav() {
   return (
     <nav aria-label="Primary navigation" className="side-nav">
-      <Link aria-label="Verbarium home" className="brand" to="/">
+      <Link aria-label="Glyphica home" className="brand" to="/">
         <LogoSeal />
       </Link>
       <SideNavItem label="Lessons" to={lessonIndexPath}>

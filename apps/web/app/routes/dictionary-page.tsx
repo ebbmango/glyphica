@@ -15,8 +15,8 @@ function pageFor(headword: string | undefined) {
 
 export function meta({ params }: Route.MetaArgs) {
   const page = pageFor(params.headword);
-  if (!page) return [{ title: "Dictionary page not found · Verbarium" }];
-  return [{ title: `${page.headword} · Verbarium` }, { name: "description", content: glossesOf(page) }];
+  if (!page) return [{ title: "Dictionary page not found · Glyphica" }];
+  return [{ title: `${page.headword} · Glyphica` }, { name: "description", content: glossesOf(page) }];
 }
 
 export default function DictionaryPage() {
