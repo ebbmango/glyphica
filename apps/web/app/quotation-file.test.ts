@@ -114,12 +114,8 @@ describe("mappings", () => {
     expect(problemOf((q) => (q.mappings[0].zh = [[0, 0.5]]))).toMatch(/must be two whole numbers/);
   });
 
-  it("rejects a range that starts or ends with a space or punctuation, but not one with spaces inside", () => {
-    expect(problemOf((q) => (q.mappings[3].en = [[34, 41]]))).toBe(
-      'mappings[3].en[0] must not start or end with a space or punctuation ("urgent.")',
-    );
-    expect(problemOf((q) => (q.mappings[0].en = [[14, 23]]))).toMatch(/\(" frontier"\)$/);
-    expect(accepted((q) => (q.mappings[0].en = [[11, 23]])).mappings[0].en).toEqual([[11, 23]]);
+  it("accepts a word together with its punctuation", () => {
+    expect(accepted((q) => (q.mappings[3].en = [[34, 41]])).mappings[3].en).toEqual([[34, 41]]);
   });
 });
 

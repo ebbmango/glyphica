@@ -89,6 +89,10 @@ A mapping has a list of ranges on each side, so it can join any number of
 characters to any number of words: `{ "zh": [[7, 8]], "en": [[7, 10], [11, 21]] }`
 joins 本 to "the" and "foundation". A word may be in no mapping.
 
+An English word includes the punctuation that touches it, so that both light up:
+物 joins "things.", with its full stop. A black mark beside a red word would
+draw the eye away from it. `make-quotation.ts` adds the punctuation by itself.
+
 ### Pinyin
 
 One entry for each character of the text, in tone-number form (`"qi4"`), or
@@ -133,10 +137,7 @@ from `apps/web`.
 3. `pinyin` has as many entries as the text has characters, and punctuation has `null`.
 4. Both texts name their source. Links are absolute `http` or `https` addresses.
 5. A mapping has at least one range on each side.
-6. A range lies inside its text and is not empty. It does not start or end with
-   a space or punctuation. This last rule is on trial
-   ([#110](https://github.com/ebbmango/glyphica/issues/110)): `refuseLooseEdges`
-   can go without touching the others.
+6. A range lies inside its text and is not empty.
 7. No character is in two ranges.
 8. Breaks fall inside the text, in order, and never inside an English word.
 

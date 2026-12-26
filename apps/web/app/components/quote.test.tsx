@@ -179,16 +179,25 @@ describe("highlighting", () => {
     expect(lit).toEqual(["the", "foundation"]);
   });
 
-  it("leaves punctuation unlit, and keeps the word lit while the pointer crosses it", () => {
+  it("lights the punctuation of a word with it", () => {
     vi.useFakeTimers();
-    const [chinese, english] = paragraphs(render(<QuoteView quotation={daoOne} />).container);
+    const [chinese, english] = paragraphs(render(<QuoteView quotation={oneOrigin} />).container);
+
+    fireEvent.pointerEnter(piece(chinese, "物"));
+    act(() => vi.advanceTimersByTime(500));
+
+    expect(piece(english, "things.").style.color).toBe("var(--red)");
+  });
+
+  it("keeps a word lit while the pointer crosses punctuation that no mapping covers", () => {
+    vi.useFakeTimers();
+    const [chinese] = paragraphs(render(<QuoteView quotation={daoOne} />).container);
     const word = piece(chinese, "始");
     const comma = piece(chinese, "，");
 
     fireEvent.pointerEnter(word);
     act(() => vi.advanceTimersByTime(500));
     fireEvent.pointerEnter(comma);
-    fireEvent.pointerEnter(piece(english, ", "));
 
     expect(word.style.color).toBe("var(--red)");
     expect(comma.style.color).toBe("");
@@ -232,7 +241,7 @@ describe("highlighting", () => {
 
     expect(piece(source, "初").style.color).toBe("var(--red)");
     expect(piece(target, "very").style.color).toBe("var(--red)");
-    expect(piece(target, "beginning").style.color).toBe("var(--red)");
+    expect(piece(target, "beginning,").style.color).toBe("var(--red)");
     expect(textWithAuthoredBreaks(target)).toBe(
       "At the very beginning, at the great origin,\nthe Dao was established in One.\nIt created and separated Heaven and Earth,\ntransforming into all things.",
     );
