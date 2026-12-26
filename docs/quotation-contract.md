@@ -89,9 +89,9 @@ A mapping has a list of ranges on each side, so it can join any number of
 characters to any number of words: `{ "zh": [[7, 8]], "en": [[7, 10], [11, 21]] }`
 joins 本 to "the" and "foundation". A word may be in no mapping.
 
-An English word includes the punctuation that touches it, so that both light up:
-物 joins "things.", with its full stop. A black mark beside a red word would
-draw the eye away from it. `make-quotation.ts` adds the punctuation by itself.
+Whether a word lights up together with the punctuation beside it is chosen for
+each mapping: a range may cover "things." or only "things". The checks accept
+both.
 
 ### Pinyin
 

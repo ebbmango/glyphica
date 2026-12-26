@@ -15,11 +15,7 @@ function noteOf({ attestation, breaks, mappings, tag, translation }: Quotation):
   const lines = (text: string, positions: number[]) =>
     [0, ...positions].map((start, index) => slice(text, start, positions[index]).trim()).join("\n");
   /** The range's text with the number of its place, as "Heaven#2". */
-  const place = (text: string, range: Range) => {
-    // Written without the punctuation that touches it, which the script adds back.
-    let [start, end] = range;
-    while (/\p{P}/u.test(slice(text, start, start + 1))) start++;
-    while (/\p{P}/u.test(slice(text, end - 1, end))) end--;
+  const place = (text: string, [start, end]: Range) => {
     const piece = slice(text, start, end);
     const isWord = (at: number) =>
       !/[\p{Script=Latin}\p{N}'’]/u.test(slice(text, at - 1, at)) && !/[\p{Script=Latin}\p{N}'’]/u.test(slice(text, at + end - start, at + end - start + 1));
@@ -56,7 +52,7 @@ describe("quotationFromNote", () => {
     `tag: test-999-two-words\nsource: Test\nzh:\n天地之天\nen:\n${en}\npinyin: tian1 di4 zhi1 tian1\nmatch:\n${match}`;
 
   it("takes a repeated character in order, and joins words that stand apart", () => {
-    const quotation = quotationFromNote(note("天=Heaven#1; 天=Heaven#2 … old; 地=earth's"));
+    const quotation = quotationFromNote(note("天=Heaven,\n天=Heaven#2 … old\n地=earth's"));
     expect(quotation.mappings).toEqual([
       { zh: [[0, 1]], en: [[0, 7]] },
       { zh: [[3, 4]], en: [[16, 22], [26, 29]] },
@@ -69,9 +65,12 @@ describe("quotationFromNote", () => {
     expect(quotationFromNote(note("地=earth's")).attestation.pinyin).toEqual(["tian1", "di4", "zhi1", "tian1"]);
   });
 
-  it("gives an English word the punctuation that touches it, on either side", () => {
-    const made = quotationFromNote(note("天=sky; 地=earth", "The (sky), 地; “earth”."));
-    expect(made.mappings.map(({ en }) => en)).toEqual([[[4, 10]], [[14, 22]]]);
+  it("lights punctuation up with its word only when the match writes it", () => {
+    const lit = (match: string) => quotationFromNote(note(match, "The (sky), 地; earth.")).mappings[0].en;
+    expect(lit("地=earth")).toEqual([[14, 19]]);
+    expect(lit("地=earth.")).toEqual([[14, 20]]);
+    expect(lit("天=(sky),")).toEqual([[4, 10]]);
+    expect(lit("地=地;")).toEqual([[11, 13]]);
   });
 
   it("keeps a hyphenated word in one piece", () => {
@@ -94,7 +93,7 @@ describe("quotationFromNote", () => {
     expect(() => quotationFromNote(note("天=Heaven"))).toThrow("occurs 2 times");
     expect(() => quotationFromNote(note("天=sky"))).toThrow("not in the text");
     expect(() => quotationFromNote(note("天=earth"))).toThrow("not in the text");
-    expect(() => quotationFromNote(note("天=Heaven#1; 地=Heaven#1"))).toThrow("already matched");
+    expect(() => quotationFromNote(note("天=Heaven#1\n地=Heaven#1"))).toThrow("already matched");
     expect(() => quotationFromNote(note("天 Heaven#1"))).toThrow("is not written");
   });
 });
