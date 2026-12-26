@@ -1,0 +1,27 @@
+{
+  "id": "619b071f-13d2-4879-b059-15045a872941",
+  "tag": "wieger-002-kinship",
+  "attestation": {
+    "text": "親也。从人从二。",
+    "pinyin": ["qin1", "ye3", null, "cong2", "ren2", "cong2", "er4", null],
+    "provenance": {
+      "source": { "type": "classic", "title": "Shuowen Jiezi", "author": [] }
+    },
+    "link": "https://ctext.org/shuo-wen-jie-zi/ren-bu1#:~:text=%E4%BB%81%EF%BC%9A%E8%A6%AA%E4%B9%9F%E3%80%82%E4%BB%8E%E4%BA%BA%E4%BB%8E%E4%BA%8C%E3%80%82"
+  },
+  "translation": {
+    "text": "Kinship. After 人 and 二.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[0, 1]], "en": [[0, 7]] },
+    { "zh": [[3, 4], [5, 6]], "en": [[9, 14]] },
+    { "zh": [[4, 5]], "en": [[15, 16]] },
+    { "zh": [[6, 7]], "en": [[21, 22]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [], "en": [] }
+  }
+}

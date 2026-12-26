@@ -1,0 +1,39 @@
+{
+  "id": "68aa63c9-ec9f-4a2e-89ed-42310badedde",
+  "tag": "wieger-002-verbal-talent",
+  "attestation": {
+    "text": "佞是口才捷利之名，本非善惡之稱。",
+    "pinyin": ["ning4", "shi4", "kou3", "cai2", "jie2", "li4", "zhi1", "ming2", null, "ben3", "fei1", "shan4", "e4", "zhi1", "cheng1", null],
+    "provenance": {
+      "source": { "type": "classic", "title": "Chunqiu Zuozhuan Zhengyi", "author": ["Kong Yingda"] },
+      "label": "volume",
+      "locator": "27"
+    },
+    "link": "https://zh.wikisource.org/zh-hant/%E6%98%A5%E7%A7%8B%E5%B7%A6%E5%82%B3%E6%AD%A3%E7%BE%A9/%E5%8D%B727#成公十有三年傳"
+  },
+  "translation": {
+    "text": "Nìng is the name for quick and sharp verbal talent; originally not a designation of good or evil.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[0, 1]], "en": [[0, 4]] },
+    { "zh": [[1, 2]], "en": [[5, 7]] },
+    { "zh": [[2, 3]], "en": [[37, 43]] },
+    { "zh": [[3, 4]], "en": [[44, 50]] },
+    { "zh": [[4, 5]], "en": [[21, 26]] },
+    { "zh": [[5, 6]], "en": [[31, 36]] },
+    { "zh": [[6, 7]], "en": [[17, 20]] },
+    { "zh": [[7, 8]], "en": [[8, 11], [12, 16]] },
+    { "zh": [[9, 10]], "en": [[52, 62]] },
+    { "zh": [[10, 11]], "en": [[63, 66]] },
+    { "zh": [[11, 12]], "en": [[84, 88]] },
+    { "zh": [[12, 13]], "en": [[92, 96]] },
+    { "zh": [[13, 14]], "en": [[81, 83]] },
+    { "zh": [[14, 15]], "en": [[67, 68], [69, 80]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [9], "en": [52] }
+  }
+}

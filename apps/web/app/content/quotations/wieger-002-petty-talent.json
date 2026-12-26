@@ -1,0 +1,36 @@
+{
+  "id": "2d495438-ef72-4b01-a841-1fd8328bc1db",
+  "tag": "wieger-002-petty-talent",
+  "attestation": {
+    "text": "有小才不以正道近其君，曰佞也。",
+    "pinyin": ["you3", "xiao3", "cai2", "bu4", "yi3", "zheng4", "dao4", "jin4", "qi2", "jun1", null, "yue1", "ning4", "ye3", null],
+    "provenance": {
+      "source": { "type": "classic", "title": "Shuowen Jiezi Xizhuan", "author": ["Xu Kai"] },
+      "label": "volume",
+      "locator": "35"
+    },
+    "link": "https://ctext.org/library.pl?if=en&file=77400&page=87#box(142,761,57,331)"
+  },
+  "translation": {
+    "text": "Having petty talent and using improper means to gain closeness to one's ruler is called nìng.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[0, 1]], "en": [[0, 6]] },
+    { "zh": [[1, 2]], "en": [[7, 12]] },
+    { "zh": [[2, 3]], "en": [[13, 19]] },
+    { "zh": [[3, 4], [5, 6]], "en": [[30, 38]] },
+    { "zh": [[4, 5]], "en": [[24, 29]] },
+    { "zh": [[6, 7]], "en": [[39, 44]] },
+    { "zh": [[7, 8]], "en": [[45, 47], [48, 52], [53, 62], [63, 65]] },
+    { "zh": [[8, 9]], "en": [[66, 71]] },
+    { "zh": [[9, 10]], "en": [[72, 77]] },
+    { "zh": [[11, 12]], "en": [[78, 80], [81, 87]] },
+    { "zh": [[12, 13]], "en": [[88, 92]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [11], "en": [] }
+  }
+}

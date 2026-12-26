@@ -647,3 +647,33 @@ function optional<Key extends string, Value>(
 ): { [K in Key]?: Value } {
   return key in raw ? ({ [key]: parse(raw[key], `${at}.${key}`) } as { [K in Key]?: Value }) : {};
 }
+
+/**
+ * Writes a quotation in the committed layout: two-space indentation, with
+ * lists, mappings and each size's breaks on one line. Formatting a parsed
+ * committed file gives its text back.
+ */
+export function formatQuotation(quotation: Quotation): string {
+  const { id, tag, attestation, translation, mappings, breaks } = quotation;
+  const inline = (value: unknown): string => {
+    if (Array.isArray(value)) return `[${value.map(inline).join(", ")}]`;
+    if (typeof value !== "object" || value === null) return JSON.stringify(value);
+    return `{ ${Object.entries(value).map(([key, member]) => `"${key}": ${inline(member)}`).join(", ")} }`;
+  };
+  const block = (value: object, indent: string): string => {
+    const lines = Object.entries(value).map(([key, member]) =>
+      `${indent}  "${key}": ${key === "provenance" ? block(member, `${indent}  `) : inline(member)}`);
+    return `{\n${lines.join(",\n")}\n${indent}}`;
+  };
+  const mappingLines = mappings.map((mapping) => `    ${inline(mapping)}`).join(",\n");
+
+  return `{
+  "id": ${inline(id)},
+  "tag": ${inline(tag)},
+  "attestation": ${block(attestation, "  ")},
+  "translation": ${block(translation, "  ")},
+  "mappings": ${mappings.length === 0 ? "[]" : `[\n${mappingLines}\n  ]`},
+  "breaks": ${block(breaks, "  ")}
+}
+`;
+}

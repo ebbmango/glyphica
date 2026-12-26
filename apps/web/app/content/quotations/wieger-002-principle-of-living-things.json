@@ -1,0 +1,33 @@
+{
+  "id": "88e7ee53-a330-44da-927e-01f0b34309d1",
+  "tag": "wieger-002-principle-of-living-things",
+  "attestation": {
+    "text": "純乎天地生物之理。",
+    "pinyin": ["chun2", "hu1", "tian1", "di4", "sheng1", "wu4", "zhi1", "li3", null],
+    "provenance": {
+      "source": { "type": "classic", "title": "Essentials of the Book of Rites", "author": ["Li Shigu"] },
+      "label": "volume",
+      "locator": "25"
+    },
+    "link": "https://www.shidianguji.com/zh/book/CADAL02033688/chapter/1lalnghmf0xex"
+  },
+  "translation": {
+    "text": "Wholly in accord with the principle by which Heaven and Earth bring forth living things.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[0, 1]], "en": [[0, 6]] },
+    { "zh": [[1, 2]], "en": [[7, 9], [10, 16], [17, 21]] },
+    { "zh": [[2, 3]], "en": [[45, 51]] },
+    { "zh": [[3, 4]], "en": [[56, 61]] },
+    { "zh": [[4, 5]], "en": [[62, 67], [68, 73]] },
+    { "zh": [[5, 6]], "en": [[74, 80], [81, 87]] },
+    { "zh": [[6, 7]], "en": [[36, 38], [39, 44]] },
+    { "zh": [[7, 8]], "en": [[22, 25], [26, 35]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [], "en": [45] }
+  }
+}
