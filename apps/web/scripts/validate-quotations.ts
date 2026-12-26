@@ -1,31 +1,37 @@
 // Checks quotation files against docs/quotation-contract.md.
 //
-//   node scripts/validate-quotations.ts            every file in app/content/quotes
+//   node scripts/validate-quotations.ts            every file in app/content/quotations
 //   node scripts/validate-quotations.ts FILE...    these files, wherever they are
 //
-// With no arguments the file names must be Quote asset names with distinct
-// Quote IDs; given paths are checked for content only. Exits 1 on any problem.
+// With no arguments each file must also be named by its tag, and no two may
+// share an ID or a tag. Exits 1 on any problem.
 
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, relative, resolve } from "node:path";
 
-import { parseQuotationFile, QuotationFileError, quoteIdsByAssetName } from "../app/quotation-file.ts";
+import { parseQuotation, type Quotation, QuotationFileError, repeatedNames } from "../app/quotation-file.ts";
 
-const quotesDirectory = resolve(import.meta.dirname, "../app/content/quotes");
+const directory = resolve(import.meta.dirname, "../app/content/quotations");
 // pnpm runs scripts inside apps/web; INIT_CWD is where the command was typed.
 const invokedFrom = process.env.INIT_CWD ?? process.cwd();
 const given = process.argv.slice(2);
 const problems: string[] = [];
+const valid = new Map<string, Quotation>();
 
 const files = given.length > 0
   ? given.map((path) => resolve(invokedFrom, path))
-  : readdirSync(quotesDirectory)
+  : readdirSync(directory)
       .filter((name) => name.endsWith(".json"))
       .sort()
-      .map((name) => resolve(quotesDirectory, name));
+      .map((name) => resolve(directory, name));
 
-if (given.length === 0) checkNames(files);
-for (const file of files) checkContent(file);
+for (const file of files) check(file);
+if (given.length === 0) {
+  for (const [file, { tag }] of valid) {
+    if (basename(file) !== `${tag}.json`) problems.push(`${file}: must be named ${tag}.json, by its tag`);
+  }
+  problems.push(...repeatedNames(valid));
+}
 
 if (problems.length > 0) {
   for (const problem of problems) console.error(problem);
@@ -39,11 +45,7 @@ function label(file: string): string {
   return fromHere && !fromHere.startsWith("..") ? fromHere : file;
 }
 
-function checkNames(paths: string[]) {
-  problems.push(...quoteIdsByAssetName(paths.map((file) => basename(file, ".json"))).problems);
-}
-
-function checkContent(file: string) {
+function check(file: string) {
   let value: unknown;
   try {
     value = JSON.parse(readFileSync(file, "utf8"));
@@ -53,7 +55,7 @@ function checkContent(file: string) {
   }
 
   try {
-    parseQuotationFile(value, label(file));
+    valid.set(label(file), parseQuotation(value, label(file)));
   } catch (error) {
     if (!(error instanceof QuotationFileError)) throw error;
     problems.push(error.message);

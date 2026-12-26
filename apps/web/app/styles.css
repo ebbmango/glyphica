@@ -268,7 +268,7 @@ button {
    The distance clears the widest block of a lesson, the form pictures, whose
    half is 309px, by about 62px more than a column's half width (so
    393px), and never lets a column run off a narrow window. */
-@media (min-width: 741px) {
+@media (min-width: 768px) {
   .paper {
     --rail-offset: min(393.03px, calc(50% - 27.72px));
   }
@@ -305,7 +305,7 @@ button {
   }
 }
 
-@media (max-width: 740px) {
+@media (max-width: 767px) {
   /* The stops share the strip's width, so a long lesson's still fit the screen. */
   .lesson-progress {
     gap: 0;
@@ -649,8 +649,30 @@ button {
   white-space: nowrap;
 }
 
-.quote-target-whitespace {
-  white-space: break-spaces;
+/* Every line break a quotation has on some screen is in the page; each screen
+   hides the ones that are not its own. A <br> without data-sizes always breaks. */
+@media (max-width: 767px) {
+  .lesson-quote br[data-sizes]:not([data-sizes~="sm"]) {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .lesson-quote br[data-sizes]:not([data-sizes~="md"]) {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .lesson-quote br[data-sizes]:not([data-sizes~="lg"]) {
+    display: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .lesson-quote br[data-sizes]:not([data-sizes~="xl"]) {
+    display: none;
+  }
 }
 
 .quote-target-hanzi {
@@ -1652,7 +1674,7 @@ summary.dictionary-gloss::before {
 
 /* Responsive adjustments */
 
-@media (max-width: 740px) {
+@media (max-width: 767px) {
   .lesson-shell {
     padding: 41.58px 16.63px 59.4px;
   }
