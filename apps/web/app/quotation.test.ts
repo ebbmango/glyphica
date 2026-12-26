@@ -63,10 +63,10 @@ describe("parseQuotation", () => {
     expect(problemOf((q) => (q.formatVersion = 1))).toBe('the file has an unknown key "formatVersion"');
   });
 
-  it("rejects an ID that is not a UUID and a tag that is not course, lesson and name", () => {
+  it("rejects an ID that is not a UUID and a tag that is not course, lesson and two words", () => {
     expect(problemOf((q) => (q.id = "L002H-Q02"))).toBe("id must be a lower-case UUID");
-    for (const tag of ["urgent-frontier", "wieger-2-urgent", "wieger-002", "wieger-002-Urgent"]) {
-      expect(problemOf((q) => (q.tag = tag))).toMatch(/^tag must be a course, a lesson and a name/);
+    for (const tag of ["urgent-frontier", "wieger-2-urgent", "wieger-002", "wieger-002-Urgent-Frontier", "wieger-002-urgent", "wieger-002-very-urgent-frontier"]) {
+      expect(problemOf((q) => (q.tag = tag))).toMatch(/^tag must be a course, a lesson and two words/);
     }
   });
 });
@@ -201,7 +201,7 @@ describe("breaks", () => {
 describe("repeatedNames", () => {
   it("names the file that repeats an ID or a tag, and the file that had it first", () => {
     const first = parseQuotation(example(), "a.json");
-    const other = { ...first, id: "00000000-0000-4000-8000-000000000000", tag: "wieger-002-other" };
+    const other = { ...first, id: "00000000-0000-4000-8000-000000000000", tag: "wieger-002-other-name" };
 
     expect(repeatedNames(new Map([["a.json", first], ["b.json", other]]))).toEqual([]);
     expect(repeatedNames(new Map([["a.json", first], ["b.json", { ...other, tag: first.tag }]]))).toEqual([

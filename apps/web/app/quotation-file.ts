@@ -452,8 +452,8 @@ function expectBreaks(value: unknown, at: string, tokenCount: number): number[] 
 // texts are split with [...text], never indexed directly.
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-/** The course, the lesson, then a short name: `wieger-002-urgent-frontier`. */
-const tagPattern = /^[a-z]+-\d{3}(?:-[a-z0-9]+)+$/;
+/** The course, the lesson, then two words: `wieger-002-urgent-frontier`. */
+const tagPattern = /^[a-z]+-\d{3}-[a-z]+-[a-z]+$/;
 
 function parseNewShape(value: unknown): Quotation {
   const file = expectObject(value, "the file", ["id", "tag", "attestation", "translation", "mappings", "breaks"]);
@@ -461,7 +461,7 @@ function parseNewShape(value: unknown): Quotation {
   const id = expectText(file.id, "id");
   if (!uuidPattern.test(id)) fail("id", "must be a lower-case UUID");
   const tag = expectText(file.tag, "tag");
-  if (!tagPattern.test(tag)) fail("tag", "must be a course, a lesson and a name, such as wieger-002-urgent-frontier");
+  if (!tagPattern.test(tag)) fail("tag", "must be a course, a lesson and two words, such as wieger-002-urgent-frontier");
 
   const attestation = parseAttestation(file.attestation);
   const translation = parseTranslation(file.translation);

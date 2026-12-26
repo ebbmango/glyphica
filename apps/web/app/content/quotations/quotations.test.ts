@@ -33,7 +33,7 @@ describe("the committed quotations", () => {
   });
 
   it("maps 天子 to all of “the Son of Heaven”", () => {
-    expect(mappedWords(quotation("wieger-001-mandate-from-heaven"))).toContainEqual([["天子"], ["The", "Son", "of", "Heaven"]]);
+    expect(mappedWords(quotation("wieger-001-heaven-mandate"))).toContainEqual([["天子"], ["The", "Son", "of", "Heaven"]]);
   });
 
   it("maps 本 to “the” and “foundation”", () => {
@@ -41,7 +41,7 @@ describe("the committed quotations", () => {
   });
 
   it("counts 𠃑 as one character, and gives it no pinyin", () => {
-    const { attestation, mappings } = quotation("wieger-001-blocked-breath");
+    const { attestation, mappings } = quotation("wieger-001-blocked-air");
     const position = [...attestation.text].indexOf("𠃑");
 
     expect(attestation.pinyin[position]).toBeNull();
