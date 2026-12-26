@@ -1,158 +1,144 @@
-// Writes a quotation file from a short note of its texts and matches.
+// Writes a quotation file from a short note of its texts and mappings.
 //
-//   node scripts/make-quotation.ts NOTE...      one file per note, into app/content/quotes
+//   node scripts/make-quotation.ts NOTE...      one file per note, into app/content/quotations
 //
-// A note is plain text, its fields in this order (details and link optional):
+// A note is plain text, its fields in this order (author, place and link optional):
 //
-//   name: L001I-Q01-blocked-breath
-//   provenance: Shuowen Jiezi
-//   details: Xu Shen
+//   tag: wieger-002-fawning-kindliness
+//   source: Shuowen Jiezi Xizhuan
+//   author: Xu Kai
+//   place: volume 35
 //   link: https://…
 //   zh:
-//   气欲舒出。𠃑上礙於一也。
+//   佞者女子之仁，
+//   故于文女仁為佞。
 //   en:
-//   Air wishes to come out.
-//   The upward flow is blocked by the horizontal stroke.
-//   pinyin: qi4 yu4 shu1 chu1 - shang4 ai4 yu2 yi1 ye3
+//   Fawning is a womanly kindliness;
+//   thus, in writing, 女 and 仁 make 佞.
+//   pinyin: ning4 zhe3 nü3 zi3 …
 //   match:
-//   气=Air; 欲=wishes; 舒=come; …
+//   佞=Fawning; 者=is; 女子=womanly; …
 //
-// Line ends in zh and en become the quotation's line breaks. Pinyin names every
-// character in order, "-" for none. In a match, "+" joins characters that stand
-// apart, "…" joins English words that stand apart, and "#2" picks the second
-// place a text occurs. Without it a character takes its first place not yet
-// matched, and an English text that occurs twice is an error. A character left
-// out of the matches gets no pinyin, as in Quote Slicer.
+// Several authors are separated by commas. A place that starts with a kind of
+// division (volume, chapter, page…) is stored as that kind and its number.
+// Line ends in zh and en become the line breaks of every screen size. Pinyin
+// names every character in order, "-" for none. In a match, "+" joins
+// characters that stand apart, "…" joins English words that stand apart, and
+// "#2" picks the second place a text occurs. Without it a character takes its
+// first place not yet matched, and an English text that occurs twice is an error.
 
 import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-import type { SourceToken, TargetToken } from "../app/quote-slicer-export.ts";
-import { formatQuotationFile, parseQuotationFile, quotationFormatVersion, quoteIdFromAssetName, type QuotationFile } from "../app/quotation-file.ts";
+import { formatQuotation, locatorLabels, parseQuotation, type Quotation, type Range } from "../app/quotation-file.ts";
 
 const notePattern =
-  /^name: (?<name>.+)\nprovenance: (?<provenance>.+)\n(?:details: (?<details>.+)\n)?(?:link: (?<link>.+)\n)?zh:\n(?<zh>[^]+?)\nen:\n(?<en>[^]+?)\npinyin: (?<pinyin>.+)\nmatch:\n(?<match>[^]+)$/;
+  /^tag: (?<tag>.+)\nsource: (?<source>.+)\n(?:author: (?<author>.+)\n)?(?:place: (?<place>.+)\n)?(?:link: (?<link>.+)\n)?zh:\n(?<zh>[^]+?)\nen:\n(?<en>[^]+?)\npinyin: (?<pinyin>.+)\nmatch:\n(?<match>[^]+)$/;
 
-export function quotationFromNote(note: string): { name: string; file: QuotationFile } {
+export function quotationFromNote(note: string): Quotation {
   const fields = notePattern.exec(note.trim())?.groups;
-  if (!fields) throw new Error("the note does not have its fields in order: name, provenance, details, link, zh, en, pinyin, match");
-  const { name, provenance, details, link, zh, en } = fields;
-  if (quoteIdFromAssetName(name) === null) throw new Error(`${name} is not a Quote asset name`);
+  if (!fields) throw new Error("the note does not have its fields in order: tag, source, author, place, link, zh, en, pinyin, match");
+  const { tag, source, author, place, link } = fields;
 
-  const source = readSource(zh);
-  const target = readTarget(en);
-  const usedSource = new Set<number>();
-  const usedTarget = new Set<number>();
+  const zh = joinLines(fields.zh, "");
+  const en = joinLines(fields.en, " ");
+  const usedZh: Range[] = [];
+  const usedEn: Range[] = [];
 
   const mappings = fields.match.split(/;|\n/).map((pair) => pair.trim()).filter(Boolean).map((pair) => {
     const [characters, english] = pair.split("=").map((side) => side.trim());
     if (!characters || !english) throw new Error(`"${pair}" is not written 字=word`);
-
-    const sourceTokenIds = characters.split("+").flatMap((piece) => {
-      const found = find(source.tokens, [...withoutPlace(piece)], piece, usedSource, true);
-      found.forEach((id) => usedSource.add(id));
-      return found;
-    });
-    const targetTokenIds = english.split("…").flatMap((piece) => {
-      const words = readTarget(withoutPlace(piece)).tokens.filter(isWord).map((token) => token.text);
-      const found = find(target.tokens.filter(isWord), words, piece, usedTarget, false);
-      found.forEach((id) => usedTarget.add(id));
-      // The hyphen of a word such as "smooth-tongued" is a token of its own: it lights up with the word.
-      const hyphens = target.tokens.filter(({ id, text }) => text === "-" && id > found[0] && id < found[found.length - 1]);
-      return [...found, ...hyphens.map((token) => token.id)].sort((a, b) => a - b);
-    });
-    return { id: randomUUID(), sourceTokenIds, targetTokenIds };
+    return {
+      zh: inOrder(characters.split("+").flatMap((piece) => find(zh.text, piece, usedZh, true))),
+      en: inOrder(english.split("…").flatMap((piece) => find(en.text, piece, usedEn, false))),
+    };
   });
 
-  const characters = source.tokens.filter((token) => token.type === "character");
-  const pinyin = fields.pinyin.trim().split(/\s+/);
-  if (pinyin.length !== characters.length) throw new Error(`${characters.length} characters but ${pinyin.length} pinyin`);
-  characters.forEach((token, index) => {
-    if (usedSource.has(token.id) && pinyin[index] !== "-") token.pinyin = pinyin[index];
+  const given = fields.pinyin.trim().split(/\s+/);
+  const count = zh.text.match(/\p{Script=Han}/gu)?.length ?? 0;
+  if (given.length !== count) throw new Error(`${count} characters but ${given.length} pinyin`);
+  const pinyin = [...zh.text].map((character) => {
+    if (!/\p{Script=Han}/u.test(character)) return null;
+    const next = given.shift()!;
+    return next === "-" ? null : next;
   });
 
-  const file = {
-    formatVersion: quotationFormatVersion,
-    provenance,
-    ...(details && { sourceDetails: details }),
-    ...(link && { sourceLink: link }),
-    attestation: { tokens: source.tokens },
-    translation: { tokens: target.tokens },
-    alignment: { mappings, breaks: { attestation: source.breaks, translation: target.breaks } },
+  const quotation = {
+    id: randomUUID(),
+    tag,
+    attestation: {
+      text: zh.text,
+      pinyin,
+      provenance: {
+        source: { type: "classic", title: source, author: author ? author.split(",").map((name) => name.trim()) : [] },
+        ...(place && placeOf(place)),
+      },
+      ...(link && { link }),
+    },
+    translation: { text: en.text, provenance: { source: { type: "webpage", title: "Glyphica", author: [] } } },
+    mappings,
+    breaks: { sm: { zh: zh.breaks, en: en.breaks } },
   };
-  return { name, file: parseQuotationFile(file, `${name}.json`) };
+  return parseQuotation(quotation, `${tag}.json`);
 }
 
-const isWord = (token: TargetToken) => token.type === "text" || token.type === "hanzi";
-const withoutPlace = (piece: string) => piece.trim().replace(/#\d+$/, "");
-/** A word as a match may write it: without the punctuation around it. */
-const bare = (text: string) => text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "") || text;
-
-/** The IDs of the run of tokens that reads as these texts. */
-function find(tokens: { id: number; text: string }[], texts: string[], piece: string, used: Set<number>, takeFirst: boolean): number[] {
-  const places = tokens
-    .map((_, start) => tokens.slice(start, start + texts.length))
-    .filter((run) => texts.length > 0 && run.length === texts.length && run.every((token, index) => bare(token.text) === bare(texts[index])));
-  const place = /#(\d+)$/.exec(piece.trim())?.[1];
-  const free = places.filter((run) => run.every((token) => !used.has(token.id)));
-  if (!place && !takeFirst && places.length > 1) throw new Error(`"${piece.trim()}" occurs ${places.length} times: add #1, #2…`);
-  const run = place ? places[Number(place) - 1] : free[0];
-  if (!run) throw new Error(`"${piece.trim()}" is not in the text, or is already matched`);
-  if (run.some((token) => used.has(token.id))) throw new Error(`"${piece.trim()}" is already matched`);
-  return run.map((token) => token.id);
-}
-
-// The two readers below split text as Quote Slicer does (its src/lib/tokenize.ts),
-// so files made here and there have the same tokens.
-
-function readSource(text: string) {
-  const tokens: SourceToken[] = [];
+/** The lines as one text, and the positions where they were joined. */
+function joinLines(lines: string, separator: string): { text: string; breaks: number[] } {
   const breaks: number[] = [];
-  for (const line of text.split("\n")) {
-    if (tokens.length > 0) breaks.push(tokens.length);
-    for (const char of line) {
-      const id = tokens.length;
-      if (/\p{Script=Han}/u.test(char)) tokens.push({ id, text: char, type: "character" });
-      else tokens.push({ id, text: char, pinyin: null, type: /\p{N}/u.test(char) ? "number" : /[\p{P}\p{S}]/u.test(char) ? "punctuation" : "symbol" });
-    }
-  }
-  return { tokens, breaks };
+  const text = lines.trim().split("\n").map((line) => line.trim()).reduce((joined, line) => {
+    breaks.push([...joined, ...separator].length);
+    return joined + separator + line;
+  });
+  return { text, breaks };
 }
 
-const targetPiece =
-  /\p{Script=Han}|(?<![A-Za-z0-9])[^\p{L}\p{N}\s]*[A-Za-z0-9]+(?:['’][A-Za-z0-9]+)*[^\p{L}\p{N}\s]*(?![A-Za-z0-9])|[^\S\n]+|[^\p{L}\p{N}\s]+/gu;
+function placeOf(place: string) {
+  const [first, ...rest] = place.split(" ");
+  const label = locatorLabels.find((each) => each === first.toLowerCase());
+  return label && rest.length > 0 ? { label, locator: rest.join(" ") } : { locator: place };
+}
 
-function readTarget(text: string) {
-  const tokens: TargetToken[] = [];
-  const breaks: number[] = [];
-  const add = (piece: string) => {
-    if (!piece) return;
-    const type = /^\s+$/.test(piece) ? "whitespace" : /^\p{Script=Han}$/u.test(piece) ? "hanzi" : /[\p{L}\p{N}]/u.test(piece) ? "text" : "punctuation";
-    tokens.push({ id: tokens.length, text: piece, type });
-  };
-  for (const line of text.trim().split("\n").map((each) => each.trim())) {
-    if (tokens.length > 0) {
-      add(" ");
-      breaks.push(tokens.length);
-    }
-    let cursor = 0;
-    for (const match of line.matchAll(targetPiece)) {
-      add(line.slice(cursor, match.index)); // letters the pattern does not know, such as ā
-      add(match[0]);
-      cursor = match.index + match[0].length;
-    }
-    add(line.slice(cursor));
+/** Where a piece of a match stands in the text: one range for each word, or for the characters together. */
+function find(text: string, piece: string, used: Range[], takeFirst: boolean): Range[] {
+  const written = piece.trim();
+  const [, wanted, place] = /^(.*?)(?:#(\d+))?$/.exec(written)!;
+  // The words as the text may have them: with punctuation between them, but not inside a longer word.
+  const words = wanted.split(/\s+/).map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")).filter(Boolean);
+  const pattern = words.map((word) => `(${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`).join("[^\\p{L}\\p{N}]+");
+  const letter = "[\\p{Script=Latin}\\p{N}]";
+  const matches = words.length === 0 ? [] : [...text.matchAll(new RegExp(`(?<!${letter}|${letter}['’])${pattern}(?!${letter}|['’]${letter})`, "dgu"))];
+
+  const position = (index: number) => [...text.slice(0, index)].length;
+  const places = matches.map((match) => match.indices!.slice(1).map(([start, end]): Range => [position(start), position(end)]));
+  const isFree = (ranges: Range[]) => ranges.every(([start, end]) => used.every(([from, to]) => end <= from || start >= to));
+
+  if (!place && !takeFirst && places.length > 1) throw new Error(`"${written}" occurs ${places.length} times: add #1, #2…`);
+  const found = place ? places[Number(place) - 1] : takeFirst ? places.find(isFree) : places[0];
+  if (!found) throw new Error(`"${written}" is not in the text, or is already matched`);
+  if (!isFree(found)) throw new Error(`"${written}" is already matched`);
+  used.push(...found);
+  return found;
+}
+
+/** Ranges in the order of the text, those that touch joined into one. */
+function inOrder(ranges: Range[]): Range[] {
+  const joined: Range[] = [];
+  for (const [start, end] of ranges.sort((a, b) => a[0] - b[0])) {
+    const last = joined[joined.length - 1];
+    if (last && last[1] === start) last[1] = end;
+    else joined.push([start, end]);
   }
-  return { tokens, breaks };
+  return joined;
 }
 
 if (import.meta.main) {
   for (const path of process.argv.slice(2)) {
-    const { name, file } = quotationFromNote(readFileSync(resolve(process.env.INIT_CWD ?? process.cwd(), path), "utf8"));
-    const output = join(import.meta.dirname, "../app/content/quotes", `${name}.json`);
-    if (existsSync(output)) throw new Error(`${name}.json already exists: delete it first to replace it`);
-    writeFileSync(output, formatQuotationFile(file));
-    console.log(`wrote ${name}.json`);
+    const quotation = quotationFromNote(readFileSync(resolve(process.env.INIT_CWD ?? process.cwd(), path), "utf8"));
+    const output = join(import.meta.dirname, "../app/content/quotations", `${quotation.tag}.json`);
+    // Writing it again would give the quotation another ID, and an ID never changes.
+    if (existsSync(output)) throw new Error(`${quotation.tag}.json already exists: edit that file instead`);
+    writeFileSync(output, formatQuotation(quotation));
+    console.log(`wrote ${quotation.tag}.json`);
   }
 }

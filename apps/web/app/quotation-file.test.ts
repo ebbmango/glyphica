@@ -1,247 +1,218 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  formatQuotationFile,
-  parseQuotationFile,
-  QuotationFileError,
-  quoteIdFromAssetName,
-  quoteIdsByAssetName,
-} from "./quotation-file";
-import { contractExample as example, contractExampleText } from "./test/contract-example";
+import { parseQuotation, type Quotation, QuotationFileError, repeatedNames } from "./quotation-file";
+import { contractExample, type LooseJson } from "./test/contract-example";
 
-function problemOf(value: unknown): string {
+/** A valid quotation, fresh each time, so that each test can break one thing in it. */
+function example(): LooseJson {
+  return {
+    id: "3f8a1c5e-9b2d-4e7f-a6c1-0d5b8e4f2a97",
+    tag: "wieger-002-urgent-frontier",
+    attestation: {
+      text: "邊事甚亟。",
+      pinyin: ["bian1", "shi4", "shen4", "ji2", null],
+      provenance: {
+        source: { type: "classic", title: "Songshi", author: [] },
+        label: "volume",
+        locator: "412, Biography of Wang Deng",
+      },
+      link: "https://zh.wikisource.org/wiki/x",
+    },
+    translation: {
+      text: "Affairs on the frontier were very urgent.",
+      provenance: { source: { type: "webpage", title: "Glyphica", author: [] } },
+    },
+    mappings: [
+      { zh: [[0, 1]], en: [[15, 23]] },
+      { zh: [[1, 2]], en: [[0, 7]] },
+      { zh: [[2, 3]], en: [[29, 33]] },
+      { zh: [[3, 4]], en: [[34, 40]] },
+    ],
+    breaks: { sm: { zh: [2], en: [24] } },
+  };
+}
+
+function problemOf(change: (quotation: LooseJson) => void): string {
+  const quotation = example();
+  change(quotation);
   try {
-    parseQuotationFile(value, "L001I-Q01-blocked-breath.json");
+    parseQuotation(quotation, "x.json");
   } catch (error) {
     if (error instanceof QuotationFileError) return error.problem;
     throw error;
   }
-  throw new Error("expected the file to be rejected");
+  throw new Error("expected the quotation to be rejected");
 }
 
-describe("parseQuotationFile", () => {
-  it("accepts the contract's own example and returns it typed", () => {
-    const file = parseQuotationFile(example(), "L001I-Q01-blocked-breath.json");
+function accepted(change: (quotation: LooseJson) => void): Quotation {
+  const quotation = example();
+  change(quotation);
+  return parseQuotation(quotation, "x.json");
+}
 
-    expect(file.formatVersion).toBe(1);
-    expect(file.provenance).toBe("Shuowen Jiezi, 丂部, 丂 entry");
-    expect(file.sourceLink).toMatch(/^https:\/\/ctext\.org\//);
-    expect(file.attestation.tokens.map((token) => token.text).join("")).toBe("气欲舒出。𠃑上礙於一也。");
-    expect(file.attestation.tokens[5]).toEqual({ id: 5, text: "𠃑", type: "character" });
-    expect(file.attestation.tokens[4].pinyin).toBeNull();
-    expect(file.alignment.breaks.translation).toEqual([10]);
+describe("parseQuotation", () => {
+  it("accepts a valid quotation and returns it unchanged", () => {
+    expect(parseQuotation(example(), "x.json")).toEqual(example());
   });
 
-  it("accepts a file without a source link", () => {
-    const value = example();
-    delete value.sourceLink;
-
-    expect(parseQuotationFile(value, "x.json").sourceLink).toBeUndefined();
-  });
-
-  it("preserves optional source details through creation, editing and removal", () => {
-    const original = parseQuotationFile(example(), "x.json");
-    expect(original).not.toHaveProperty("sourceDetails");
-    expect(formatQuotationFile(original)).not.toContain("sourceDetails");
-
-    for (const sourceDetails of ["Part II, Book VI, Ode VI, line 5", '卷六, "鹿鳴" \\ 𠃑']) {
-      const edited = parseQuotationFile({ ...original, sourceDetails }, "x.json");
-      expect(edited.sourceDetails).toBe(sourceDetails);
-      expect(parseQuotationFile(JSON.parse(formatQuotationFile(edited)), "x.json")).toEqual(edited);
-      delete edited.sourceDetails;
-      expect(formatQuotationFile(edited)).toBe(formatQuotationFile(original));
-    }
-  });
-
-  it.each([null, 42, {}, [], ""])("rejects non-text or empty source details: %j", (sourceDetails) => {
-    expect(problemOf({ ...example(), sourceDetails })).toBe("sourceDetails must be a non-empty string");
-  });
-
-  it("rejects whitespace-only source details", () => {
-    expect(problemOf({ ...example(), sourceDetails: " \n " })).toBe("sourceDetails must not be blank");
+  it("accepts the contract's own example", () => {
+    expect(parseQuotation(contractExample(), "x.json").tag).toBe("wieger-001-blocked-air");
   });
 
   it("names the file in the error", () => {
-    expect(() => parseQuotationFile({}, "L001A-Q09-nothing.json")).toThrow(
-      "L001A-Q09-nothing.json: formatVersion must be 1",
+    expect(() => parseQuotation([], "wieger-002-x.json")).toThrow("wieger-002-x.json: the file must be an object");
+  });
+
+  it("rejects unknown keys", () => {
+    expect(problemOf((q) => (q.formatVersion = 1))).toBe('the file has an unknown key "formatVersion"');
+  });
+
+  it("rejects an ID that is not a UUID and a tag that is not course, lesson and two words", () => {
+    expect(problemOf((q) => (q.id = "L002H-Q02"))).toBe("id must be a lower-case UUID");
+    for (const tag of ["urgent-frontier", "wieger-2-urgent", "wieger-002", "wieger-002-Urgent-Frontier", "wieger-002-urgent", "wieger-002-very-urgent-frontier"]) {
+      expect(problemOf((q) => (q.tag = tag))).toMatch(/^tag must be a course, a lesson and two words/);
+    }
+  });
+});
+
+describe("mappings", () => {
+  it("rejects ranges that share a character, in either language and in any order", () => {
+    expect(problemOf((q) => (q.mappings[0].en = [[15, 23], [3, 14]]))).toBe("mappings overlap in en: [0, 7] and [3, 14]");
+    expect(problemOf((q) => (q.mappings[3].zh = [[0, 1]]))).toBe("mappings overlap in zh: [0, 1] and [0, 1]");
+  });
+
+  it("finds a long range that covers a shorter one", () => {
+    expect(problemOf((q) => (q.mappings = [{ zh: [[2, 3]], en: [[29, 33]] }, { zh: [[0, 1]], en: [[0, 40]] }]))).toBe(
+      "mappings overlap in en: [0, 40] and [29, 33]",
     );
   });
 
-  it("rejects the wrong shape at the top", () => {
-    expect(problemOf([])).toBe("the file must be an object");
-    expect(problemOf({ ...example(), formatVersion: 2 })).toBe("formatVersion must be 1");
-    expect(problemOf({ ...example(), sourceHref: "https://x.example" })).toBe("the file has an unknown key \"sourceHref\"");
-    expect(problemOf({ ...example(), provenance: "" })).toBe("provenance must be a non-empty string");
-    expect(problemOf({ ...example(), provenance: "  " })).toBe("provenance must not be blank");
-    expect(problemOf({ ...example(), sourceLink: null })).toBe("sourceLink must be a non-empty string");
-    expect(problemOf({ ...example(), sourceLink: "ctext.org/x" })).toBe("sourceLink must be an absolute http or https URL");
-    expect(problemOf({ ...example(), sourceLink: "ftp://ctext.org/x" })).toBe("sourceLink must be an absolute http or https URL");
+  it("accepts ranges that only touch", () => {
+    expect(accepted((q) => (q.mappings = example().mappings)).mappings.map((mapping) => mapping.zh)).toEqual([
+      [[0, 1]],
+      [[1, 2]],
+      [[2, 3]],
+      [[3, 4]],
+    ]);
   });
 
-  it("rejects bad tokens", () => {
-    const missingType = example();
-    delete missingType.attestation.tokens[0].type;
-    expect(problemOf(missingType)).toBe(
-      "attestation.tokens[0].type must be one of \"character\", \"punctuation\", \"number\", \"symbol\"",
-    );
-
-    const emptyText = example();
-    emptyText.translation.tokens[2].text = "";
-    expect(problemOf(emptyText)).toBe("translation.tokens[2].text must be a non-empty string");
-
-    const negativeId = example();
-    negativeId.translation.tokens[2].id = -1;
-    expect(problemOf(negativeId)).toBe("translation.tokens[2].id must be a non-negative integer");
-
-    const repeatedId = example();
-    repeatedId.attestation.tokens[3].id = 0;
-    expect(problemOf(repeatedId)).toBe("attestation.tokens[3].id repeats token ID 0");
-
-    const extraKey = example();
-    extraKey.translation.tokens[0].line = 1;
-    expect(problemOf(extraKey)).toBe("translation.tokens[0] has an unknown key \"line\"");
+  it("accepts words that no mapping covers, and several ranges on one side", () => {
+    expect(accepted((q) => (q.mappings = [])).mappings).toEqual([]);
+    expect(accepted((q) => (q.mappings[0].en = [[11, 14], [15, 23]])).mappings[0].en).toHaveLength(2);
   });
 
-  it("keeps the three pinyin states apart", () => {
-    const emptyPinyin = example();
-    emptyPinyin.attestation.tokens[0].pinyin = "";
-    expect(problemOf(emptyPinyin)).toBe("attestation.tokens[0].pinyin must be absent, null or a non-empty string");
-
-    const pinyinOnTarget = example();
-    pinyinOnTarget.translation.tokens[0].pinyin = "qi4";
-    expect(problemOf(pinyinOnTarget)).toBe("translation.tokens[0] has an unknown key \"pinyin\"");
+  it("rejects a mapping with an empty side", () => {
+    expect(problemOf((q) => (q.mappings[0].en = []))).toBe("mappings[0].en must have at least one range");
+    expect(problemOf((q) => (q.mappings[1].zh = []))).toBe("mappings[1].zh must have at least one range");
   });
 
-  it("rejects outer whitespace", () => {
-    const value = example();
-    value.translation.tokens.push({ id: 99, text: " ", type: "whitespace" });
-    expect(problemOf(value)).toBe("translation.tokens must not start or end with whitespace");
+  it("rejects ranges outside the text, empty ranges and malformed ones", () => {
+    expect(problemOf((q) => (q.mappings[0].zh = [[4, 6]]))).toMatch(/^mappings\[0\]\.zh\[0\] falls outside the text/);
+    expect(problemOf((q) => (q.mappings[0].zh = [[-1, 1]]))).toMatch(/falls outside the text/);
+    expect(problemOf((q) => (q.mappings[0].zh = [[1, 1]]))).toBe("mappings[0].zh[0] must end after it starts");
+    expect(problemOf((q) => (q.mappings[0].zh = [[0]]))).toMatch(/must be two whole numbers/);
+    expect(problemOf((q) => (q.mappings[0].zh = [[0, 0.5]]))).toMatch(/must be two whole numbers/);
   });
 
-  it("rejects mappings that do not fit the tokens", () => {
-    const unknownToken = example();
-    unknownToken.alignment.mappings[0].targetTokenIds = [99];
-    expect(problemOf(unknownToken)).toBe(
-      "alignment.mappings[0].targetTokenIds[0] points at a token ID that does not exist (99)",
+  it("rejects a range that starts or ends with a space or punctuation, but not one with spaces inside", () => {
+    expect(problemOf((q) => (q.mappings[3].en = [[34, 41]]))).toBe(
+      'mappings[3].en[0] must not start or end with a space or punctuation ("urgent.")',
     );
+    expect(problemOf((q) => (q.mappings[0].en = [[14, 23]]))).toMatch(/\(" frontier"\)$/);
+    expect(accepted((q) => (q.mappings[0].en = [[11, 23]])).mappings[0].en).toEqual([[11, 23]]);
+  });
+});
 
-    const claimedTwice = example();
-    claimedTwice.alignment.mappings[1].sourceTokenIds = [0];
-    expect(problemOf(claimedTwice)).toBe(
-      "alignment.mappings[1].sourceTokenIds[0] claims token ID 0, which another mapping already claims",
-    );
-
-    const listedTwice = example();
-    listedTwice.alignment.mappings[0].targetTokenIds = [0, 0];
-    expect(problemOf(listedTwice)).toBe("alignment.mappings[0].targetTokenIds[1] lists token ID 0 twice");
-
-    const repeatedMapping = example();
-    repeatedMapping.alignment.mappings[1].id = repeatedMapping.alignment.mappings[0].id;
-    expect(problemOf(repeatedMapping)).toBe(
-      "alignment.mappings[1].id repeats mapping ID \"260d4e56-1d22-4fb2-b83c-71e0f1faebda\"",
-    );
-
-    const emptyMappingId = example();
-    emptyMappingId.alignment.mappings[0].id = "";
-    expect(problemOf(emptyMappingId)).toBe("alignment.mappings[0].id must be a non-empty string");
+describe("characters", () => {
+  it("counts 𠃑 as one character", () => {
+    const quotation = accepted((q) => {
+      q.attestation.text = "𠃑上。";
+      q.attestation.pinyin = [null, "shang4", null];
+      q.mappings = [{ zh: [[1, 2]], en: [[0, 7]] }];
+      q.breaks.sm.zh = [1];
+    });
+    expect([...quotation.attestation.text][1]).toBe("上");
+    expect(quotation.attestation.pinyin).toHaveLength(3);
   });
 
-  it("rejects line breaks outside the gaps between tokens", () => {
-    const atStart = example();
-    atStart.alignment.breaks.attestation = [0];
-    expect(problemOf(atStart)).toBe(
-      "alignment.breaks.attestation[0] must be between 1 and 11, the positions between tokens",
-    );
-
-    const atEnd = example();
-    atEnd.alignment.breaks.translation = [27];
-    expect(problemOf(atEnd)).toBe(
-      "alignment.breaks.translation[0] must be between 1 and 26, the positions between tokens",
-    );
-
-    const unsorted = example();
-    unsorted.alignment.breaks.translation = [10, 10];
-    expect(problemOf(unsorted)).toBe("alignment.breaks.translation[1] must be larger than the position before it");
-
-    const fractional = example();
-    fractional.alignment.breaks.translation = [1.5];
-    expect(problemOf(fractional)).toBe("alignment.breaks.translation[0] must be an integer");
-
-    const oneToken = example();
-    oneToken.attestation.tokens = [oneToken.attestation.tokens[0]];
-    oneToken.alignment.mappings = [];
-    oneToken.alignment.breaks.attestation = [1];
-    expect(problemOf(oneToken)).toBe(
-      "alignment.breaks.attestation[0] cannot exist: a side with fewer than two tokens has no gap to break at",
+  it("rejects pinyin that does not have one entry per character", () => {
+    expect(problemOf((q) => q.attestation.pinyin.pop())).toBe("attestation.pinyin has 4 entries for 5 characters");
+    expect(problemOf((q) => (q.attestation.pinyin[0] = ""))).toBe("attestation.pinyin[0] must be null or a non-empty string");
+    expect(problemOf((q) => (q.attestation.pinyin[4] = "ji2"))).toBe(
+      'attestation.pinyin[4] must be null, because "。" is punctuation',
     );
   });
 });
 
-describe("formatQuotationFile", () => {
-  it("writes the committed layout, which is how the contract's example is written", () => {
-    const file = parseQuotationFile(example(), "L001I-Q01-blocked-breath.json");
-
-    expect(formatQuotationFile(file)).toBe(contractExampleText());
+describe("provenance", () => {
+  it("rejects either text without a source", () => {
+    expect(problemOf((q) => delete q.attestation.provenance)).toBe("attestation.provenance must be an object");
+    expect(problemOf((q) => delete q.translation.provenance)).toBe("translation.provenance must be an object");
+    expect(problemOf((q) => delete q.translation.provenance.source)).toBe("translation.provenance.source must be an object");
   });
 
-  it("round-trips through the parser, with or without a source link", () => {
-    const withLink = parseQuotationFile(example(), "x.json");
-    expect(parseQuotationFile(JSON.parse(formatQuotationFile(withLink)), "x.json")).toEqual(withLink);
-
-    const value = example();
-    delete value.sourceLink;
-    const withoutLink = parseQuotationFile(value, "x.json");
-    const text = formatQuotationFile(withoutLink);
-    expect(text).not.toContain("sourceLink");
-    expect(parseQuotationFile(JSON.parse(text), "x.json")).toEqual(withoutLink);
+  it("keeps the author, the date and the place", () => {
+    const provenance = {
+      source: { type: "book", title: "Shuowen Jiezi Xizhuan", author: ["Xu Kai"], date: "10th century" },
+      label: "volume",
+      locator: "35",
+    };
+    expect(accepted((q) => (q.attestation.provenance = provenance)).attestation.provenance).toEqual(provenance);
   });
 
-  it("escapes what JSON needs escaped and nothing else", () => {
-    const value = example();
-    value.provenance = 'Says "so" \\ 𠃑';
-    const text = formatQuotationFile(parseQuotationFile(value, "x.json"));
-
-    expect(text).toContain('"provenance": "Says \\"so\\" \\\\ 𠃑",');
-    expect(JSON.parse(text).provenance).toBe(value.provenance);
-  });
-});
-
-describe("quoteIdFromAssetName", () => {
-  it("reads the Quote ID out of a Quote asset name", () => {
-    expect(quoteIdFromAssetName("L001A-Q01-one-foundation")).toBe("L001A-Q01");
-    expect(quoteIdFromAssetName("L177J-Q99-x")).toBe("L177J-Q99");
-  });
-
-  it("rejects anything else", () => {
-    expect(quoteIdFromAssetName("L001A-Q01")).toBeNull();
-    expect(quoteIdFromAssetName("L001A-Q01-One-Foundation")).toBeNull();
-    expect(quoteIdFromAssetName("L001A-Q01--one")).toBeNull();
-    expect(quoteIdFromAssetName("quote-slicer-dao-one")).toBeNull();
+  it("rejects an unknown type or label, a label without a locator and a bad link", () => {
+    expect(problemOf((q) => (q.attestation.provenance.source.type = "scroll"))).toMatch(/source\.type must be one of/);
+    expect(problemOf((q) => (q.attestation.provenance.label = "vol."))).toMatch(/provenance\.label must be one of/);
+    expect(problemOf((q) => delete q.attestation.provenance.locator)).toBe(
+      "attestation.provenance has a label but no locator",
+    );
+    expect(problemOf((q) => (q.attestation.link = "ctext.org/x"))).toBe(
+      "attestation.link must be an absolute http or https URL",
+    );
   });
 });
 
-describe("quoteIdsByAssetName", () => {
-  it("maps each file to its Quote ID", () => {
-    const { quoteIds, problems } = quoteIdsByAssetName(["L001A-Q01-one-foundation", "L001A-Q02-dao-one"]);
-
-    expect(problems).toEqual([]);
-    expect(Array.from(quoteIds)).toEqual([
-      ["L001A-Q01-one-foundation", "L001A-Q01"],
-      ["L001A-Q02-dao-one", "L001A-Q02"],
-    ]);
+describe("breaks", () => {
+  it("requires sm, and lets a larger size give one language only", () => {
+    expect(problemOf((q) => delete q.breaks.sm)).toBe("breaks.sm must be an object");
+    expect(problemOf((q) => delete q.breaks.sm.en)).toBe("breaks.sm.en must be an array");
+    expect(accepted((q) => (q.breaks.lg = { en: [] })).breaks).toEqual({ sm: { zh: [2], en: [24] }, lg: { en: [] } });
   });
 
-  it("names files that are misnamed or repeat a Quote ID, and keeps the rest", () => {
-    const { quoteIds, problems } = quoteIdsByAssetName([
-      "L001A-Q01-one-foundation",
-      "quote-slicer-dao-one",
-      "L001A-Q01-again",
-    ]);
+  it("rejects a break outside the text or out of order", () => {
+    expect(problemOf((q) => (q.breaks.sm.zh = [5]))).toBe("breaks.sm.zh[0] must fall between two characters of the text");
+    expect(problemOf((q) => (q.breaks.md = { zh: [0] }))).toBe("breaks.md.zh[0] must fall between two characters of the text");
+    expect(problemOf((q) => (q.breaks.sm.zh = [3, 2]))).toBe("breaks.sm.zh[1] must be larger than the position before it");
+  });
 
-    expect(problems).toEqual([
-      "quote-slicer-dao-one.json: is not a Quote asset name (<Quote ID>-<slug>.json)",
-      "L001A-Q01-again.json: repeats Quote ID L001A-Q01 of L001A-Q01-one-foundation.json",
+  it("rejects a break inside an English word, but not inside a mapped phrase", () => {
+    expect(problemOf((q) => (q.breaks.sm.en = [19]))).toBe('breaks.sm.en[0] splits a word between "n" and "t"');
+    expect(accepted((q) => {
+      q.mappings[0].en = [[11, 23]];
+      q.breaks.sm.en = [15];
+    }).breaks.sm.en).toEqual([15]);
+  });
+
+  it("allows a break between two Chinese characters inside a translation", () => {
+    expect(accepted((q) => {
+      q.translation.text = "Affairs 天地 end.";
+      q.mappings = [];
+      q.breaks.sm.en = [9];
+    }).breaks.sm.en).toEqual([9]);
+  });
+});
+
+describe("repeatedNames", () => {
+  it("names the file that repeats an ID or a tag, and the file that had it first", () => {
+    const first = parseQuotation(example(), "a.json");
+    const other = { ...first, id: "00000000-0000-4000-8000-000000000000", tag: "wieger-002-other-name" };
+
+    expect(repeatedNames(new Map([["a.json", first], ["b.json", other]]))).toEqual([]);
+    expect(repeatedNames(new Map([["a.json", first], ["b.json", { ...other, tag: first.tag }]]))).toEqual([
+      "b.json: repeats tag wieger-002-urgent-frontier of a.json",
     ]);
-    expect(Array.from(quoteIds.keys())).toEqual(["L001A-Q01-one-foundation"]);
+    expect(repeatedNames(new Map([["a.json", first], ["b.json", { ...other, id: first.id }]]))).toEqual([
+      `b.json: repeats ID ${first.id} of a.json`,
+    ]);
   });
 });

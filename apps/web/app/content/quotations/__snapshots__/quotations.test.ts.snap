@@ -1,0 +1,197 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the committed quotations > wieger-001-blocked-air is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "气欲舒出。𠃑上礙於一也。",
+  "translation": "Air wishes to come out. The upward flow is blocked by the horizontal stroke.",
+}
+`;
+
+exports[`the committed quotations > wieger-001-blood-energy is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "少之時，血氣未定及其壯也，血氣方剛及其老也，血氣既衰",
+  "translation": "At the time of youth, blood and vital energy are not yet settled; reaching one's maturity, blood and vital energy are then strong; reaching one's seniority, blood and vital energy have already declined.",
+}
+`;
+
+exports[`the committed quotations > wieger-001-dao-one is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "惟初太始，道立於一，造分天地，化成萬物。",
+  "translation": "At the very beginning, at the great origin, the Dao was established in One. It created and separated Heaven and Earth, transforming into all things.",
+}
+`;
+
+exports[`the committed quotations > wieger-001-dawn-light is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "明也。从日見一上。一，地也。",
+  "translation": "It is light. From 日, as seen above a line. The stroke is the ground.",
+}
+`;
+
+exports[`the committed quotations > wieger-001-door-crossbar is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "門橫關也。",
+  "translation": "It is the horizontal crossbar of a door.",
+}
+`;
+
+exports[`the committed quotations > wieger-001-governs-below is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "居高理下，為人經緯，故其字一大以鎮之也。",
+  "translation": "It sits above and governs what is below, as warp and weft to man. Therefore, its written form: the sky [above] man, thus holding him in his place.",
+}
+`;
+
+exports[`the committed quotations > wieger-001-heaven-above is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "按大猶人也，天在人上，仰首見之。",
+  "translation": "Note: 大 resembles a person. Heaven is above man; raising his head, he sees it.",
+}
+`;
+
+exports[`the committed quotations > wieger-001-heaven-highest is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "天顚也。至高無上，从一大。",
+  "translation": "天 is the highest. It is supremely high, there is nothing above it. It is composed of 一 and 大.",
+}
+`;
+
+exports[`the committed quotations > wieger-001-heaven-mandate is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "天子受命於天，諸侯受命於天子，子受命於父，臣妾受命於君，妻受命於夫。諸所受命者，其尊皆天也，雖謂受命於天亦可。",
+  "translation": "The Son of Heaven receives his mandate from Heaven; the feudal lords receive their mandates from the Son of Heaven; a son receives commands from his father; subjects and concubines receive commands from their lord; a wife receives commands from her husband. As for all those from whom decrees are received, their superior is, in all cases, Heaven. Even stating they receive their allotment from Heaven is also acceptable.",
+}
+`;
+
+exports[`the committed quotations > wieger-001-heaven-summit is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "然則天亦可為凡顚之偁。臣於君、子於父、妻於夫、民於食皆曰天是也。",
+  "translation": "That being so, then 天 may likewise serve as the designation of whatsoever is at the summit. For instance: for a minister, his ruler; for a son, his father; for a wife, her husband; for the people, their food: all are called Heaven.",
+}
+`;
+
+exports[`the committed quotations > wieger-001-one-foundation is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "一也者，萬物之本也。",
+  "translation": "One is the foundation of all things.",
+}
+`;
+
+exports[`the committed quotations > wieger-001-one-origin is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "一者，數之始也，物之極也。",
+  "translation": "One is the origin of number and the utmost of things.",
+}
+`;
+
+exports[`the committed quotations > wieger-001-sacrificial-blood is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "祭所薦牲血也。从皿，一象血形。",
+  "translation": "At a sacrifice, that which is presented is the blood of the sacrificial victim. Formed from a vessel; the stroke depicts the blood.",
+}
+`;
+
+exports[`the committed quotations > wieger-001-stand-still is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "住也。从大立一之上。",
+  "translation": "To stand still. Composed of a person standing above a horizontal stroke.",
+}
+`;
+
+exports[`the committed quotations > wieger-001-tree-bottom is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "木下曰本。从木，一在其下。",
+  "translation": "The bottom of a tree is called 本. From 木, a stroke is beneath it.",
+}
+`;
+
+exports[`the committed quotations > wieger-001-tree-top is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "木上曰末。从木，一在其上。",
+  "translation": "The top of a tree is called 末. From 木; 一 is above it.",
+}
+`;
+
+exports[`the committed quotations > wieger-001-water-descends is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "水从雲下也。一象天，冂象雲，水霝其閒也。",
+  "translation": "Water descends from the clouds. 一 represents heaven; 冂 represents a cloud; water falls between them.",
+}
+`;
+
+exports[`the committed quotations > wieger-002-called-ren is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "上下相親，謂之仁。",
+  "translation": "High and low hold one another dear; this is called rén.",
+}
+`;
+
+exports[`the committed quotations > wieger-002-earth-number is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "地之數也。从偶一。",
+  "translation": "The number of Earth. Formed from a pair of horizontal strokes.",
+}
+`;
+
+exports[`the committed quotations > wieger-002-fawning-kindliness is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "佞者女子之仁，故于文女仁為佞。",
+  "translation": "Fawning is a womanly kindliness; thus, in writing, 女 and 仁 make 佞.",
+}
+`;
+
+exports[`the committed quotations > wieger-002-human-kinship is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "親也。从人从二。",
+  "translation": "Kinship. After 人 and 二.",
+}
+`;
+
+exports[`the committed quotations > wieger-002-living-things is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "純乎天地生物之理。",
+  "translation": "Wholly in accord with the principle by which Heaven and Earth bring forth living things.",
+}
+`;
+
+exports[`the committed quotations > wieger-002-petty-talent is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "有小才不以正道近其君，曰佞也。",
+  "translation": "Having petty talent and using improper means to gain closeness to one's ruler is called nìng.",
+}
+`;
+
+exports[`the committed quotations > wieger-002-pleasure-extremes is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "樂不可極。",
+  "translation": "Pleasure must not be carried to extremes.",
+}
+`;
+
+exports[`the committed quotations > wieger-002-swift-completion is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "人生天地間，手口並作，敏疾成事也。",
+  "translation": "Man lives between Heaven and Earth; hand and mouth working together, he swiftly brings his affairs to completion.",
+}
+`;
+
+exports[`the committed quotations > wieger-002-urgent-frontier is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "邊事甚亟。",
+  "translation": "Affairs on the frontier were very urgent.",
+}
+`;
+
+exports[`the committed quotations > wieger-002-verbal-talent is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "佞是口才捷利之名，本非善惡之稱。",
+  "translation": "Nìng is the name for quick and sharp verbal talent; originally not a designation of good or evil.",
+}
+`;
+
+exports[`the committed quotations > wieger-002-yin-yang is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
+{
+  "attestation": "二者陰陽之數也。",
+  "translation": "As for two, it is the number of Yin and Yang.",
+}
+`;

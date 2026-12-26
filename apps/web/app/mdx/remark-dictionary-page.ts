@@ -2,7 +2,7 @@
  * Reads a dictionary page at compile time. A page in content/dictionary/ is
  * named by its headword (血.mdx) and writes each entry as an `<Entry>` holding
  * `<Reading pinyin="…" />`s and `<Sense gloss="…">`s, with the sense's example
- * quotations as `<Quote id="…" />` inside it. This plugin exports what it read
+ * quotations as `<Quote tag="…" />` inside it. This plugin exports what it read
  * as `dictionaryPage`, which the dictionary's index, search and flashcards are
  * built from, and fails the build, naming the file, for a page that breaks
  * docs/dictionary-authoring.md. It then gathers the page's entries into an
@@ -14,12 +14,11 @@ import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { toneMark, withoutTones } from "../lib/pinyin.ts";
-import { quoteIdFromAssetName } from "../quotation-file.ts";
 import { attributeValue, exportConst, type MdastNode } from "./mdx-tree.ts";
 
 export type DictionaryPageData = { headword: string; entries: EntryData[] };
 type EntryData = { readings: string[]; senses: SenseData[] };
-type SenseData = { gloss: string; quoteIds: string[] };
+type SenseData = { gloss: string; quotationTags: string[] };
 
 type Fail = (problem: string) => never;
 
@@ -41,8 +40,9 @@ export default function remarkDictionaryPage() {
     const character = headword.normalize("NFKC");
     if (headword !== character) fail(`${headword} only looks like ${character}: name the page ${character}.mdx`);
 
-    const committedQuoteIds = new Set(
-      readdirSync(join(dirname(path), "../quotes")).map((name) => quoteIdFromAssetName(name.replace(/\.json$/, ""))),
+    // Each quotation file is named by its tag; the quotation tests check that it is.
+    const committedTags = new Set(
+      readdirSync(join(dirname(path), "../quotations")).map((name) => name.replace(/\.json$/, "")),
     );
     const entries: EntryData[] = [];
 
@@ -61,14 +61,14 @@ export default function remarkDictionaryPage() {
           if (component === "Reading") {
             entry.readings.push(readPinyin(child, fail));
           } else {
-            const next: SenseData = { gloss: readGloss(child, fail), quoteIds: [] };
+            const next: SenseData = { gloss: readGloss(child, fail), quotationTags: [] };
             entry.senses.push(next);
             read(child, entry, next);
           }
         } else {
           if (component === "Quote") {
-            const id = readQuoteId(child, committedQuoteIds, fail);
-            sense?.quoteIds.push(id);
+            const tag = readQuotationTag(child, committedTags, fail);
+            sense?.quotationTags.push(tag);
           }
           read(child, entry, sense);
         }
@@ -142,8 +142,8 @@ function readGloss(sense: MdastNode, fail: Fail): string {
     : fail('a <Sense> needs a gloss written in quotes, as in gloss="blood"');
 }
 
-function readQuoteId(quote: MdastNode, committedQuoteIds: Set<string | null>, fail: Fail): string {
-  const id = attributeValue(quote, "id");
-  if (typeof id !== "string") return fail('a <Quote> writes its Quote ID in quotes, as in id="L001J-Q01"');
-  return committedQuoteIds.has(id) ? id : fail(`<Quote id="${id}"> has no quotation file`);
+function readQuotationTag(quote: MdastNode, committedTags: Set<string>, fail: Fail): string {
+  const tag = attributeValue(quote, "tag");
+  if (typeof tag !== "string") return fail('a <Quote> writes its tag in quotes, as in tag="wieger-001-one-foundation"');
+  return committedTags.has(tag) ? tag : fail(`<Quote tag="${tag}"> has no quotation file`);
 }

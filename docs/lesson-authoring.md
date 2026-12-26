@@ -79,7 +79,7 @@ and the display it belongs to.
 | `<CharDisplay character="雨" label="B" reading="yǔ" />` | Opens a character's section: the big character, its letter, and the reading the lesson teaches, which must be one of those on its dictionary page. The character links to its dictionary page once it has one, and that page names this lesson. |
 | `<CharDisplay character="極" reading="jí" />` | The same display without `label`, for a character shown in passing, as inside a `<Commentary>`: no letter seal and no section anchor, same size, still a heading, and its dictionary page still names this lesson. |
 | `<CharacterForms character="雨" description="Old and new forms of the character" historical="sinica-03-oracle-bone-雨 sinica-08-bronze-雨" />` | The historical-forms study. `historical` names the pictures in `apps/web/public/forms/`, oldest first, by file name, separated by spaces (a name without an extension means `.svg`; give other names in full, e.g. `….png`); `character` fills the last card. Pictures take the colour of the text around them. `forms` is a minimum card count; cards without a picture show a placeholder. |
-| `<Quote id="L001B-Q01" />` | A quotation by its Quote ID; the quotation file carries the text, provenance and source link. |
+| `<Quote tag="wieger-001-water-descends" />` | A quotation by its tag; the quotation file carries the text, provenance and source link. |
 | `<Commentary>…</Commentary>` | An aside of paragraphs; may contain `<CharacterForms>`. |
 | `<CharacterFocus character="丂" />` | One large character standing alone in the prose; not linked. |
 | `<CharacterFocus character="示" highlight="1 2" />` | One large character with some strokes in ink and the rest grey, the ink ones named by their numbers in stroke order, separated by spaces. Needs the character's stroke-order data in `app/content/stroke-order/<character>.json` (see below); a number the character lacks fails the tests. |
@@ -107,16 +107,15 @@ description use the same text with line breaks replaced by spaces.
 ## Displayed source names
 
 On the first line, name the work where the reader can find the passage.
-On the second, use `sourceDetails` for the person who wrote the quoted
-words when known. If the linked work preserves a quotation from an earlier
-work, record the earlier attribution in research notes or an MDX comment.
-Keep chapter names, locators and bibliographical details in those notes.
-Use `sourceLink` for the online textual witness.
+On the second, name the person who wrote the quoted words, when known, and the
+place in the work if it helps to find the passage. If the linked work preserves
+a quotation from an earlier work, record the earlier attribution in research
+notes or an MDX comment. Use the link for the online textual witness.
 
-For example, a quotation file can use `"provenance": "Commentary on the Dao De Jing"` and
-`"sourceDetails": "Wang Bi"`. Add or edit these fields
-in the JSON file; remove `sourceDetails` entirely when there are no details.
-The file format and validator are described in [quotation-contract.md](quotation-contract.md).
+A quotation file holds these as its provenance: the source with its title and
+authors, and the place in it. "Shuowen Jiezi Xizhuan" with "Xu Kai · vol. 35"
+below it is the title, the author `Xu Kai`, the label `volume` and the locator
+`35`. [quotation-contract.md](quotation-contract.md) describes the file.
 
 Inline quotations also accept details:
 `<LegacyQuote source="Rhapsody on the Western Capital" sourceDetails="Zhang Heng">…</LegacyQuote>`.

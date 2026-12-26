@@ -4,37 +4,50 @@ Verbarium is a reading environment for Literary and Classical Chinese. Its lesso
 
 ## Data model authority
 
-The executable relational schema is the declarative SQL under `supabase/schemas/`; `schema/verbarium.dbml` is a reference diagram kept in step with it. Hylia preserves the durable design reasoning behind both. Terms below that describe the existing Quote Slicer implementation should not override schema decisions once a concept has been modeled in the schema.
+The executable relational schema is the declarative SQL under `supabase/schemas/`; `schema/verbarium.dbml` is a reference diagram kept in step with it. Hylia preserves the durable design reasoning behind both.
 
 ## Language
 
 ### Quotations
 
-**Quote Slicer export**:
-The alignment payload produced by Quote Slicer: canonical attestation and translation tokens, ID-based many-to-many mappings, and independent sequence-boundary arrays under `alignment.breaks`. The exact application contract is `apps/web/app/quote-slicer-export.ts`; see `docs/quotation-contract.md` for invariants.
+**Quotation**:
+A passage of Chinese, its translation, and the mappings between them.
+_Avoid_: Quote, sentence
 
 **Quotation file**:
-The committed JSON document that is a quotation's source of truth during the MVP: a format version, the provenance, the source link when there is one, and the Quote Slicer export. One per quotation, named by its Quote asset name. The format is defined in `docs/quotation-contract.md`.
+The committed JSON document that holds one quotation, named by its tag. `docs/quotation-contract.md` defines it.
 _Avoid_: Quote JSON, export file
 
-**Quote ID**:
-The permanent public identifier of a quotation itself — one attestation, one translation and their alignment — through which lessons and the dictionary refer to it. It has the form `LNNNT-QNN`, such as `L001A-Q01`: the lesson and subsection where the quotation first appeared, and a two-digit number assigned within that subsection that never changes.
-_Avoid_: Quote reference
+**Tag**:
+The readable name pages use for a quotation: the course, the lesson and two words from what the quotation says about its character, such as `wieger-001-one-foundation`. Used once; may change.
+_Avoid_: Quote ID, slug, key
 
-**Quote asset name**:
-The repository name of a quotation file: its Quote ID followed by a short descriptive slug, such as `L001A-Q01-one-foundation`. The Quote ID is authoritative; the slug is a human-readable mnemonic.
-_Avoid_: Sentence name, source name
+**Quotation ID**:
+The random, permanent identifier of a quotation. Made by the computer and never typed.
+_Avoid_: Quote ID (the old names, such as `L001A-Q01`, which research notes still use)
+
+**Attestation**:
+The Chinese of a quotation, as its source has it.
+_Avoid_: Original, source text
 
 **Mapping**:
-A single alignment group containing any number of source-token IDs and target-token IDs. Activating any member activates every member on both sides.
-_Avoid_: Link (ambiguous with hyperlinks)
+The characters and the words of a quotation that say the same thing, any number on each side. Pointing at one lights them all.
+_Avoid_: Match, link (ambiguous with hyperlinks)
+
+**Range**:
+A run of characters in a text, given by the gap where it starts and the gap where it stops.
+_Avoid_: Token
+
+**Source**:
+A work that quotations come from, with its type, title, authors and date.
+_Avoid_: Provenance (the source and the place in it)
 
 **Provenance**:
-The attribution text that identifies the work or context from which a quotation comes.
+Where a text comes from: its source, and the place in it, such as volume 35.
 _Avoid_: Source link
 
 **Source link**:
-The URL of the selected online textual witness for a quotation.
+The address where a quotation's Chinese can be read: the exact sentence, or else the place in the source.
 _Avoid_: Provenance link
 
 ### Dictionary

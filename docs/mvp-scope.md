@@ -52,16 +52,15 @@ decision.
 
 **Dictionary pages are MDX.** One page per headword, written like a lesson. Its
 entries, readings and senses are written in the page with fixed components, and
-its example quotations appear by Quote ID. A build step reads those components
+its example quotations appear by tag. A build step reads those components
 for search and flashcards. Senses stay out of the database because each belongs
 to one page; quotations, which lessons and dictionary pages share, belong to the
 database.
 
 **Quotations load into Supabase after the MVP.** During the MVP they are
-committed to the repository in their final form: Quote Slicer's versioned JSON
-exports, carrying their source name and link, referenced as `<Quote id="…">`.
-Loading them into the database afterwards is then an import script. A Quote ID
-identifies the quote itself and never changes.
+committed to the repository as strict JSON, one file per quotation, in the
+format of `docs/quotation-contract.md`, referenced as `<Quote tag="…" />`.
+Each has a random ID that never changes and a readable tag that may.
 
 Durable decisions are recorded in Hylia under `Projects/Verbarium/Decisions/`:
 Supabase (Backend Platform), the future Expo app (Repository Architecture),
@@ -71,7 +70,7 @@ and Storage).
 ## Content delivery
 
 Lesson content is MDX imported at build time; quotations are quotation files
-(JSON) imported the same way and referenced by Quote ID. Both serve the native
+(JSON) imported the same way and referenced by tag. Both serve the native
 client too. The Expo app compiles
 the same MDX at build time with the official `@mdx-js/mdx` compiler and a native
 component map, and the quotation files are plain data it can import directly.
@@ -88,15 +87,11 @@ rewrite for the native client. The rules are written down in
 The quotation work is not forced by the native client, which can import the
 files directly. Phase 2 puts quotations in their final form anyway:
 
-- **A strict JSON format** ([#16](https://github.com/ebbmango/verbarium/issues/16)), exported by Quote Slicer
-  ([quote-slicer#19](https://github.com/ebbmango/quote-slicer/issues/19),
-  [quote-slicer#20](https://github.com/ebbmango/quote-slicer/issues/20)). The
-  committed files are strict JSON, not TypeScript object literals, so the
-  bare-`undefined` pinyin problem must be solved for real.
-- **Validation at build** ([#17](https://github.com/ebbmango/verbarium/issues/17)). JSON files are not type-checked, so
-  the build validates every committed export; the later import script reuses it.
-- **Quote IDs.** Partly decided: a Quote ID identifies the quote itself and never
-  changes. The remaining questions are [#31](https://github.com/ebbmango/verbarium/issues/31).
+- **A strict JSON format** ([#16](https://github.com/ebbmango/glyphica/issues/16),
+  replaced by [#110](https://github.com/ebbmango/glyphica/issues/110)): plain
+  text, with mappings and line breaks that point into it.
+- **Validation at build** ([#17](https://github.com/ebbmango/glyphica/issues/17)). JSON files are not type-checked, so
+  the build checks every committed quotation.
 
 ## Phases
 
@@ -112,8 +107,8 @@ and owner policy when created, as `lesson_completion` does.
 
 **Phase 2 — Content in final form.** Put quotations in their final form: a
 written JSON format, validation at build, Lesson 1's 17 quotations converted,
-and lessons referencing quotes by Quote ID; Quote Slicer exports the format for
-new quotations. Write down the portable authoring rules before bulk authoring
+and lessons referencing quotations by tag; a script writes the format for new
+quotations from a note. Write down the portable authoring rules before bulk authoring
 starts, and bring Lesson 1 in line with them.
 
 **Phase 3 — Multi-lesson web.** Lesson index, routing between lessons, and the
@@ -121,7 +116,7 @@ course-position indicator. The indicator left `LessonHeader` in 2026-11, to matc
 the Figma design, until it has a better place.
 
 **Phase 4 — Lessons 002–020.** Nineteen lessons of prose, plus their quotations
-authored in Quote Slicer. Lesson 001 carries seventeen quotations, so budget
+Lesson 001 carries seventeen quotations, so budget
 roughly 300–340 alignment exports. Cross-repository work.
 
 **Phase 5 — Dictionary.** One MDX page per headword, with components for
