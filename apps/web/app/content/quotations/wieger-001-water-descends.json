@@ -3,7 +3,7 @@
   "tag": "wieger-001-water-descends",
   "attestation": {
     "text": "水从雲下也。一象天，冂象雲，水霝其閒也。",
-    "pinyin": ["shui3", "cong2", "yun2", "xia4", "ye3", null, "yi1", "xiang4", "tian1", null, "jiong1", "xiang4", "yun2", null, "shui3", "ling2", "qi2", "xian2", "ye3", null],
+    "pinyin": ["shui3", "cong2", "yun2", "xia4", "ye3", null, "yi1", "xiang4", "tian1", null, "jiong1", "xiang4", "yun2", null, "shui3", "ling2", "qi2", "jian1", "ye3", null],
     "provenance": {
       "source": { "type": "classic", "title": "Shuowen Jiezi", "author": [] }
     },
