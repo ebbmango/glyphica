@@ -3,7 +3,7 @@
   "tag": "wieger-001-dao-one",
   "attestation": {
     "text": "惟初太始，道立於一，造分天地，化成萬物。",
-    "pinyin": ["wei2", "chu1", "tai4", "shi3", null, "dao4", "li4", "wu1", "yi1", null, "zao4", "fen1", "tian1", "di4", null, "hua4", "cheng2", "wan4", "wu4", null],
+    "pinyin": ["wei2", "chu1", "tai4", "shi3", null, "dao4", "li4", "yu2", "yi1", null, "zao4", "fen1", "tian1", "di4", null, "hua4", "cheng2", "wan4", "wu4", null],
     "provenance": {
       "source": { "type": "classic", "title": "Shuowen Jiezi", "author": [] }
     },
