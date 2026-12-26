@@ -15,7 +15,11 @@ function noteOf({ attestation, breaks, mappings, tag, translation }: Quotation):
   const lines = (text: string, positions: number[]) =>
     [0, ...positions].map((start, index) => slice(text, start, positions[index]).trim()).join("\n");
   /** The range's text with the number of its place, as "Heaven#2". */
-  const place = (text: string, [start, end]: Range) => {
+  const place = (text: string, range: Range) => {
+    // Written without the punctuation that touches it, which the script adds back.
+    let [start, end] = range;
+    while (/\p{P}/u.test(slice(text, start, start + 1))) start++;
+    while (/\p{P}/u.test(slice(text, end - 1, end))) end--;
     const piece = slice(text, start, end);
     const isWord = (at: number) =>
       !/[\p{Script=Latin}\p{N}'’]/u.test(slice(text, at - 1, at)) && !/[\p{Script=Latin}\p{N}'’]/u.test(slice(text, at + end - start, at + end - start + 1));
@@ -54,7 +58,7 @@ describe("quotationFromNote", () => {
   it("takes a repeated character in order, and joins words that stand apart", () => {
     const quotation = quotationFromNote(note("天=Heaven#1; 天=Heaven#2 … old; 地=earth's"));
     expect(quotation.mappings).toEqual([
-      { zh: [[0, 1]], en: [[0, 6]] },
+      { zh: [[0, 1]], en: [[0, 7]] },
       { zh: [[3, 4]], en: [[16, 22], [26, 29]] },
       { zh: [[1, 2]], en: [[8, 15]] },
     ]);
@@ -63,6 +67,11 @@ describe("quotationFromNote", () => {
 
   it("gives an unmatched character its pinyin too", () => {
     expect(quotationFromNote(note("地=earth's")).attestation.pinyin).toEqual(["tian1", "di4", "zhi1", "tian1"]);
+  });
+
+  it("gives an English word the punctuation that touches it, on either side", () => {
+    const made = quotationFromNote(note("天=sky; 地=earth", "The (sky), 地; “earth”."));
+    expect(made.mappings.map(({ en }) => en)).toEqual([[[4, 10]], [[14, 22]]]);
   });
 
   it("keeps a hyphenated word in one piece", () => {

@@ -273,16 +273,8 @@ function parseRanges(value: unknown, at: string, characters: string[]): Range[] 
     const [start, end] = numbers as Range;
     if (start < 0 || end > characters.length) fail(here, `falls outside the text, which goes from 0 to ${characters.length}`);
     if (start >= end) fail(here, "must end after it starts");
-    refuseLooseEdges(characters.slice(start, end), here);
     return [start, end];
   });
-}
-
-/** Keeps punctuation out of mapped words. Nothing else depends on this rule, so it can be removed by itself. */
-function refuseLooseEdges(characters: string[], at: string): void {
-  if (isSpaceOrPunctuation(characters[0]) || isSpaceOrPunctuation(characters[characters.length - 1])) {
-    fail(at, `must not start or end with a space or punctuation ("${characters.join("")}")`);
-  }
 }
 
 /** No character may be in two ranges. In order of start, it is enough to compare each range with the next one. */
