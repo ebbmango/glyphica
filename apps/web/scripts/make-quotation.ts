@@ -17,15 +17,18 @@
 //   thus, in writing, 女 and 仁 make 佞.
 //   pinyin: ning4 zhe3 nü3 zi3 …
 //   match:
-//   佞=Fawning; 者=is; 女子=womanly; …
+//   佞=Fawning
+//   者=is
+//   仁=kindliness;
+//   …
 //
 // Several authors are separated by commas. A place that starts with a kind of
 // division (volume, chapter, page…) is stored as that kind and its number.
 // Line ends in zh and en become the line breaks of every screen size. Pinyin
 // names every character in order, "-" for none. In a match, "+" joins
 // characters that stand apart, "…" joins English words that stand apart, and
-// "#2" picks the second place a text occurs. An English word takes the punctuation
-// attached to it along, so that both light up. Without it a character takes its
+// "#2" picks the second place a text occurs. A word lights up with its
+// punctuation when the match writes it ("kindliness;"), and without it when not. Without it a character takes its
 // first place not yet matched, and an English text that occurs twice is an error.
 
 import { randomUUID } from "node:crypto";
@@ -47,7 +50,7 @@ export function quotationFromNote(note: string): Quotation {
   const usedZh: Range[] = [];
   const usedEn: Range[] = [];
 
-  const mappings = fields.match.split(/;|\n/).map((pair) => pair.trim()).filter(Boolean).map((pair) => {
+  const mappings = fields.match.split("\n").map((pair) => pair.trim()).filter(Boolean).map((pair) => {
     const [characters, english] = pair.split("=").map((side) => side.trim());
     if (!characters || !english) throw new Error(`"${pair}" is not written 字=word`);
     return {
@@ -104,19 +107,14 @@ function placeOf(place: string) {
 function find(text: string, piece: string, used: Range[], takeFirst: boolean): Range[] {
   const written = piece.trim();
   const [, wanted, place] = /^(.*?)(?:#(\d+))?$/.exec(written)!;
-  // The words as the text may have them: with punctuation between them, but not inside a longer word.
-  const words = wanted.split(/\s+/).map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")).filter(Boolean);
+  // Words may have punctuation between them in the text, but do not stand inside a longer word.
+  const words = wanted.split(/\s+/).filter(Boolean);
   const pattern = words.map((word) => `(${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`).join("[^\\p{L}\\p{N}]+");
   const letter = "[\\p{Script=Latin}\\p{N}]";
   const matches = words.length === 0 ? [] : [...text.matchAll(new RegExp(`(?<!${letter}|${letter}['’])${pattern}(?!${letter}|['’]${letter})`, "dgu"))];
 
-  // In the translation, a mark that touches a word on one side and a space on the other belongs to it.
-  const widened = ([start, end]: [number, number]): [number, number] => takeFirst ? [start, end] : [
-    start - (/(?<=^|\s)\p{P}*$/u.exec(text.slice(0, start))?.[0].length ?? 0),
-    end + (/^\p{P}*(?=\s|$)/u.exec(text.slice(end))?.[0].length ?? 0),
-  ];
   const position = (index: number) => [...text.slice(0, index)].length;
-  const places = matches.map((match) => match.indices!.slice(1).map(widened).map(([start, end]): Range => [position(start), position(end)]));
+  const places = matches.map((match) => match.indices!.slice(1).map(([start, end]): Range => [position(start), position(end)]));
   const isFree = (ranges: Range[]) => ranges.every(([start, end]) => used.every(([from, to]) => end <= from || start >= to));
 
   if (!place && !takeFirst && places.length > 1) throw new Error(`"${written}" occurs ${places.length} times: add #1, #2…`);
