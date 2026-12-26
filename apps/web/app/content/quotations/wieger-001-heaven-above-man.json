@@ -1,0 +1,35 @@
+{
+  "id": "1d530a64-9328-47c1-a9ce-8bdde07aa038",
+  "tag": "wieger-001-heaven-above-man",
+  "attestation": {
+    "text": "按大猶人也，天在人上，仰首見之。",
+    "pinyin": ["an4", "da4", "you2", "ren2", "ye3", null, "tian1", "zai4", "ren2", "shang4", null, "yang3", "shou3", "jian4", "zhi1", null],
+    "provenance": {
+      "source": { "type": "classic", "title": "Shuowen Tongxun Dingsheng", "author": ["Zhu Junsheng"] }
+    },
+    "link": "https://archive.org/details/shuowentongxundi2126zhuj/page/n107/mode/1up"
+  },
+  "translation": {
+    "text": "Note: 大 resembles a person. Heaven is above man; raising his head, he sees it.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[0, 1]], "en": [[0, 4]] },
+    { "zh": [[1, 2]], "en": [[6, 7]] },
+    { "zh": [[2, 3]], "en": [[8, 17]] },
+    { "zh": [[3, 4]], "en": [[18, 19], [20, 26]] },
+    { "zh": [[6, 7]], "en": [[28, 34]] },
+    { "zh": [[7, 8]], "en": [[35, 37]] },
+    { "zh": [[8, 9]], "en": [[44, 47]] },
+    { "zh": [[9, 10]], "en": [[38, 43]] },
+    { "zh": [[11, 12]], "en": [[49, 56]] },
+    { "zh": [[12, 13]], "en": [[57, 60], [61, 65]] },
+    { "zh": [[13, 14]], "en": [[67, 69], [70, 74]] },
+    { "zh": [[14, 15]], "en": [[75, 77]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [], "en": [28] }
+  }
+}

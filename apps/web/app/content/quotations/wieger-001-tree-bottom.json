@@ -1,0 +1,33 @@
+{
+  "id": "dee23ff3-53b1-4d36-bf7e-5dbb8339eb7e",
+  "tag": "wieger-001-tree-bottom",
+  "attestation": {
+    "text": "木下曰本。从木，一在其下。",
+    "pinyin": ["mu4", "xia4", "yue1", "ben3", null, "cong2", "mu4", null, "yi1", "zai4", "qi2", "xia4", null],
+    "provenance": {
+      "source": { "type": "classic", "title": "Shuowen Jiezi", "author": [] }
+    },
+    "link": "https://ctext.org/shuo-wen-jie-zi/mu-bu1/zh#:~:text=%E6%9C%A8%E4%B8%8B%E6%9B%B0%E6%9C%AC%E3%80%82%E4%BB%8E%E6%9C%A8%EF%BC%8C%E4%B8%80%E5%9C%A8%E5%85%B6%E4%B8%8B%E3%80%82"
+  },
+  "translation": {
+    "text": "The bottom of a tree is called 本. From 木, a stroke is beneath it.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[0, 1]], "en": [[14, 15], [16, 20]] },
+    { "zh": [[1, 2]], "en": [[0, 3], [4, 10]] },
+    { "zh": [[2, 3]], "en": [[21, 23], [24, 30]] },
+    { "zh": [[5, 6]], "en": [[34, 38]] },
+    { "zh": [[6, 7]], "en": [[39, 40]] },
+    { "zh": [[3, 4]], "en": [[31, 32]] },
+    { "zh": [[8, 9]], "en": [[42, 43], [44, 50]] },
+    { "zh": [[9, 10]], "en": [[51, 53]] },
+    { "zh": [[11, 12]], "en": [[54, 61]] },
+    { "zh": [[10, 11]], "en": [[62, 64]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [], "en": [34] }
+  }
+}
