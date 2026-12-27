@@ -1,0 +1,29 @@
+{
+  "id": "d988200f-b7d9-467c-9cd7-1aaed5890d80",
+  "tag": "wieger-002-earth-number",
+  "attestation": {
+    "text": "地之數也。从偶一。",
+    "pinyin": ["di4", "zhi1", "shu4", "ye3", null, "cong2", "ou3", "yi1", null],
+    "provenance": {
+      "source": { "type": "classic", "title": "Shuowen Jiezi", "author": [] }
+    },
+    "link": "https://ctext.org/shuo-wen-jie-zi/er-bu3#:~:text=%E4%BA%8C%EF%BC%9A%E5%9C%B0%E4%B9%8B%E6%95%B8%E4%B9%9F"
+  },
+  "translation": {
+    "text": "The number of Earth. After a pair of horizontal strokes.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[0, 1]], "en": [[14, 20]] },
+    { "zh": [[1, 2]], "en": [[11, 13]] },
+    { "zh": [[2, 3]], "en": [[0, 3], [4, 10]] },
+    { "zh": [[5, 6]], "en": [[21, 26]] },
+    { "zh": [[6, 7]], "en": [[27, 28], [29, 33], [34, 36]] },
+    { "zh": [[7, 8]], "en": [[37, 47], [48, 56]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [], "en": [21] }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "64d6cb43-7be7-490b-afd6-712b27d89c5d",
+  "tag": "wieger-001-one-foundation",
+  "attestation": {
+    "text": "一也者，萬物之本也。",
+    "pinyin": ["yi1", "ye3", "zhe3", null, "wan4", "wu4", "zhi1", "ben3", "ye3", null],
+    "provenance": {
+      "source": { "type": "classic", "title": "Huainanzi", "author": [] }
+    },
+    "link": "https://ctext.org/huainanzi/quan-yan-xun/zh#:~:text=%E4%B8%80%E4%B9%9F%E8%80%85%EF%BC%8C%E8%90%AC%E7%89%A9%E4%B9%8B%E6%9C%AC%E4%B9%9F"
+  },
+  "translation": {
+    "text": "One is the foundation of all things.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[0, 1]], "en": [[0, 3]] },
+    { "zh": [[6, 7]], "en": [[22, 24]] },
+    { "zh": [[7, 8]], "en": [[7, 10], [11, 21]] },
+    { "zh": [[5, 6]], "en": [[29, 36]] },
+    { "zh": [[4, 5]], "en": [[25, 28]] },
+    { "zh": [[8, 9]], "en": [[4, 6]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [], "en": [] }
+  }
+}

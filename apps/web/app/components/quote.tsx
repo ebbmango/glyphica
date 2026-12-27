@@ -1,199 +1,115 @@
-import {
-  Fragment,
-  type CSSProperties,
-  type PropsWithChildren,
-  type Ref,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { Fragment, type PropsWithChildren, type Ref, useEffect, useRef, useState } from "react";
 
-import { quotationById } from "../content/quotes";
-import type {
-  AttestationTranslationAlignment,
-  SourceToken,
-  TargetToken,
-} from "../quote-slicer-export";
+import { quotationByTag } from "../content/quotations";
+import type { Provenance, Quotation } from "../quotation-file";
+import { breakSizes, cutIntoPieces, type Piece, type ScreenSize, screenSizes } from "../quotation-pieces";
 
-type QuoteViewProps = {
-  provenance?: string;
-  sourceDetails?: string;
-  quote: AttestationTranslationAlignment;
-  sourceLink?: string;
-};
-
-const leadingPunctuation = /^[\p{Ps}\p{Pi}]/u;
 const coldHighlightDelay = 500;
 const warmHighlightDelay = 300;
 const highlightWarmthGrace = 500;
 const syntheticMouseGuard = 500;
 
-type MappingIndexes = {
-  source: Map<number, string>;
-  target: Map<number, string>;
+type Interaction = {
+  activeMapping: number | null;
+  onPointerEnter: (mapping: number | null) => void;
 };
 
-type TokenInteraction = {
-  activeMappingId: string | null;
-  mappingIndexes: MappingIndexes;
-  onTokenPointerEnter: (mappingId: string | null) => void;
-};
+/** A run of text that lights up with the rest of its mapping. */
+function PieceOfText({ className, interaction, lang, piece }: {
+  className?: string;
+  interaction: Interaction;
+  lang?: string;
+  piece: Piece;
+}) {
+  const { kind, mapping, text } = piece;
+  const isActive = mapping !== undefined && mapping === interaction.activeMapping;
 
-function activeTokenStyle(mappingId: string | undefined, activeMappingId: string | null): CSSProperties | undefined {
-  return mappingId === activeMappingId ? { color: "var(--red)" } : undefined;
+  return (
+    <span
+      className={[className, isActive ? "quote-token-active" : undefined].filter(Boolean).join(" ") || undefined}
+      data-mapping-id={mapping}
+      lang={lang}
+      onPointerEnter={kind === "gap" ? undefined : () => interaction.onPointerEnter(mapping ?? null)}
+      style={isActive ? { color: "var(--red)" } : undefined}
+    >
+      {text}
+    </span>
+  );
 }
 
-function tokenClassName(
-  baseClassName: string | undefined,
-  mappingId: string | undefined,
-  activeMappingId: string | null,
-): string | undefined {
-  const classNames = [baseClassName, mappingId === activeMappingId ? "quote-token-active" : undefined];
-  return classNames.filter(Boolean).join(" ") || undefined;
+/** A line break on these screen sizes: always in the page, and hidden by styles.css on the other sizes. */
+function LineBreak({ sizes }: { sizes: ScreenSize[] | undefined }) {
+  if (!sizes) return null;
+  return <br data-sizes={sizes.length === screenSizes.length ? undefined : sizes.join(" ")} />;
 }
 
-function groupSourceTokens(tokens: SourceToken[], breakPositions: ReadonlySet<number>): number[][] {
-  const groups: number[][] = [];
-  let currentGroup: number[] | null = null;
-  let pendingLeadingPunctuation: number[] = [];
-
-  const flushCurrentGroup = () => {
-    if (currentGroup) groups.push(currentGroup);
-    currentGroup = null;
-  };
-
-  const flushPendingLeadingPunctuation = () => {
-    if (pendingLeadingPunctuation.length > 0) groups.push(pendingLeadingPunctuation);
-    pendingLeadingPunctuation = [];
-  };
-
-  tokens.forEach((token, index) => {
-    const isPunctuation = token.type === "punctuation";
-    const isLeading = isPunctuation && leadingPunctuation.test(token.text);
-
-    if (isLeading) {
-      if (pendingLeadingPunctuation.length > 0 && breakPositions.has(index)) {
-        flushPendingLeadingPunctuation();
-      }
-      flushCurrentGroup();
-      pendingLeadingPunctuation.push(index);
-      return;
-    }
-
-    if (isPunctuation) {
-      if (currentGroup && !breakPositions.has(index)) {
-        currentGroup.push(index);
-      } else {
-        flushCurrentGroup();
-        flushPendingLeadingPunctuation();
-        groups.push([index]);
-      }
-      return;
-    }
-
-    flushCurrentGroup();
-    if (pendingLeadingPunctuation.length > 0 && !breakPositions.has(index)) {
-      currentGroup = [...pendingLeadingPunctuation, index];
-      pendingLeadingPunctuation = [];
-    } else {
-      flushPendingLeadingPunctuation();
-      currentGroup = [index];
-    }
+/** One character at a time, each with the punctuation around it, so that no line starts or ends with a stray mark. */
+function groupWithPunctuation(pieces: Piece[], breaks: ReadonlyMap<number, unknown>): Piece[][] {
+  const groups: Piece[][] = [];
+  pieces.forEach((piece, index) => {
+    const previous = pieces[index - 1]?.text ?? "";
+    const staysWithPrevious = /^[\p{Pe}\p{Pf}\p{Po}\p{Pd}\p{Pc}]/u.test(piece.text) || /[\p{Ps}\p{Pi}]$/u.test(previous);
+    if (index > 0 && staysWithPrevious && !breaks.has(piece.start)) groups[groups.length - 1].push(piece);
+    else groups.push([piece]);
   });
-
-  flushCurrentGroup();
-  flushPendingLeadingPunctuation();
   return groups;
 }
 
-function SourceTokens({
-  breaks,
-  interaction,
-  tokens,
-}: {
-  breaks: number[];
-  interaction: TokenInteraction;
-  tokens: SourceToken[];
-}) {
-  const breakPositions = new Set(breaks);
+function ChineseText({ interaction, quotation }: { interaction: Interaction; quotation: Quotation }) {
+  const { attestation, breaks, mappings } = quotation;
+  const sizesAt = breakSizes(breaks, "zh");
+  // A line may wrap between any two characters, so each one is a piece of its own.
+  const everyCharacter = [...attestation.text].keys();
+  const pieces = cutIntoPieces(attestation.text, mappings.map((mapping) => mapping.zh), everyCharacter);
 
-  return groupSourceTokens(tokens, breakPositions).map((group, groupIndex) => {
-    const lastIndex = group[group.length - 1];
-    const hasBreakAfter = breakPositions.has(lastIndex + 1);
-
-    return (
-      <Fragment key={`source-group-${groupIndex}`}>
-        <span className="quote-source-group">
-          {group.map((tokenIndex) => {
-            const token = tokens[tokenIndex];
-            const mappingId = interaction.mappingIndexes.source.get(token.id);
-            return (
-              <span
-                className={tokenClassName(undefined, mappingId, interaction.activeMappingId)}
-                data-token-id={token.id}
-                data-token-type={token.type}
-                data-mapping-id={mappingId}
-                key={`source-${token.id}`}
-                onPointerEnter={() => interaction.onTokenPointerEnter(mappingId ?? null)}
-                style={activeTokenStyle(mappingId, interaction.activeMappingId)}
-              >
-                {token.text}
-              </span>
-            );
-          })}
-        </span>
-        {hasBreakAfter ? <br /> : null}
-      </Fragment>
-    );
-  });
+  return groupWithPunctuation(pieces, sizesAt).map((group) => (
+    <Fragment key={group[0].start}>
+      <LineBreak sizes={sizesAt.get(group[0].start)} />
+      <span className="quote-source-group">
+        {group.map((piece) => <PieceOfText interaction={interaction} key={piece.start} piece={piece} />)}
+      </span>
+    </Fragment>
+  ));
 }
 
-function TargetTokens({
-  breaks,
-  interaction,
-  tokens,
-}: {
-  breaks: number[];
-  interaction: TokenInteraction;
-  tokens: TargetToken[];
-}) {
-  const breakPositions = new Set(breaks);
+function EnglishText({ interaction, quotation }: { interaction: Interaction; quotation: Quotation }) {
+  const { breaks, mappings, translation } = quotation;
+  const sizesAt = breakSizes(breaks, "en");
 
-  return tokens.map((token, index) => {
-    const hasBreakAfter = breakPositions.has(index + 1);
-    const isBoundaryWhitespace = token.type === "whitespace" && hasBreakAfter;
+  return cutIntoPieces(translation.text, mappings.map((mapping) => mapping.en), sizesAt.keys()).map((piece) => (
+    <Fragment key={piece.start}>
+      <LineBreak sizes={sizesAt.get(piece.start)} />
+      <PieceOfText
+        className={piece.kind === "chinese" ? "quote-target-hanzi" : undefined}
+        interaction={interaction}
+        lang={piece.kind === "chinese" ? "zh-Hant" : undefined}
+        piece={piece}
+      />
+    </Fragment>
+  ));
+}
 
-    if (isBoundaryWhitespace) return <br key={`target-${token.id}`} />;
+const labelAbbreviations = {
+  book: "book",
+  chapter: "ch.",
+  line: "line",
+  page: "p.",
+  part: "part",
+  section: "§",
+  volume: "vol.",
+} satisfies Record<NonNullable<Provenance["label"]>, string>;
 
-    const mappingId = interaction.mappingIndexes.target.get(token.id);
+/** The line under a source's title: its authors and the place in it, as in "Xu Kai · vol. 35". */
+export function sourceDetailsOf({ label, locator, source }: Provenance): string | undefined {
+  const authors = source.author.join(", ");
+  const place = [label && labelAbbreviations[label], locator].filter(Boolean).join(" ");
+  if (!authors) return place ? place[0].toUpperCase() + place.slice(1) : undefined;
+  return [authors, place].filter(Boolean).join(" · ");
+}
 
-    return (
-      <Fragment key={`target-${token.id}`}>
-        <span
-          className={tokenClassName(
-            token.type === "whitespace"
-              ? "quote-target-whitespace"
-              : token.type === "hanzi"
-                ? "quote-target-hanzi"
-                : undefined,
-            mappingId,
-            interaction.activeMappingId,
-          )}
-          data-token-id={token.id}
-          data-token-type={token.type}
-          data-mapping-id={mappingId}
-          onPointerEnter={
-            token.type === "whitespace" ? undefined : () => interaction.onTokenPointerEnter(mappingId ?? null)
-          }
-          style={activeTokenStyle(mappingId, interaction.activeMappingId)}
-        >
-          {token.text}
-        </span>
-        {hasBreakAfter ? <br /> : null}
-      </Fragment>
-    );
-  });
+/** Where a quotation's Chinese can be read: the exact sentence if it has a link of its own, or else the place it comes from. */
+export function sourceLinkOf({ attestation }: Quotation): string | undefined {
+  return attestation.link ?? attestation.provenance.link;
 }
 
 type QuoteFrameProps = PropsWithChildren<{
@@ -244,43 +160,24 @@ function QuoteFrame({ children, provenance, quotationRef, sourceDetails, sourceL
 }
 
 export type QuoteProps = {
-  /** The Quote ID of a committed quotation file. */
-  id: string;
+  /** The tag of a committed quotation. */
+  tag: string;
 };
 
-/** A quotation in a lesson, by its Quote ID: `<Quote id="L001A-Q01" />`. */
-export function Quote({ id }: QuoteProps) {
-  const quotation = quotationById(id);
-  return (
-    <QuoteView
-      provenance={quotation.provenance}
-      quote={quotation}
-      sourceDetails={quotation.sourceDetails}
-      sourceLink={quotation.sourceLink}
-    />
-  );
+/** A quotation in a lesson, by its tag: `<Quote tag="wieger-001-one-foundation" />`. */
+export function Quote({ tag }: QuoteProps) {
+  return <QuoteView quotation={quotationByTag(tag)} />;
 }
 
-/** The quotation itself: aligned source and translation, then the provenance. */
-export function QuoteView({ provenance, quote, sourceDetails, sourceLink }: QuoteViewProps) {
-  const [activeMappingId, setActiveMappingId] = useState<string | null>(null);
-  const quotation = useRef<HTMLQuoteElement>(null);
-  const pointerMapping = useRef<string | null>(null);
+/** The quotation itself: the Chinese and its translation, lighting up together, then where it comes from. */
+export function QuoteView({ quotation }: { quotation: Quotation }) {
+  const [activeMapping, setActiveMapping] = useState<number | null>(null);
+  const frame = useRef<HTMLQuoteElement>(null);
+  const pointerMapping = useRef<number | null>(null);
   const lastTouchTime = useRef(Number.NEGATIVE_INFINITY);
   const warm = useRef(false);
   const lightTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const graceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const mappingIndexes = useMemo<MappingIndexes>(() => {
-    const source = new Map<number, string>();
-    const target = new Map<number, string>();
-
-    quote.alignment.mappings.forEach((mapping) => {
-      mapping.sourceTokenIds.forEach((tokenId) => source.set(tokenId, mapping.id));
-      mapping.targetTokenIds.forEach((tokenId) => target.set(tokenId, mapping.id));
-    });
-
-    return { source, target };
-  }, [quote.alignment.mappings]);
 
   const clearLightTimer = () => {
     if (lightTimer.current !== null) {
@@ -304,21 +201,21 @@ export function QuoteView({ provenance, quote, sourceDetails, sourceLink }: Quot
     }, highlightWarmthGrace);
   };
 
-  const onTokenPointerEnter = (mappingId: string | null) => {
+  const onPointerEnter = (mapping: number | null) => {
     if (Date.now() - lastTouchTime.current <= syntheticMouseGuard) return;
-    if (mappingId === pointerMapping.current) return;
-    pointerMapping.current = mappingId;
+    if (mapping === pointerMapping.current) return;
+    pointerMapping.current = mapping;
     clearLightTimer();
 
-    if (mappingId === null) {
-      if (activeMappingId !== null) startGrace();
-      setActiveMappingId(null);
+    if (mapping === null) {
+      if (activeMapping !== null) startGrace();
+      setActiveMapping(null);
       return;
     }
 
     lightTimer.current = setTimeout(() => {
       lightTimer.current = null;
-      setActiveMappingId(mappingId);
+      setActiveMapping(mapping);
       warm.current = true;
       clearGraceTimer();
     }, warm.current ? warmHighlightDelay : coldHighlightDelay);
@@ -328,7 +225,7 @@ export function QuoteView({ provenance, quote, sourceDetails, sourceLink }: Quot
     pointerMapping.current = null;
     warm.current = false;
     lastTouchTime.current = Number.NEGATIVE_INFINITY;
-    setActiveMappingId(null);
+    setActiveMapping(null);
 
     const onDocumentTouchStart = (event: TouchEvent) => {
       lastTouchTime.current = Date.now();
@@ -337,14 +234,13 @@ export function QuoteView({ provenance, quote, sourceDetails, sourceLink }: Quot
       warm.current = false;
 
       const target = event.target instanceof Element ? event.target : null;
-      const mappedToken = target?.closest<HTMLElement>("[data-mapping-id]") ?? null;
-      const mappingId =
-        mappedToken && quotation.current?.contains(mappedToken) ? mappedToken.dataset.mappingId ?? null : null;
+      const touched = target?.closest<HTMLElement>("[data-mapping-id]") ?? null;
+      const mapping = touched && frame.current?.contains(touched) ? Number(touched.dataset.mappingId) : null;
 
-      setActiveMappingId((currentMappingId) => {
-        const nextMappingId = mappingId === currentMappingId ? null : mappingId;
-        pointerMapping.current = nextMappingId;
-        return nextMappingId;
+      setActiveMapping((current) => {
+        const next = mapping === current ? null : mapping;
+        pointerMapping.current = next;
+        return next;
       });
     };
 
@@ -355,25 +251,23 @@ export function QuoteView({ provenance, quote, sourceDetails, sourceLink }: Quot
       clearLightTimer();
       clearGraceTimer();
     };
-  }, [quote]);
+  }, [quotation]);
 
-  const interaction = { activeMappingId, mappingIndexes, onTokenPointerEnter };
+  const interaction = { activeMapping, onPointerEnter };
+  const { provenance } = quotation.attestation;
 
   return (
-    <QuoteFrame provenance={provenance} quotationRef={quotation} sourceDetails={sourceDetails} sourceLink={sourceLink}>
-      <p lang="zh-Hant" onPointerLeave={() => onTokenPointerEnter(null)}>
-        <SourceTokens
-          breaks={quote.alignment.breaks.attestation}
-          interaction={interaction}
-          tokens={quote.attestation.tokens}
-        />
+    <QuoteFrame
+      provenance={provenance.source.title}
+      quotationRef={frame}
+      sourceDetails={sourceDetailsOf(provenance)}
+      sourceLink={sourceLinkOf(quotation)}
+    >
+      <p lang="zh-Hant" onPointerLeave={() => onPointerEnter(null)}>
+        <ChineseText interaction={interaction} quotation={quotation} />
       </p>
-      <p onPointerLeave={() => onTokenPointerEnter(null)}>
-        <TargetTokens
-          breaks={quote.alignment.breaks.translation}
-          interaction={interaction}
-          tokens={quote.translation.tokens}
-        />
+      <p onPointerLeave={() => onPointerEnter(null)}>
+        <EnglishText interaction={interaction} quotation={quotation} />
       </p>
     </QuoteFrame>
   );

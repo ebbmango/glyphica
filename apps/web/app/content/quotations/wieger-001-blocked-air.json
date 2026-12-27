@@ -1,0 +1,33 @@
+{
+  "id": "867b1be3-84d6-49be-b37c-c87ea681ce16",
+  "tag": "wieger-001-blocked-air",
+  "attestation": {
+    "text": "气欲舒出。𠃑上礙於一也。",
+    "pinyin": ["qi4", "yu4", "shu1", "chu1", null, null, "shang4", "ai4", "yu2", "yi1", "ye3", null],
+    "provenance": {
+      "source": { "type": "classic", "title": "Shuowen Jiezi", "author": [] }
+    },
+    "link": "https://ctext.org/shuo-wen-jie-zi/kao-bu#:~:text=%E6%B0%94%E6%AC%B2%E8%88%92%E5%87%BA%E3%80%82%F0%A0%83%91%E4%B8%8A%E7%A4%99%E6%96%BC%E4%B8%80%E4%B9%9F%E3%80%82"
+  },
+  "translation": {
+    "text": "Air wishes to come out. The upward flow is blocked by the horizontal stroke.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[0, 1]], "en": [[0, 3]] },
+    { "zh": [[1, 2]], "en": [[4, 10]] },
+    { "zh": [[2, 3]], "en": [[14, 18]] },
+    { "zh": [[3, 4]], "en": [[19, 23]] },
+    { "zh": [[5, 6]], "en": [[35, 39]] },
+    { "zh": [[6, 7]], "en": [[28, 34]] },
+    { "zh": [[7, 8]], "en": [[43, 50]] },
+    { "zh": [[8, 9]], "en": [[51, 53]] },
+    { "zh": [[9, 10]], "en": [[58, 68], [69, 76]] },
+    { "zh": [[10, 11]], "en": [[40, 42]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [], "en": [24] }
+  }
+}

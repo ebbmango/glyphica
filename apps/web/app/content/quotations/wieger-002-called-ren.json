@@ -1,0 +1,30 @@
+{
+  "id": "b141ee49-0bcf-4131-ac8e-46ef0cc619ec",
+  "tag": "wieger-002-called-ren",
+  "attestation": {
+    "text": "上下相親，謂之仁。",
+    "pinyin": ["shang4", "xia4", "xiang1", "qin1", null, "wei4", "zhi1", "ren2", null],
+    "provenance": {
+      "source": { "type": "classic", "title": "The Book of Rites", "author": [] }
+    },
+    "link": "https://ctext.org/text.pl?if=gb&node=61476&show=parallel#:~:text=%E4%B8%8A%E4%B8%8B%E7%9B%B8%E8%A6%AA%EF%BC%8C%E8%AC%82%E4%B9%8B%E4%BB%81"
+  },
+  "translation": {
+    "text": "High and low hold one another dear; this is called rén.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[0, 1]], "en": [[0, 4]] },
+    { "zh": [[1, 2]], "en": [[9, 12]] },
+    { "zh": [[2, 3]], "en": [[18, 21], [22, 29]] },
+    { "zh": [[3, 4]], "en": [[13, 17], [30, 35]] },
+    { "zh": [[5, 6]], "en": [[41, 43], [44, 50]] },
+    { "zh": [[6, 7]], "en": [[36, 40]] },
+    { "zh": [[7, 8]], "en": [[51, 55]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [], "en": [36] }
+  }
+}

@@ -1,35 +1,41 @@
 import { act, fireEvent, render, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import * as quoteRegistry from "../content/quotes";
-import { quotationById } from "../content/quotes";
-// Run the Dao renderer/interaction regressions against the unchanged producer export.
-import { quoteSlicerDaoOne as l001aQ02DaoOne } from "../content/quotes/quote-slicer-dao-one";
-import type { AttestationTranslationAlignment } from "../quote-slicer-export";
+import { quotationByTag } from "../content/quotations";
+import type { Provenance, Quotation } from "../quotation-file";
 import { LegacyQuote, Quote, QuoteView } from "./quote";
 
-const l001aQ03OriginNumber = quotationById("L001A-Q03");
-const l001cQ01HeavenHighest = quotationById("L001C-Q01");
-const l001iQ01BlockedBreath = quotationById("L001I-Q01");
+const daoOne = quotationByTag("wieger-001-dao-one");
+const oneOrigin = quotationByTag("wieger-001-one-origin");
+const heavenHighest = quotationByTag("wieger-001-heaven-highest");
+const blockedAir = quotationByTag("wieger-001-blocked-air");
 
 function textWithAuthoredBreaks(element: Element): string {
   return Array.from(element.childNodes, (node) => {
     if (node.nodeName === "BR") return "\n";
     if (node instanceof Element) return textWithAuthoredBreaks(node);
     return node.textContent ?? "";
-  }).join("");
+  }).join("").replaceAll(" \n", "\n");
 }
 
-function token(paragraph: Element, id: number): HTMLElement {
-  const element = paragraph.querySelector(`[data-token-id="${id}"]`);
+/** The first piece of the paragraph that reads exactly so. */
+function piece(paragraph: Element, text: string): HTMLElement {
+  const found = Array.from(paragraph.querySelectorAll<HTMLElement>("span"))
+    .find((span) => span.textContent === text && !span.classList.contains("quote-source-group"));
+  if (!found) throw new Error(`no piece reads "${text}"`);
+  return found;
+}
 
-  expect(element).not.toBeNull();
-  return element as HTMLElement;
+/** The first space between two words. */
+const gap = (paragraph: Element) => piece(paragraph, " ");
+
+function paragraphs(container: Element): [chinese: Element, english: Element] {
+  const quotation = container.querySelector("blockquote.lesson-quote") as Element;
+  return [quotation.children[0], quotation.children[1]];
 }
 
 afterEach(() => {
   vi.useRealTimers();
-  vi.restoreAllMocks();
 });
 
 describe("LegacyQuote", () => {
@@ -68,193 +74,145 @@ describe("LegacyQuote", () => {
 });
 
 describe("Quote", () => {
-  it("shows the quotation file for its Quote ID, with that file's provenance and source link", () => {
-    const { container } = render(<Quote id="L001A-Q03" />);
+  it("shows the quotation with its tag, its source, its author and its link", () => {
+    const { container } = render(<Quote tag="wieger-001-one-origin" />);
     const quotation = container.querySelector("blockquote.lesson-quote") as Element;
 
+    expect(Array.from(quotation.children, ({ tagName }) => tagName)).toEqual(["P", "P", "FOOTER"]);
+    expect(quotation.children[0]).toHaveAttribute("lang", "zh-Hant");
     expect(quotation.children[0].textContent).toBe("一者，數之始也，物之極也。");
-    const sourceLink = within(quotation.children[2] as HTMLElement).getByRole("link", {
-      name: "Commentary on the Dao De Jing Wang Bi",
-    });
-    expect(sourceLink).toHaveAttribute("href", expect.stringMatching(/^https:\/\/ctext\.org\/dao-de-zhen-jing-zhu#:~:text=/));
+    expect(quotation.children[1].textContent).toBe("One is the origin of number and the utmost of things.");
+    const link = within(quotation.children[2] as HTMLElement).getByRole("link", { name: "Commentary on the Dao De Jing Wang Bi" });
+    expect(link).toHaveAttribute("href", expect.stringMatching(/^https:\/\/ctext\.org\/dao-de-zhen-jing-zhu#:~:text=/));
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(quotation).not.toHaveTextContent("yi1");
   });
 
-  it("passes the quotation file's source details to the display", () => {
-    vi.spyOn(quoteRegistry, "quotationById").mockReturnValue({ ...l001aQ03OriginNumber, sourceDetails: "Part II, Book VI" });
-    const { container } = render(<Quote id="L001A-Q03" />);
-    expect(container.querySelector(".quote-source-details")).toHaveTextContent("Part II, Book VI");
-  });
-
-  it("fails loudly for a Quote ID no file carries", () => {
-    expect(() => render(<Quote id="L001A-Q09" />)).toThrow(
-      'Unknown Quote ID "L001A-Q09": no file in app/content/quotes is named L001A-Q09-<slug>.json',
-    );
+  it("fails loudly for a tag no file carries", () => {
+    expect(() => render(<Quote tag="wieger-001-no-quotation" />)).toThrow('Unknown quotation tag "wieger-001-no-quotation"');
   });
 });
 
-describe("QuoteView", () => {
-  it.each(["https://example.com/witness", undefined])("shows details beneath a source title, with link %s", (sourceLink) => {
-    const { container } = render(
-      <QuoteView quote={l001aQ03OriginNumber} provenance="Book of Songs" sourceLink={sourceLink}
-        sourceDetails="Part II, Book VI, Ode VI, line 5" />,
-    );
-    const footer = container.querySelector(".quote-source") as HTMLElement;
-    const details = footer.querySelector(".quote-source-details") as HTMLElement;
-    expect(details).toHaveTextContent("Part II, Book VI, Ode VI, line 5");
-    if (sourceLink) {
-      const link = within(footer).getByRole("link", { name: "Book of Songs Part II, Book VI, Ode VI, line 5" });
-      expect(link).toHaveAttribute("href", sourceLink);
-      expect(link).toContainElement(details);
-    } else {
-      expect(footer.lastElementChild).toBe(details);
-      expect(within(footer).queryByRole("link")).toBeNull();
-    }
+describe("the source of a quotation", () => {
+  const withProvenance = (provenance: Omit<Provenance, "source">, author: string[] = [], link?: string): Quotation => ({
+    ...oneOrigin,
+    attestation: {
+      ...oneOrigin.attestation,
+      provenance: { source: { type: "classic", title: "Book of Songs", author }, ...provenance },
+      link,
+    },
+  });
+  const footer = (quotation: Quotation) =>
+    render(<QuoteView quotation={quotation} />).container.querySelector(".quote-source") as HTMLElement;
+
+  it.each<[string, Omit<Provenance, "source">, string[]]>([
+    ["Xu Kai · vol. 35", { label: "volume", locator: "35" }, ["Xu Kai"]],
+    ["Vol. 412, Biography of Wang Deng", { label: "volume", locator: "412, Biography of Wang Deng" }, []],
+    ["“Quli I”, §2", { locator: "“Quli I”, §2" }, []],
+    ["Xu Kai, Li Shigu", {}, ["Xu Kai", "Li Shigu"]],
+  ])("reads “%s” below the title", (line, place, author) => {
+    expect(footer(withProvenance(place, author)).querySelector(".quote-source-details")).toHaveTextContent(line);
   });
 
-  it.each([undefined, "", "  "])("adds no details markup for %j", (sourceDetails) => {
-    const { container } = render(<QuoteView quote={l001aQ03OriginNumber} provenance="Book of Songs" sourceDetails={sourceDetails} />);
-    expect(container.querySelector(".quote-source")?.innerHTML).toBe("Book of Songs");
+  it("adds no details markup when there is no author and no place", () => {
+    expect(footer(withProvenance({})).innerHTML).toBe("Book of Songs");
   });
 
-  it("rebuilds a passage from its aligned token sequences", () => {
-    const { container } = render(
-      <QuoteView
-        provenance="Wang Bi’s notes on the Dao De Jing"
-        quote={l001aQ03OriginNumber}
-        sourceLink="https://ctext.org/dao-de-zhen-jing-zhu#n90518"
-      />,
-    );
-
-    const quotation = container.querySelector("blockquote.lesson-quote");
-
-    expect(quotation).not.toBeNull();
-    expect(Array.from(quotation?.children ?? [], ({ tagName }) => tagName)).toEqual(["P", "P", "FOOTER"]);
-
-    const source = quotation?.children[0];
-    expect(source).toHaveAttribute("lang", "zh-Hant");
-    expect(source?.textContent).toBe("一者，數之始也，物之極也。");
-    expect(source?.querySelectorAll("br")).toHaveLength(0);
-
-    const target = quotation?.children[1];
-    expect(target?.textContent).toBe("One is the origin of number and the utmost of things.");
-    expect(target?.querySelectorAll("br")).toHaveLength(0);
-
-    const provenance = quotation?.children[2];
-    const sourceLink = within(provenance as HTMLElement).getByRole("link", {
-      name: "Wang Bi’s notes on the Dao De Jing",
-    });
-    expect(sourceLink).toHaveAttribute("href", "https://ctext.org/dao-de-zhen-jing-zhu#n90518");
-    expect(sourceLink).toHaveAttribute("target", "_blank");
-    expect(sourceLink).toHaveAttribute("rel", "noopener noreferrer");
-    expect(quotation).not.toHaveTextContent("yi1");
-    expect(quotation).not.toHaveTextContent("shu4");
+  it("links to the exact sentence, or else to the place in the source", () => {
+    const place = "https://example.com/place";
+    const sentence = "https://example.com/sentence";
+    expect(within(footer(withProvenance({ link: place }))).getByRole("link")).toHaveAttribute("href", place);
+    expect(within(footer(withProvenance({ link: place }, [], sentence))).getByRole("link")).toHaveAttribute("href", sentence);
   });
+});
 
-  it("rebuilds the migrated passage with alignment-owned line breaks", () => {
-    const { container } = render(
-      <QuoteView
-        provenance="Shuowen Jiezi"
-        quote={l001aQ02DaoOne}
-        sourceLink="https://ctext.org/shuo-wen-jie-zi/yi-bu#n26162"
-      />,
-    );
+describe("the text of a quotation", () => {
+  it("breaks its lines where the file says", () => {
+    const [chinese, english] = paragraphs(render(<QuoteView quotation={daoOne} />).container);
 
-    const quotation = container.querySelector("blockquote.lesson-quote");
-    const source = quotation?.children[0] as Element;
-    const target = quotation?.children[1] as Element;
-    const provenance = quotation?.children[2] as HTMLElement;
-
-    expect(textWithAuthoredBreaks(source)).toBe("惟初太始，道立於一，\n造分天地，化成萬物。");
-    expect(textWithAuthoredBreaks(target)).toBe(
+    expect(textWithAuthoredBreaks(chinese)).toBe("惟初太始，道立於一，\n造分天地，化成萬物。");
+    expect(textWithAuthoredBreaks(english)).toBe(
       "At the very beginning, at the great origin,\nthe Dao was established in One.\nIt created and separated Heaven and Earth,\ntransforming into all things.",
     );
-
-    const sourceLink = within(provenance).getByRole("link", { name: "Shuowen Jiezi" });
-    expect(sourceLink).toHaveAttribute("href", "https://ctext.org/shuo-wen-jie-zi/yi-bu#n26162");
-    expect(quotation).not.toHaveTextContent("chu1");
   });
 
-  it("preserves boundary whitespace with or without an editorial break", () => {
-    const { container, rerender } = render(<QuoteView quote={l001iQ01BlockedBreath} />);
-    const target = container.querySelector("blockquote.lesson-quote")?.children[1] as Element;
-
-    expect(textWithAuthoredBreaks(target)).toBe(
-      "Air wishes to come out.\nThe upward flow is blocked by the horizontal stroke.",
-    );
-
-    const passageWithoutBreak = {
-      ...l001iQ01BlockedBreath,
-      alignment: {
-        ...l001iQ01BlockedBreath.alignment,
-        breaks: { ...l001iQ01BlockedBreath.alignment.breaks, translation: [] },
-      },
-    } satisfies AttestationTranslationAlignment;
-
-    rerender(<QuoteView quote={passageWithoutBreak} />);
-
-    const unbrokenTarget = container.querySelector("blockquote.lesson-quote")?.children[1] as Element;
-    expect(textWithAuthoredBreaks(unbrokenTarget)).toBe(
-      "Air wishes to come out. The upward flow is blocked by the horizontal stroke.",
-    );
+  it("keeps the space at a line break, for the screens that do not break there", () => {
+    const [, english] = paragraphs(render(<QuoteView quotation={blockedAir} />).container);
+    expect(english.textContent).toBe(blockedAir.translation.text);
   });
 
-  it("marks only translated Chinese characters as non-italic", () => {
-    const { container } = render(<QuoteView quote={l001cQ01HeavenHighest} />);
-    const target = container.querySelector("blockquote.lesson-quote")?.children[1] as Element;
-    const hanzi = token(target, 0);
-    const translatedText = token(target, 2);
+  it("marks each line break with the screen sizes it belongs to", () => {
+    const quotation: Quotation = { ...daoOne, breaks: { sm: { zh: [5, 10], en: [] }, md: { zh: [10] }, xl: { zh: [] } } };
+    const [chinese] = paragraphs(render(<QuoteView quotation={quotation} />).container);
+    expect(Array.from(chinese.querySelectorAll("br"), (br) => br.dataset.sizes)).toEqual(["sm", "sm md lg"]);
 
-    expect(hanzi).toHaveTextContent("天");
-    expect(hanzi).toHaveClass("quote-target-hanzi");
-    expect(translatedText).toHaveTextContent("is");
-    expect(translatedText).not.toHaveClass("quote-target-hanzi");
+    const [same] = paragraphs(render(<QuoteView quotation={daoOne} />).container);
+    expect(Array.from(same.querySelectorAll("br"), (br) => br.dataset.sizes)).toEqual([undefined]);
   });
 
-  it("uses token order and explicit boundary positions", () => {
-    const multilineQuote = {
-      attestation: {
-        tokens: [
-          { id: 9, text: "甲", pinyin: undefined, type: "character" },
-          { id: 3, text: "，", pinyin: null, type: "punctuation" },
-          { id: 7, text: "乙", pinyin: "yi3", type: "character" },
-        ],
-      },
-      translation: {
-        tokens: [
-          { id: 20, text: "First", type: "text" },
-          { id: 4, text: "  ", type: "whitespace" },
-          { id: 12, text: "part", type: "text" },
-          { id: 1, text: "Second", type: "text" },
-        ],
-      },
-      alignment: {
-        mappings: [],
-        breaks: { attestation: [2], translation: [3] },
-      },
-    } satisfies AttestationTranslationAlignment;
+  it("never parts a character from the punctuation after it", () => {
+    const [chinese] = paragraphs(render(<QuoteView quotation={oneOrigin} />).container);
+    const groups = Array.from(chinese.querySelectorAll(".quote-source-group"), (group) => group.textContent);
+    expect(groups).toEqual(["一", "者，", "數", "之", "始", "也，", "物", "之", "極", "也。"]);
+  });
 
-    const { container } = render(<QuoteView provenance="An unlinked textual witness" quote={multilineQuote} />);
-    const quotation = container.querySelector("blockquote.lesson-quote");
-    const source = quotation?.children[0];
-    const target = quotation?.children[1];
-    const provenance = quotation?.children[2];
+  it("marks the Chinese inside a translation as Chinese, and nothing else (#56)", () => {
+    const [, english] = paragraphs(render(<QuoteView quotation={heavenHighest} />).container);
+    const marked = Array.from(english.querySelectorAll('[lang="zh-Hant"]'), (each) => each.textContent);
 
-    expect(textWithAuthoredBreaks(source as Element)).toBe("甲，\n乙");
-    expect(textWithAuthoredBreaks(target as Element)).toBe("First  part\nSecond");
-    expect(provenance).toHaveTextContent("An unlinked textual witness");
-    expect(within(provenance as HTMLElement).queryByRole("link")).not.toBeInTheDocument();
+    expect(marked).toEqual(["天", "一", "大"]);
+    expect(piece(english, "天")).toHaveClass("quote-target-hanzi");
+    expect(piece(english, "is")).not.toHaveClass("quote-target-hanzi");
+  });
+});
+
+describe("highlighting", () => {
+  it("lights “the” and “foundation” when the pointer rests on 本", () => {
+    vi.useFakeTimers();
+    const [chinese, english] = paragraphs(render(<Quote tag="wieger-001-one-foundation" />).container);
+
+    fireEvent.pointerEnter(piece(chinese, "本"));
+    act(() => vi.advanceTimersByTime(500));
+
+    const lit = Array.from(english.querySelectorAll(".quote-token-active"), (each) => each.textContent);
+    expect(lit).toEqual(["the", "foundation"]);
+  });
+
+  it("lights the punctuation of a word with it", () => {
+    vi.useFakeTimers();
+    const [chinese, english] = paragraphs(render(<QuoteView quotation={oneOrigin} />).container);
+
+    fireEvent.pointerEnter(piece(chinese, "物"));
+    act(() => vi.advanceTimersByTime(500));
+
+    expect(piece(english, "things.").style.color).toBe("var(--red)");
+  });
+
+  it("keeps a word lit while the pointer crosses punctuation that no mapping covers", () => {
+    vi.useFakeTimers();
+    const [chinese] = paragraphs(render(<QuoteView quotation={daoOne} />).container);
+    const word = piece(chinese, "始");
+    const comma = piece(chinese, "，");
+
+    fireEvent.pointerEnter(word);
+    act(() => vi.advanceTimersByTime(500));
+    fireEvent.pointerEnter(comma);
+
+    expect(word.style.color).toBe("var(--red)");
+    expect(comma.style.color).toBe("");
   });
 
   it("activates every member of a many-to-many mapping after the cold delay", () => {
     vi.useFakeTimers();
 
-    const { container } = render(<QuoteView quote={l001aQ02DaoOne} />);
+    const { container } = render(<QuoteView quotation={daoOne} />);
     const quotation = container.querySelector("blockquote.lesson-quote");
     const source = quotation?.children[0] as Element;
     const target = quotation?.children[1] as Element;
-    const firstMember = token(source, 15);
-    const secondMember = token(source, 16);
-    const targetMember = token(target, 42);
+    const firstMember = piece(source, "化");
+    const secondMember = piece(source, "成");
+    const targetMember = piece(target, "transforming");
 
     fireEvent.pointerEnter(firstMember);
     act(() => vi.advanceTimersByTime(499));
@@ -270,20 +228,20 @@ describe("QuoteView", () => {
     expect(targetMember.style.color).toBe("var(--red)");
   });
 
-  it("activates an unsorted mapping from the target without changing rendered order", () => {
+  it("activates a mapping from the translation without changing rendered order", () => {
     vi.useFakeTimers();
 
-    const { container } = render(<QuoteView quote={l001aQ02DaoOne} />);
+    const { container } = render(<QuoteView quotation={daoOne} />);
     const quotation = container.querySelector("blockquote.lesson-quote");
     const source = quotation?.children[0] as Element;
     const target = quotation?.children[1] as Element;
 
-    fireEvent.pointerEnter(token(target, 4));
+    fireEvent.pointerEnter(piece(target, "very"));
     act(() => vi.advanceTimersByTime(500));
 
-    expect(token(source, 1).style.color).toBe("var(--red)");
-    expect(token(target, 4).style.color).toBe("var(--red)");
-    expect(token(target, 6).style.color).toBe("var(--red)");
+    expect(piece(source, "初").style.color).toBe("var(--red)");
+    expect(piece(target, "very").style.color).toBe("var(--red)");
+    expect(piece(target, "beginning,").style.color).toBe("var(--red)");
     expect(textWithAuthoredBreaks(target)).toBe(
       "At the very beginning, at the great origin,\nthe Dao was established in One.\nIt created and separated Heaven and Earth,\ntransforming into all things.",
     );
@@ -292,10 +250,10 @@ describe("QuoteView", () => {
   it("does not restart pending activation or flicker active color within one mapping", () => {
     vi.useFakeTimers();
 
-    const { container } = render(<QuoteView quote={l001aQ02DaoOne} />);
+    const { container } = render(<QuoteView quotation={daoOne} />);
     const source = container.querySelector("blockquote.lesson-quote")?.children[0] as Element;
-    const firstMember = token(source, 15);
-    const secondMember = token(source, 16);
+    const firstMember = piece(source, "化");
+    const secondMember = piece(source, "成");
 
     fireEvent.pointerEnter(firstMember);
     act(() => vi.advanceTimersByTime(400));
@@ -310,83 +268,41 @@ describe("QuoteView", () => {
     expect(secondMember.style.color).toBe("var(--red)");
   });
 
-  it("keeps equal source and target IDs independent for one-sided mappings", () => {
-    vi.useFakeTimers();
-
-    const oneSidedQuote = {
-      attestation: {
-        tokens: [{ id: 0, text: "甲", pinyin: null, type: "character" }],
-      },
-      translation: {
-        tokens: [{ id: 0, text: "Alpha", type: "text" }],
-      },
-      alignment: {
-        mappings: [
-          { id: "source-only", sourceTokenIds: [0], targetTokenIds: [] },
-          { id: "target-only", sourceTokenIds: [], targetTokenIds: [0] },
-        ],
-        breaks: { attestation: [], translation: [] },
-      },
-    } satisfies AttestationTranslationAlignment;
-
-    const sourceRender = render(<QuoteView quote={oneSidedQuote} />);
-    const sourceParagraph = sourceRender.container.querySelector("blockquote")?.children[0] as Element;
-    const targetParagraph = sourceRender.container.querySelector("blockquote")?.children[1] as Element;
-
-    fireEvent.pointerEnter(token(sourceParagraph, 0));
-    act(() => vi.advanceTimersByTime(500));
-
-    expect(token(sourceParagraph, 0).style.color).toBe("var(--red)");
-    expect(token(targetParagraph, 0).style.color).toBe("");
-
-    sourceRender.unmount();
-
-    const targetRender = render(<QuoteView quote={oneSidedQuote} />);
-    const nextSourceParagraph = targetRender.container.querySelector("blockquote")?.children[0] as Element;
-    const nextTargetParagraph = targetRender.container.querySelector("blockquote")?.children[1] as Element;
-
-    fireEvent.pointerEnter(token(nextTargetParagraph, 0));
-    act(() => vi.advanceTimersByTime(500));
-
-    expect(token(nextSourceParagraph, 0).style.color).toBe("");
-    expect(token(nextTargetParagraph, 0).style.color).toBe("var(--red)");
-  });
-
   it("clears immediately when the pointer enters an unmapped source or target token", () => {
     vi.useFakeTimers();
 
-    const { container } = render(<QuoteView quote={l001aQ02DaoOne} />);
+    const { container } = render(<QuoteView quotation={daoOne} />);
     const quotation = container.querySelector("blockquote") as Element;
     const source = quotation.children[0] as Element;
     const target = quotation.children[1] as Element;
-    const mappedOne = token(source, 1);
+    const mappedOne = piece(source, "初");
 
     fireEvent.pointerEnter(mappedOne);
     act(() => vi.advanceTimersByTime(500));
     expect(mappedOne.style.color).toBe("var(--red)");
 
-    fireEvent.pointerEnter(token(source, 0));
+    fireEvent.pointerEnter(piece(source, "惟"));
 
     expect(mappedOne.style.color).toBe("");
 
-    const targetOne = token(target, 4);
+    const targetOne = piece(target, "very");
     fireEvent.pointerEnter(targetOne);
     act(() => vi.advanceTimersByTime(300));
     expect(targetOne.style.color).toBe("var(--red)");
 
-    fireEvent.pointerEnter(token(target, 0));
+    fireEvent.pointerEnter(piece(target, "At"));
     expect(targetOne.style.color).toBe("");
   });
 
   it("cancels pending work and clears active color when either paragraph is left", () => {
     vi.useFakeTimers();
 
-    const { container } = render(<QuoteView quote={l001aQ02DaoOne} />);
+    const { container } = render(<QuoteView quotation={daoOne} />);
     const quotation = container.querySelector("blockquote") as Element;
     const source = quotation.children[0] as Element;
     const target = quotation.children[1] as Element;
-    const sourceOne = token(source, 1);
-    const targetOne = token(target, 4);
+    const sourceOne = piece(source, "初");
+    const targetOne = piece(target, "very");
 
     fireEvent.pointerEnter(sourceOne);
     act(() => vi.advanceTimersByTime(400));
@@ -405,12 +321,12 @@ describe("QuoteView", () => {
   it("retains active mapping A until mapping B activates after the warm delay", () => {
     vi.useFakeTimers();
 
-    const { container } = render(<QuoteView quote={l001aQ02DaoOne} />);
+    const { container } = render(<QuoteView quotation={daoOne} />);
     const quotation = container.querySelector("blockquote") as Element;
     const source = quotation.children[0] as Element;
     const target = quotation.children[1] as Element;
-    const mappingA = token(source, 1);
-    const mappingB = token(source, 2);
+    const mappingA = piece(source, "初");
+    const mappingB = piece(source, "太");
 
     fireEvent.pointerEnter(mappingA);
     act(() => vi.advanceTimersByTime(500));
@@ -424,20 +340,20 @@ describe("QuoteView", () => {
 
     expect(mappingA.style.color).toBe("");
     expect(mappingB.style.color).toBe("var(--red)");
-    expect(token(target, 12).style.color).toBe("var(--red)");
+    expect(piece(target, "great").style.color).toBe("var(--red)");
   });
 
   it("uses the warm delay only during the 500 ms grace period", () => {
     vi.useFakeTimers();
 
-    const { container } = render(<QuoteView quote={l001aQ02DaoOne} />);
+    const { container } = render(<QuoteView quotation={daoOne} />);
     const source = container.querySelector("blockquote")?.children[0] as Element;
-    const mappingA = token(source, 1);
-    const mappingB = token(source, 2);
+    const mappingA = piece(source, "初");
+    const mappingB = piece(source, "太");
 
     fireEvent.pointerEnter(mappingA);
     act(() => vi.advanceTimersByTime(500));
-    fireEvent.pointerEnter(token(source, 0));
+    fireEvent.pointerEnter(piece(source, "惟"));
     fireEvent.pointerEnter(mappingB);
     act(() => vi.advanceTimersByTime(299));
     expect(mappingB.style.color).toBe("");
@@ -445,7 +361,7 @@ describe("QuoteView", () => {
     act(() => vi.advanceTimersByTime(1));
     expect(mappingB.style.color).toBe("var(--red)");
 
-    fireEvent.pointerEnter(token(source, 0));
+    fireEvent.pointerEnter(piece(source, "惟"));
     act(() => vi.advanceTimersByTime(500));
     fireEvent.pointerEnter(mappingA);
     act(() => vi.advanceTimersByTime(300));
@@ -458,47 +374,36 @@ describe("QuoteView", () => {
   it("retains the active mapping across target whitespace and an internal gap", () => {
     vi.useFakeTimers();
 
-    const { container } = render(<QuoteView quote={l001aQ02DaoOne} />);
+    const { container } = render(<QuoteView quotation={daoOne} />);
     const target = container.querySelector("blockquote")?.children[1] as Element;
-    const targetOne = token(target, 4);
+    const targetOne = piece(target, "very");
 
     fireEvent.pointerEnter(targetOne);
     act(() => vi.advanceTimersByTime(500));
     expect(targetOne.style.color).toBe("var(--red)");
 
-    fireEvent.pointerEnter(token(target, 5));
+    fireEvent.pointerEnter(gap(target));
     expect(targetOne.style.color).toBe("var(--red)");
 
     fireEvent.pointerEnter(target);
     expect(targetOne.style.color).toBe("var(--red)");
   });
 
-  it("cancels pending timers when the export changes or the quotation unmounts", () => {
+  it("cancels pending timers when the quotation changes or the quotation unmounts", () => {
     vi.useFakeTimers();
 
-    const replacementQuote = {
-      ...l001aQ02DaoOne,
-      alignment: {
-        ...l001aQ02DaoOne.alignment,
-        mappings: [
-          {
-            id: l001aQ02DaoOne.alignment.mappings[0].id,
-            sourceTokenIds: [2],
-            targetTokenIds: [],
-          },
-        ],
-      },
-    } satisfies AttestationTranslationAlignment;
-    const quoteRender = render(<QuoteView quote={l001aQ02DaoOne} />);
+    // 太 takes the place of 初 as the first mapping.
+    const replacement: Quotation = { ...daoOne, mappings: [{ zh: [[2, 3]], en: [[0, 2]] }] };
+    const quoteRender = render(<QuoteView quotation={daoOne} />);
     const originalSource = quoteRender.container.querySelector("blockquote")?.children[0] as Element;
 
-    fireEvent.pointerEnter(token(originalSource, 1));
+    fireEvent.pointerEnter(piece(originalSource, "初"));
     act(() => vi.advanceTimersByTime(400));
-    quoteRender.rerender(<QuoteView quote={replacementQuote} />);
+    quoteRender.rerender(<QuoteView quotation={replacement} />);
     act(() => vi.advanceTimersByTime(100));
 
     const replacementSource = quoteRender.container.querySelector("blockquote")?.children[0] as Element;
-    const replacementMember = token(replacementSource, 2);
+    const replacementMember = piece(replacementSource, "太");
     expect(replacementMember.style.color).toBe("");
 
     fireEvent.pointerEnter(replacementMember);
@@ -509,9 +414,9 @@ describe("QuoteView", () => {
 
     quoteRender.unmount();
 
-    const pendingRender = render(<QuoteView quote={l001aQ02DaoOne} />);
+    const pendingRender = render(<QuoteView quotation={daoOne} />);
     const pendingSource = pendingRender.container.querySelector("blockquote")?.children[0] as Element;
-    fireEvent.pointerEnter(token(pendingSource, 1));
+    fireEvent.pointerEnter(piece(pendingSource, "初"));
     expect(vi.getTimerCount()).toBe(1);
 
     pendingRender.unmount();
@@ -523,16 +428,16 @@ describe("QuoteView", () => {
 
     const { container } = render(
       <div>
-        <QuoteView quote={l001aQ02DaoOne} />
+        <QuoteView quotation={daoOne} />
         <button type="button">Outside the quotation</button>
       </div>,
     );
     const quotation = container.querySelector("blockquote") as Element;
     const source = quotation.children[0] as Element;
     const target = quotation.children[1] as Element;
-    const sourceOne = token(source, 1);
-    const targetOne = token(target, 4);
-    const otherMapping = token(source, 2);
+    const sourceOne = piece(source, "初");
+    const targetOne = piece(target, "very");
+    const otherMapping = piece(source, "太");
 
     fireEvent.touchStart(sourceOne);
     expect(sourceOne.style.color).toBe("var(--red)");
@@ -548,7 +453,7 @@ describe("QuoteView", () => {
     expect(otherMapping.style.color).toBe("");
     expect(sourceOne.style.color).toBe("var(--red)");
 
-    fireEvent.touchStart(token(source, 0));
+    fireEvent.touchStart(piece(source, "惟"));
     expect(sourceOne.style.color).toBe("");
 
     fireEvent.touchStart(targetOne);
@@ -559,15 +464,15 @@ describe("QuoteView", () => {
   it("keeps touch selection exclusive across quotations", () => {
     const { container } = render(
       <>
-        <QuoteView quote={l001aQ03OriginNumber} />
-        <QuoteView quote={l001aQ02DaoOne} />
+        <QuoteView quotation={oneOrigin} />
+        <QuoteView quotation={daoOne} />
       </>,
     );
     const quotations = container.querySelectorAll("blockquote");
     const firstSource = quotations[0].children[0] as Element;
     const secondSource = quotations[1].children[0] as Element;
-    const firstMapping = token(firstSource, 0);
-    const secondMapping = token(secondSource, 1);
+    const firstMapping = piece(firstSource, "一");
+    const secondMapping = piece(secondSource, "初");
 
     fireEvent.touchStart(firstMapping);
     expect(firstMapping.style.color).toBe("var(--red)");
@@ -580,14 +485,14 @@ describe("QuoteView", () => {
   it("cancels hover work, resets warmth, and guards synthetic pointer events after touch", () => {
     vi.useFakeTimers();
 
-    const { container } = render(<QuoteView quote={l001aQ02DaoOne} />);
+    const { container } = render(<QuoteView quotation={daoOne} />);
     const source = container.querySelector("blockquote")?.children[0] as Element;
-    const mappingA = token(source, 1);
-    const mappingB = token(source, 2);
+    const mappingA = piece(source, "初");
+    const mappingB = piece(source, "太");
 
     fireEvent.pointerEnter(mappingA);
     act(() => vi.advanceTimersByTime(500));
-    fireEvent.pointerEnter(token(source, 0));
+    fireEvent.pointerEnter(piece(source, "惟"));
     expect(vi.getTimerCount()).toBe(1);
 
     fireEvent.touchStart(mappingB);
@@ -611,12 +516,12 @@ describe("QuoteView", () => {
   it("replaces and removes document touch coordination with the quotation lifecycle", () => {
     const addEventListener = vi.spyOn(document, "addEventListener");
     const removeEventListener = vi.spyOn(document, "removeEventListener");
-    const quoteRender = render(<QuoteView quote={l001aQ02DaoOne} />);
+    const quoteRender = render(<QuoteView quotation={daoOne} />);
     const firstTouchListener = addEventListener.mock.calls.find(([type]) => type === "touchstart")?.[1];
 
     expect(firstTouchListener).toBeDefined();
 
-    quoteRender.rerender(<QuoteView quote={{ ...l001aQ02DaoOne }} />);
+    quoteRender.rerender(<QuoteView quotation={{ ...daoOne }} />);
     const touchListeners = addEventListener.mock.calls.filter(([type]) => type === "touchstart");
     const replacementTouchListener = touchListeners.at(-1)?.[1];
 
@@ -630,10 +535,10 @@ describe("QuoteView", () => {
   it("changes only active text color and removes its presentation immediately on clear", () => {
     vi.useFakeTimers();
 
-    const { container } = render(<QuoteView quote={l001aQ02DaoOne} />);
+    const { container } = render(<QuoteView quotation={daoOne} />);
     const source = container.querySelector("blockquote")?.children[0] as Element;
-    const activeToken = token(source, 1);
-    const restingToken = token(source, 0);
+    const activeToken = piece(source, "初");
+    const restingToken = piece(source, "惟");
 
     fireEvent.pointerEnter(activeToken);
     act(() => vi.advanceTimersByTime(500));

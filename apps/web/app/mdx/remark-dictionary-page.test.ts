@@ -7,7 +7,7 @@ const compile = async (source: string, path?: string) => (await compileDictionar
 
 const page = `Prose may come before, between and after the entries.
 
-<Quote id="L001A-Q01" />
+<Quote tag="wieger-001-one-foundation" />
 
 <Entry>
   <Reading pinyin="xuè" />
@@ -16,7 +16,7 @@ const page = `Prose may come before, between and after the entries.
   <Sense gloss="blood">
     The blood of people and animals.
 
-    <Quote id="L001J-Q01" />
+    <Quote tag="wieger-001-sacrificial-blood" />
   </Sense>
 
   <Sense gloss="related by birth" />
@@ -24,15 +24,15 @@ const page = `Prose may come before, between and after the entries.
 `;
 
 describe("remarkDictionaryPage", () => {
-  it("exports the page's headword, readings, glosses and each sense's example Quote IDs", async () => {
+  it("exports the page's headword, readings, glosses and each sense's example quotations", async () => {
     expect(await compile(page)).toEqual({
       headword: "血",
       entries: [
         {
           readings: ["xuè", "xiě"],
           senses: [
-            { gloss: "blood", quoteIds: ["L001J-Q01"] },
-            { gloss: "related by birth", quoteIds: [] },
+            { gloss: "blood", quotationTags: ["wieger-001-sacrificial-blood"] },
+            { gloss: "related by birth", quotationTags: [] },
           ],
         },
       ],
@@ -78,15 +78,15 @@ describe("remarkDictionaryPage", () => {
     await expect(compile(page.replace(' gloss="blood"', ""))).rejects.toThrow(
       '血.mdx: a <Sense> needs a gloss written in quotes, as in gloss="blood"',
     );
-    await expect(compile(page.replace("L001J-Q01", "L001J-Q09"))).rejects.toThrow(
-      '血.mdx: <Quote id="L001J-Q09"> has no quotation file',
+    await expect(compile(page.replace("wieger-001-sacrificial-blood", "wieger-001-no-quotation"))).rejects.toThrow(
+      '血.mdx: <Quote tag="wieger-001-no-quotation"> has no quotation file',
     );
     // Outside the entries too.
-    await expect(compile(page.replace("L001A-Q01", "L001A-Q09"))).rejects.toThrow(
-      '血.mdx: <Quote id="L001A-Q09"> has no quotation file',
+    await expect(compile(page.replace("wieger-001-one-foundation", "wieger-001-no-quotation"))).rejects.toThrow(
+      '血.mdx: <Quote tag="wieger-001-no-quotation"> has no quotation file',
     );
-    await expect(compile(page.replace('id="L001J-Q01"', 'id={"L001J-Q01"}'))).rejects.toThrow(
-      '血.mdx: a <Quote> writes its Quote ID in quotes, as in id="L001J-Q01"',
+    await expect(compile(page.replace('tag="wieger-001-sacrificial-blood"', 'tag={"wieger-001-sacrificial-blood"}'))).rejects.toThrow(
+      '血.mdx: a <Quote> writes its tag in quotes, as in tag="wieger-001-one-foundation"',
     );
   });
 

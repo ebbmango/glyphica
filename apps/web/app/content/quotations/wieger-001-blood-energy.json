@@ -1,0 +1,44 @@
+{
+  "id": "ece38f39-2e4a-452c-8e79-f7f1eafc17ed",
+  "tag": "wieger-001-blood-energy",
+  "attestation": {
+    "text": "少之時，血氣未定及其壯也，血氣方剛及其老也，血氣既衰",
+    "pinyin": ["shao4", "zhi1", "shi2", null, "xue4", "qi4", "wei4", "ding4", "ji2", "qi2", "zhuang4", "ye3", null, "xue4", "qi4", "fang1", "gang1", "ji2", "qi2", "lao3", "ye3", null, "xue4", "qi4", "ji4", "shuai1"],
+    "provenance": {
+      "source": { "type": "classic", "title": "The Analects", "author": [] }
+    },
+    "link": "https://ctext.org/analects/ji-shi/zh#:~:text=%E5%B0%91%E4%B9%8B%E6%99%82,%E8%A1%80%E6%B0%A3%E6%97%A2%E8%A1%B0"
+  },
+  "translation": {
+    "text": "At the time of youth, blood and vital energy are not yet settled; reaching one's maturity, blood and vital energy are then strong; reaching one's seniority, blood and vital energy have already declined.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[0, 1]], "en": [[15, 21]] },
+    { "zh": [[1, 2]], "en": [[12, 14]] },
+    { "zh": [[2, 3]], "en": [[7, 11]] },
+    { "zh": [[4, 5]], "en": [[22, 27]] },
+    { "zh": [[5, 6]], "en": [[32, 37], [38, 44]] },
+    { "zh": [[6, 7]], "en": [[49, 52], [53, 56]] },
+    { "zh": [[7, 8]], "en": [[57, 65]] },
+    { "zh": [[8, 9]], "en": [[66, 74]] },
+    { "zh": [[9, 10]], "en": [[75, 80]] },
+    { "zh": [[10, 11]], "en": [[81, 90]] },
+    { "zh": [[13, 14]], "en": [[91, 96]] },
+    { "zh": [[14, 15]], "en": [[101, 106], [107, 113]] },
+    { "zh": [[15, 16]], "en": [[118, 122]] },
+    { "zh": [[16, 17]], "en": [[123, 130]] },
+    { "zh": [[17, 18]], "en": [[131, 139]] },
+    { "zh": [[18, 19]], "en": [[140, 145]] },
+    { "zh": [[19, 20]], "en": [[146, 156]] },
+    { "zh": [[22, 23]], "en": [[157, 162]] },
+    { "zh": [[23, 24]], "en": [[167, 172], [173, 179]] },
+    { "zh": [[24, 25]], "en": [[185, 192]] },
+    { "zh": [[25, 26]], "en": [[193, 202]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [8, 17], "en": [66, 131] }
+  }
+}

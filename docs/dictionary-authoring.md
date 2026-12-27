@@ -17,7 +17,7 @@ reads to make the dictionary's index, search and flashcards, so it checks them.
   <Sense gloss="blood">
     The blood of people and animals.
 
-    <Quote id="L001J-Q03" />
+    <Quote tag="wieger-001-blood-energy" />
   </Sense>
 </Entry>
 ```
@@ -54,7 +54,7 @@ pnpm missing-dictionary-pages
 | `<Entry>…</Entry>` | One treatment of the headword: the readings and senses that belong together. A headword standing for genuinely different words, such as 行, has one entry per word. A page has at least one. |
 | `<Reading pinyin="xuè" />` | One modern Mandarin pronunciation, in lower-case pinyin with its tone mark. Pronunciations sharing the same senses are readings of one entry, as 血's are. An entry has at least one. |
 | `<Sense gloss="blood">…</Sense>` | One meaning. The gloss is its short English: the sense's line in its entry's numbered list, and what the index, search and flashcards show. The paragraphs inside explain the sense, with any usage note (a period, region or register it belongs to). An entry has at least one. |
-| `<Quote id="L001J-Q01" />` | A quotation by its Quote ID. Inside a `<Sense>`, it is one of the sense's examples: a passage that uses the word in that sense, shown plainly as its Chinese, its translation and its source. A dictionary's definition, such as the *Shuowen Jiezi*'s, is not an example: write it outside the entries, in the etymology. |
+| `<Quote tag="wieger-001-sacrificial-blood" />` | A quotation by its tag. Inside a `<Sense>`, it is one of the sense's examples: a passage that uses the word in that sense, shown plainly as its Chinese, its translation and its source. A dictionary's definition, such as the *Shuowen Jiezi*'s, is not an example: write it outside the entries, in the etymology. |
 
 ## What the build checks
 
@@ -70,5 +70,5 @@ every committed page, so a broken page also stops the deploy. It fails when:
   pinyin puts it: `xuè`, not `xue4`, `xue`, `Xuè` or `xùe`. A neutral-tone
   reading (了 `le`) is not supported yet;
 - a `<Sense>` has no `gloss`;
-- a `<Quote>` writes its Quote ID in braces, or names one that no quotation
-  file carries.
+- a `<Quote>` writes its tag in braces, or names one that no quotation file
+  carries.

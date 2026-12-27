@@ -1,0 +1,28 @@
+{
+  "id": "92fab387-d06c-47e4-8676-75bb071205c1",
+  "tag": "wieger-002-pleasure-extremes",
+  "attestation": {
+    "text": "樂不可極。",
+    "pinyin": ["le4", "bu4", "ke3", "ji2", null],
+    "provenance": {
+      "source": { "type": "classic", "title": "The Book of Rites", "author": [] },
+      "locator": "“Quli I” (Rules of Propriety I), §2"
+    },
+    "link": "https://ctext.org/text.pl?if=en&node=9482&show=parallel"
+  },
+  "translation": {
+    "text": "Pleasure must not be carried to extremes.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[0, 1]], "en": [[0, 8]] },
+    { "zh": [[1, 2]], "en": [[14, 17]] },
+    { "zh": [[2, 3]], "en": [[9, 13]] },
+    { "zh": [[3, 4]], "en": [[18, 20], [21, 28], [29, 31], [32, 41]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [], "en": [] }
+  }
+}

@@ -2,83 +2,98 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { parseQuotationFile, type QuotationFile } from "../app/quotation-file";
+import { parseQuotation, type Quotation, type Range } from "../app/quotation-file";
 import { quotationFromNote } from "./make-quotation";
 
-const directory = join(import.meta.dirname, "../app/content/quotes");
-const committed = readdirSync(directory).filter((name) => /^L.*\.json$/.test(name));
-
-/** The quotation with positions for IDs, since only the IDs may differ between two makers. */
-function content(file: QuotationFile) {
-  const source = new Map(file.attestation.tokens.map((token, index) => [token.id, index]));
-  const target = new Map(file.translation.tokens.map((token, index) => [token.id, index]));
-  const positions = (ids: number[], of: Map<number, number>) => ids.map((id) => of.get(id)!).sort((a, b) => a - b);
-  return {
-    ...file,
-    attestation: file.attestation.tokens.map(({ text, type, pinyin }) => ({ text, type, pinyin })),
-    translation: file.translation.tokens.map(({ text, type }) => ({ text, type })),
-    alignment: {
-      breaks: file.alignment.breaks,
-      mappings: file.alignment.mappings
-        .map((mapping) => JSON.stringify([positions(mapping.sourceTokenIds, source), positions(mapping.targetTokenIds, target)]))
-        .sort(),
-    },
-  };
-}
+const directory = join(import.meta.dirname, "../app/content/quotations");
+const committed = readdirSync(directory).filter((name) => name.endsWith(".json"));
 
 /** Writes the note that should give this quotation back. */
-function noteOf(name: string, file: QuotationFile): string {
-  const lines = (tokens: { text: string }[], breaks: number[]) =>
-    [0, ...breaks].map((start, index) => tokens.slice(start, breaks[index]).map((token) => token.text).join("").trim()).join("\n");
-  const bare = (text: string) => text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "") || text;
-  const place = (tokens: { id: number; text: string }[], id: number) => {
-    const token = tokens.find((each) => each.id === id)!;
-    return `${bare(token.text)}#${tokens.filter((each) => bare(each.text) === bare(token.text)).indexOf(token) + 1}`;
+function noteOf({ attestation, breaks, mappings, tag, translation }: Quotation): string {
+  const { label, locator, source } = attestation.provenance;
+  const slice = (text: string, start: number, end?: number) => [...text].slice(start, end).join("");
+  const lines = (text: string, positions: number[]) =>
+    [0, ...positions].map((start, index) => slice(text, start, positions[index]).trim()).join("\n");
+  /** The range's text with the number of its place, as "Heaven#2". */
+  const place = (text: string, [start, end]: Range) => {
+    const piece = slice(text, start, end);
+    const isWord = (at: number) =>
+      !/[\p{Script=Latin}\p{N}'’]/u.test(slice(text, at - 1, at)) && !/[\p{Script=Latin}\p{N}'’]/u.test(slice(text, at + end - start, at + end - start + 1));
+    const starts = [...text].map((_, at) => at).filter((at) => slice(text, at, at + end - start) === piece && isWord(at));
+    return `${piece}#${starts.indexOf(start) + 1}`;
   };
   return [
-    `name: ${name}`,
-    `provenance: ${file.provenance}`,
-    ...(file.sourceDetails ? [`details: ${file.sourceDetails}`] : []),
-    ...(file.sourceLink ? [`link: ${file.sourceLink}`] : []),
+    `tag: ${tag}`,
+    `source: ${source.title}`,
+    ...(source.author.length > 0 ? [`author: ${source.author.join(", ")}`] : []),
+    ...(locator ? [`place: ${[label, locator].filter(Boolean).join(" ")}`] : []),
+    ...(attestation.link ? [`link: ${attestation.link}`] : []),
     "zh:",
-    lines(file.attestation.tokens, file.alignment.breaks.attestation),
+    lines(attestation.text, breaks.sm.zh),
     "en:",
-    lines(file.translation.tokens, file.alignment.breaks.translation),
-    `pinyin: ${file.attestation.tokens.filter((token) => token.type === "character").map((token) => token.pinyin ?? "-").join(" ")}`,
+    lines(translation.text, breaks.sm.en),
+    `pinyin: ${[...attestation.text].flatMap((character, index) => /\p{Script=Han}/u.test(character) ? [attestation.pinyin[index] ?? "-"] : []).join(" ")}`,
     "match:",
-    ...file.alignment.mappings.map(
-      (mapping) =>
-        `${mapping.sourceTokenIds.map((id) => place(file.attestation.tokens, id)).join("+")}=${mapping.targetTokenIds.map((id) => place(file.translation.tokens, id)).join(" … ").replace(/#\d+ … -#\d+ … /g, "-")}`,
-    ),
+    ...mappings.map(({ zh, en }) =>
+      `${zh.map((range) => place(attestation.text, range)).join("+")}=${en.map((range) => place(translation.text, range)).join(" … ")}`),
   ].join("\n");
 }
 
 describe("quotationFromNote", () => {
-  it.each(committed)("makes %s again from a note of it", (fileName) => {
-    const name = fileName.replace(/\.json$/, "");
-    const file = parseQuotationFile(JSON.parse(readFileSync(join(directory, fileName), "utf8")), fileName);
-    expect(content(quotationFromNote(noteOf(name, file)).file)).toEqual(content(file));
+  it.each(committed)("makes %s again from a note of it, with a new ID", (name) => {
+    const quotation = parseQuotation(JSON.parse(readFileSync(join(directory, name), "utf8")), name);
+    const made = quotationFromNote(noteOf(quotation));
+
+    expect(made.id).not.toBe(quotation.id);
+    expect({ ...made, id: quotation.id }).toEqual(quotation);
   });
 
-  const note = (match: string) =>
-    `name: L999A-Q01-test\nprovenance: Test\nzh:\n天地之天\nen:\nHeaven, earth's Heaven\nof old\npinyin: tian1 di4 zhi1 tian1\nmatch:\n${match}`;
+  const note = (match: string, en = "Heaven, earth's Heaven\nof old") =>
+    `tag: test-999-two-words\nsource: Test\nzh:\n天地之天\nen:\n${en}\npinyin: tian1 di4 zhi1 tian1\nmatch:\n${match}`;
 
-  it("takes a repeated character in order, joins words, and leaves unmatched characters without pinyin", () => {
-    const { file } = quotationFromNote(note("天=Heaven#1; 天=Heaven#2 … old; 地=earth's"));
-    expect(file.alignment.mappings.map((mapping) => [mapping.sourceTokenIds, mapping.targetTokenIds])).toEqual([[[0], [0]], [[3], [4, 8]], [[1], [2]]]);
-    expect(file.alignment.breaks).toEqual({ attestation: [], translation: [6] });
-    expect(file.attestation.tokens[2]).not.toHaveProperty("pinyin");
+  it("takes a repeated character in order, and joins words that stand apart", () => {
+    const quotation = quotationFromNote(note("天=Heaven,\n天=Heaven#2 … old\n地=earth's"));
+    expect(quotation.mappings).toEqual([
+      { zh: [[0, 1]], en: [[0, 7]] },
+      { zh: [[3, 4]], en: [[16, 22], [26, 29]] },
+      { zh: [[1, 2]], en: [[8, 15]] },
+    ]);
+    expect(quotation.breaks).toEqual({ sm: { zh: [], en: [23] } });
   });
 
-  it("lights the hyphen of a hyphenated word with the word", () => {
-    const { file } = quotationFromNote(note("天=Heaven").replace("Heaven, earth's Heaven\nof old", "The sky-high Heaven").replace("天=Heaven", "天=The sky-high"));
-    expect(file.alignment.mappings[0].targetTokenIds.map((id) => file.translation.tokens[id].text)).toEqual(["The", "sky", "-", "high"]);
+  it("gives an unmatched character its pinyin too", () => {
+    expect(quotationFromNote(note("地=earth's")).attestation.pinyin).toEqual(["tian1", "di4", "zhi1", "tian1"]);
+  });
+
+  it("lights punctuation up with its word only when the match writes it", () => {
+    const lit = (match: string) => quotationFromNote(note(match, "The (sky), 地; earth.")).mappings[0].en;
+    expect(lit("地=earth")).toEqual([[14, 19]]);
+    expect(lit("地=earth.")).toEqual([[14, 20]]);
+    expect(lit("天=(sky),")).toEqual([[4, 10]]);
+    expect(lit("地=地;")).toEqual([[11, 13]]);
+  });
+
+  it("keeps a hyphenated word in one piece", () => {
+    expect(quotationFromNote(note("天=The sky-high", "The sky-high Heaven")).mappings[0].en).toEqual([[0, 3], [4, 12]]);
+  });
+
+  it("reads a place as its kind and its number, or as it is written", () => {
+    const placed = (place: string) =>
+      quotationFromNote(note("地=earth's").replace("source: Test", `source: Test\nauthor: Xu Kai, Li Shigu\nplace: ${place}`)).attestation.provenance;
+    expect(placed("volume 35")).toEqual({
+      source: { type: "classic", title: "Test", author: ["Xu Kai", "Li Shigu"] },
+      label: "volume",
+      locator: "35",
+    });
+    expect(placed("“Quli I”, §2")).toMatchObject({ locator: "“Quli I”, §2" });
+    expect(placed("“Quli I”, §2")).not.toHaveProperty("label");
   });
 
   it("refuses a match it cannot place for certain", () => {
     expect(() => quotationFromNote(note("天=Heaven"))).toThrow("occurs 2 times");
     expect(() => quotationFromNote(note("天=sky"))).toThrow("not in the text");
-    expect(() => quotationFromNote(note("天=Heaven#1; 地=Heaven#1"))).toThrow("already matched");
+    expect(() => quotationFromNote(note("天=earth"))).toThrow("not in the text");
+    expect(() => quotationFromNote(note("天=Heaven#1\n地=Heaven#1"))).toThrow("already matched");
     expect(() => quotationFromNote(note("天 Heaven#1"))).toThrow("is not written");
   });
 });
