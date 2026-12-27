@@ -6,7 +6,9 @@ create table public.headword (
   headword text primary key,
   -- A typo guard, not a linguistic limit: the model may hold other languages.
   check (char_length(headword) between 1 and 32),
-  check (headword !~ '\s')
+  check (headword !~ '\s'),
+  -- The Kangxi radical, by number; null when not recorded.
+  radical smallint check (radical between 1 and 214)
 );
 
 -- One pronunciation of a headword, in pinyin with tone numbers: xue4, ma5 for
@@ -20,33 +22,32 @@ create table public.reading (
 );
 
 -- One meaning of a headword. Its id is what flashcard history points at; its
--- key is how a dictionary page names it (<Sense key="at-once">), so a key can
--- be renamed without losing history. Senses are retired, never deleted.
+-- tag is how a dictionary page names it (<Sense tag="at-once">), so a tag can
+-- be changed without losing history.
 create table public.sense (
   id uuid primary key default gen_random_uuid(),
   headword text not null references public.headword on delete restrict,
-  key text not null check (key ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  tag text not null check (tag ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   gloss text not null check (char_length(gloss) >= 1 and gloss = btrim(gloss)),
   -- The lesson that teaches this sense; null when no lesson does yet.
   lesson smallint check (lesson between 1 and 177),
-  -- Null while the sense is active.
-  retired_at timestamptz,
-  unique (headword, key)
+  unique (headword, tag)
 );
 
 -- Which readings each sense is read with. Rows name their sense and reading by
--- headword, key and pinyin, so they are readable in the dashboard and a sense
--- can only meet a reading of its own headword; fixing a key or a pinyin carries
--- through. Context says where the reading is used, as in "alone" or "in
+-- headword, tag and pinyin, so they are readable in the dashboard and a sense
+-- can only meet a reading of its own headword; changing a tag or a pinyin carries
+-- through. Deleting a sense deletes its links; a reading cannot be deleted while
+-- a sense uses it. Context says where the reading is used, as in "alone" or "in
 -- compounds" for a literary and a colloquial reading.
 create table public.sense_reading (
   headword text not null,
-  sense_key text not null,
+  sense_tag text not null,
   pinyin text not null,
   context text check (char_length(context) >= 1 and context = btrim(context)),
-  primary key (headword, sense_key, pinyin),
-  foreign key (headword, sense_key) references public.sense (headword, key)
-    on update cascade on delete restrict,
+  primary key (headword, sense_tag, pinyin),
+  foreign key (headword, sense_tag) references public.sense (headword, tag)
+    on update cascade on delete cascade,
   foreign key (headword, pinyin) references public.reading (headword, pinyin)
     on update cascade on delete restrict
 );
