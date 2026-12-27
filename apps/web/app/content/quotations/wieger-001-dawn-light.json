@@ -3,14 +3,14 @@
   "tag": "wieger-001-dawn-light",
   "attestation": {
     "text": "明也。从日見一上。一，地也。",
-    "pinyin": ["ming2", "ye3", null, "cong2", "ri4", "jian4", "yi1", "shang4", null, "yi1", null, "di4", "ye3", null],
+    "pinyin": ["ming2", "ye3", null, "cong2", "ri4", "xian4", "yi1", "shang4", null, "yi1", null, "di4", "ye3", null],
     "provenance": {
       "source": { "type": "classic", "title": "Shuowen Jiezi", "author": [] }
     },
     "link": "https://ctext.org/shuo-wen-jie-zi/dan-bu1/zh#:~:text=%E6%98%8E%E4%B9%9F%E3%80%82%E4%BB%8E%E6%97%A5%E8%A6%8B%E4%B8%80%E4%B8%8A%E3%80%82%E4%B8%80%EF%BC%8C%E5%9C%B0%E4%B9%9F%E3%80%82"
   },
   "translation": {
-    "text": "It is light. From 日, as seen above a line. The stroke is the ground.",
+    "text": "It is light. After the \"Sun\" as appearing above a line. The stroke is the ground.",
     "provenance": {
       "source": { "type": "webpage", "title": "Glyphica", "author": [] }
     }
@@ -18,14 +18,14 @@
   "mappings": [
     { "zh": [[0, 1]], "en": [[6, 12]] },
     { "zh": [[1, 2]], "en": [[0, 2], [3, 5]] },
-    { "zh": [[3, 4]], "en": [[13, 17]] },
-    { "zh": [[4, 5]], "en": [[18, 20]] },
-    { "zh": [[5, 6]], "en": [[24, 28]] },
-    { "zh": [[6, 7]], "en": [[35, 36], [37, 42]] },
-    { "zh": [[7, 8]], "en": [[29, 34]] },
-    { "zh": [[9, 10]], "en": [[43, 46], [47, 53]] },
-    { "zh": [[11, 12]], "en": [[57, 60], [61, 68]] },
-    { "zh": [[12, 13]], "en": [[54, 56]] }
+    { "zh": [[3, 4]], "en": [[13, 18]] },
+    { "zh": [[4, 5]], "en": [[19, 22], [23, 28]] },
+    { "zh": [[5, 6]], "en": [[32, 41]] },
+    { "zh": [[6, 7]], "en": [[48, 49], [50, 55]] },
+    { "zh": [[7, 8]], "en": [[42, 47]] },
+    { "zh": [[9, 10]], "en": [[56, 59], [60, 66]] },
+    { "zh": [[11, 12]], "en": [[70, 73], [74, 81]] },
+    { "zh": [[12, 13]], "en": [[67, 69]] }
   ],
   "breaks": {
     "sm": { "zh": [], "en": [] }

@@ -24,7 +24,7 @@ exports[`the committed quotations > wieger-001-dao-one is named by its tag, laid
 exports[`the committed quotations > wieger-001-dawn-light is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
 {
   "attestation": "明也。从日見一上。一，地也。",
-  "translation": "It is light. From 日, as seen above a line. The stroke is the ground.",
+  "translation": "It is light. After the "Sun" as appearing above a line. The stroke is the ground.",
 }
 `;
 
