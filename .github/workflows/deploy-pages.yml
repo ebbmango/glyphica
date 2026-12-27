@@ -68,8 +68,11 @@ jobs:
         with:
           path: apps/web/build/client
 
+  database:
+    uses: ./.github/workflows/test-database.yml
+
   deploy:
-    needs: build
+    needs: [build, database]
     permissions:
       pages: write
       id-token: write

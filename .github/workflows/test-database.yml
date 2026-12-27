@@ -1,0 +1,29 @@
+name: Test the database
+
+# Builds the tables in a throwaway copy of Supabase and runs supabase/tests on
+# them: for pull requests that change the database, and before every deploy.
+on:
+  pull_request:
+    paths: ["supabase/**", ".github/workflows/test-database.yml"]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up the Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: 2.119.0
+
+      - name: Start the copy
+        run: supabase db start
+
+      - name: Test
+        run: supabase test db
