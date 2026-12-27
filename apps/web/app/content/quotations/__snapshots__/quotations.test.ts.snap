@@ -101,14 +101,14 @@ exports[`the committed quotations > wieger-001-stand-still is named by its tag, 
 exports[`the committed quotations > wieger-001-tree-bottom is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
 {
   "attestation": "木下曰本。从木，一在其下。",
-  "translation": "The bottom of a tree is called 本. From 木, a stroke is beneath it.",
+  "translation": "The bottom of a tree is called ben. After a tree; a stroke is beneath it.",
 }
 `;
 
 exports[`the committed quotations > wieger-001-tree-top is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
 {
   "attestation": "木上曰末。从木，一在其上。",
-  "translation": "The top of a tree is called 末. From 木; 一 is above it.",
+  "translation": "The top of a tree is called mo. After a tree; a stroke is above it.",
 }
 `;
 

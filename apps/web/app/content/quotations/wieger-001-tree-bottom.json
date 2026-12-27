@@ -10,7 +10,7 @@
     "link": "https://ctext.org/shuo-wen-jie-zi/mu-bu1/zh#:~:text=%E6%9C%A8%E4%B8%8B%E6%9B%B0%E6%9C%AC%E3%80%82%E4%BB%8E%E6%9C%A8%EF%BC%8C%E4%B8%80%E5%9C%A8%E5%85%B6%E4%B8%8B%E3%80%82"
   },
   "translation": {
-    "text": "The bottom of a tree is called 本. From 木, a stroke is beneath it.",
+    "text": "The bottom of a tree is called ben. After a tree; a stroke is beneath it.",
     "provenance": {
       "source": { "type": "webpage", "title": "Glyphica", "author": [] }
     }
@@ -19,15 +19,15 @@
     { "zh": [[0, 1]], "en": [[14, 15], [16, 20]] },
     { "zh": [[1, 2]], "en": [[0, 3], [4, 10]] },
     { "zh": [[2, 3]], "en": [[21, 23], [24, 30]] },
-    { "zh": [[5, 6]], "en": [[34, 38]] },
-    { "zh": [[6, 7]], "en": [[39, 41]] },
-    { "zh": [[3, 4]], "en": [[31, 33]] },
-    { "zh": [[8, 9]], "en": [[42, 43], [44, 50]] },
-    { "zh": [[9, 10]], "en": [[51, 53]] },
-    { "zh": [[11, 12]], "en": [[54, 61]] },
-    { "zh": [[10, 11]], "en": [[62, 65]] }
+    { "zh": [[5, 6]], "en": [[36, 41]] },
+    { "zh": [[6, 7]], "en": [[42, 43], [44, 49]] },
+    { "zh": [[3, 4]], "en": [[31, 35]] },
+    { "zh": [[8, 9]], "en": [[50, 51], [52, 58]] },
+    { "zh": [[9, 10]], "en": [[59, 61]] },
+    { "zh": [[11, 12]], "en": [[62, 69]] },
+    { "zh": [[10, 11]], "en": [[70, 73]] }
   ],
   "breaks": {
-    "sm": { "zh": [], "en": [34] }
+    "sm": { "zh": [], "en": [36] }
   }
 }
