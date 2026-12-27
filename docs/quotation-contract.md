@@ -95,8 +95,10 @@ both.
 
 ### Pinyin
 
-One entry for each character of the text, in tone-number form (`"qi4"`), or
-`null` where there is no pronunciation: punctuation, and strokes such as 𠃑.
+One entry for each character of the text, in tone-number form (`"qi4"`), with v
+for ü (`"nv3"`) because it is easier to type. Marks and ü are for display only.
+The entry is `null` where there is no pronunciation: punctuation, and strokes
+such as 𠃑.
 
 ### Provenance
 

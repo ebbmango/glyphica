@@ -15,7 +15,7 @@
 //   en:
 //   Fawning is a womanly kindliness;
 //   thus, in writing, 女 and 仁 make 佞.
-//   pinyin: ning4 zhe3 nü3 zi3 …
+//   pinyin: ning4 zhe3 nv3 zi3 …
 //   match:
 //   佞=Fawning
 //   者=is

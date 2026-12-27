@@ -12,12 +12,12 @@ create table public.headword (
 );
 
 -- One pronunciation of a headword, in pinyin with tone numbers: xue4, ma5 for
--- the neutral tone, nü3 with its ü, syllables separated by one space (jun1 zi3).
+-- the neutral tone, v for ü (lv4), syllables separated by one space (jun1 zi3).
 -- The build turns it into tone marks for display.
 create table public.reading (
   id uuid primary key default gen_random_uuid(),
   headword text not null references public.headword on delete restrict,
-  pinyin text not null check (pinyin ~ '^[a-uw-zü]+[1-5]( [a-uw-zü]+[1-5])*$'),
+  pinyin text not null check (pinyin ~ '^[a-z]+[1-5]( [a-z]+[1-5])*$'),
   unique (headword, pinyin)
 );
 
