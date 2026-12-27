@@ -1,0 +1,49 @@
+{
+  "id": "3233d964-0c9b-423b-a8d8-32153119724f",
+  "tag": "wieger-001-heaven-summit",
+  "attestation": {
+    "text": "然則天亦可為凡顚之偁。臣於君、子於父、妻於夫、民於食皆曰天是也。",
+    "pinyin": ["ran2", "ze2", "tian1", "yi4", "ke3", "wei2", "fan2", "dian1", "zhi1", "cheng1", null, "chen2", "yu2", "jun1", null, "zi3", "yu2", "fu4", null, "qi1", "yu2", "fu1", null, "min2", "yu2", "shi2", "jie1", "yue1", "tian1", "shi4", "ye3", null],
+    "provenance": {
+      "source": { "type": "classic", "title": "Shuowen Jiezi Zhu", "author": ["Duan Yucai"] }
+    },
+    "link": "https://www.shuowen.org/view/3#:~:text=%E7%84%B6%E5%89%87%E5%A4%A9%E4%BA%A6%E5%8F%AF%E7%88%B2%E5%87%A1%E9%A1%9A%E4%B9%8B%E5%81%81%E3%80%82%E8%87%A3%E6%96%BC%E5%90%9B%E3%80%81%E5%AD%90%E6%96%BC%E7%88%B6%E3%80%81%E5%A6%BB%E6%96%BC%E5%A4%AB%E3%80%81%E6%B0%91%E6%96%BC%E9%A3%9F%E7%9A%86%E6%9B%B0%E5%A4%A9%E6%98%AF%E4%B9%9F%E3%80%82"
+  },
+  "translation": {
+    "text": "That being so, then 天 may likewise serve as the designation of whatsoever is at the summit. For instance: for a minister, his ruler; for a son, his father; for a wife, her husband; for the people, their food: all are called Heaven.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[29, 31]], "en": [[92, 95], [96, 105]] },
+    { "zh": [[0, 1]], "en": [[0, 4], [5, 10], [11, 14]] },
+    { "zh": [[1, 2]], "en": [[15, 19]] },
+    { "zh": [[2, 3]], "en": [[20, 21]] },
+    { "zh": [[3, 4]], "en": [[26, 34]] },
+    { "zh": [[4, 5]], "en": [[22, 25]] },
+    { "zh": [[5, 6]], "en": [[35, 40], [41, 43]] },
+    { "zh": [[7, 8]], "en": [[77, 79], [80, 83], [84, 91]] },
+    { "zh": [[9, 10]], "en": [[44, 47], [48, 59]] },
+    { "zh": [[8, 9]], "en": [[60, 62]] },
+    { "zh": [[6, 7]], "en": [[63, 73]] },
+    { "zh": [[11, 12]], "en": [[110, 111], [112, 121]] },
+    { "zh": [[12, 13]], "en": [[106, 109]] },
+    { "zh": [[13, 14]], "en": [[122, 125], [126, 132]] },
+    { "zh": [[15, 16]], "en": [[137, 138], [139, 143]] },
+    { "zh": [[16, 17]], "en": [[133, 136]] },
+    { "zh": [[17, 18]], "en": [[144, 147], [148, 155]] },
+    { "zh": [[19, 20]], "en": [[160, 161], [162, 167]] },
+    { "zh": [[20, 21]], "en": [[156, 159]] },
+    { "zh": [[21, 22]], "en": [[168, 171], [172, 180]] },
+    { "zh": [[23, 24]], "en": [[185, 188], [189, 196]] },
+    { "zh": [[24, 25]], "en": [[181, 184]] },
+    { "zh": [[25, 26]], "en": [[197, 202], [203, 208]] },
+    { "zh": [[26, 27]], "en": [[209, 212]] },
+    { "zh": [[27, 28]], "en": [[213, 216], [217, 223]] },
+    { "zh": [[28, 29]], "en": [[224, 231]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [11, 26], "en": [92, 106, 181] }
+  }
+}

@@ -5,15 +5,25 @@ import { isLessonPath, lessonNumberFromFileName, lessonPath } from "./lesson-fil
 
 describe("lessons", () => {
   it("lists every committed lesson by the number in its file name, in order, with what it displays", () => {
-    expect(lessons.map((lesson) => lesson.number)).toEqual([1]);
+    expect(lessons.map((lesson) => lesson.number)).toEqual([1, 2, 3, 4, 5]);
     expect(lessons[0].subtitle).toBe("About the primitive 一, a single stroke.");
     expect(lessons[0].displayedCharacters).toEqual(["一", "雨", "天", "末", "旦", "立", "本", "閂", "丂", "血"]);
     expect(typeof lessons[0].Content).toBe("function");
+    expect(lessons[1].subtitle).toBe("About the primitive 二, two strokes.");
+    expect(lessons[1].displayedCharacters).toEqual(["二", "仁", "佞", "亟", "極", "亙", "恆", "亘", "上", "𠄟", "下"]);
+    expect(lessons[2].subtitle).toBe("About 三 and its derivatives.");
+    expect(lessons[2].displayedCharacters).toEqual(["三",  "王",  "畺",  "示",  "祘",  "蒜",  "礻",  "衤"]);
+    expect(lessons[3].subtitle).toBe("About the dot.");
+    expect(lessons[3].displayedCharacters).toEqual(["丶",  "主",  "丹",  "炷",  "亠",  "衣",  "言",  "辛",  "丸",  "小",  "心"]);
+    expect(lessons[4].subtitle).toBe("About 上 and 下.");
+    expect(lessons[4].displayedCharacters).toEqual(["上",  "下",  "二",  "丄",  "辛",  "帝",  "旁",  "𠄟"]);
   });
 
   it("finds a lesson by number and nothing for one that does not exist", () => {
     expect(lessonByNumber(1)?.number).toBe(1);
-    expect(lessonByNumber(2)).toBeUndefined();
+    expect(lessonByNumber(2)?.number).toBe(2);
+    expect(lessonByNumber(3)?.number).toBe(3);
+    expect(lessonByNumber(6)).toBeUndefined();
     expect(lessonByNumber(Number.NaN)).toBeUndefined();
   });
 });

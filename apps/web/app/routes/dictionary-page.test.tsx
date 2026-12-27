@@ -1,8 +1,15 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { createRoutesStub } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 
 import DictionaryPage, { meta } from "./dictionary-page";
+
+// A draft Lesson 6 that also displays 血: past the last listed lesson, so no page may link to it.
+vi.mock("../content/lessons", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../content/lessons")>();
+  const draft = { number: 6, subtitle: "A draft.", displayedCharacters: ["血"], Content: () => null };
+  return { ...original, lessons: [...original.lessons, draft] };
+});
 
 // The registry holds two pages compiled the way the build compiles them.
 vi.mock("../content/dictionary", async (importOriginal) => {
@@ -16,7 +23,7 @@ vi.mock("../content/dictionary", async (importOriginal) => {
     "血",
     `Prose before the entry.
 
-<Quote id="L001J-Q01" />
+<Quote tag="wieger-001-sacrificial-blood" />
 
 <Entry>
   <Reading pinyin="xuè" />
@@ -25,7 +32,7 @@ vi.mock("../content/dictionary", async (importOriginal) => {
   <Sense gloss="blood">
     The blood of people and animals.
 
-    <Quote id="L001J-Q03" />
+    <Quote tag="wieger-001-blood-energy" />
   </Sense>
 
   <Sense gloss="variant of 衁" />
@@ -89,30 +96,31 @@ describe("the dictionary page", () => {
     expect(within(fold).getByText("The blood of people and animals.")).toBeInTheDocument();
     const example = within(fold).getByRole("listitem");
     expect(example).toHaveClass("dictionary-example");
-    // Where Quote Slicer breaks the line without punctuation, an ideographic space keeps the phrases apart.
+    // Where a line breaks without punctuation, an ideographic space keeps the phrases apart.
     expect(example.querySelector("[lang='zh-Hant']")?.textContent).toMatch(/^少之時，血氣未定　及其壯也，/);
     // The translation is its own line, with no dash a reader could take for 一.
     expect(example.querySelector(".dictionary-example-translation")).toHaveTextContent(/^At the time of youth/);
     expect(example.textContent).not.toContain("—");
-    expect(within(example).getByRole("link", { name: "The Analects 16.7" })).toHaveAttribute(
+    expect(within(example).getByRole("link", { name: "The Analects" })).toHaveAttribute(
       "href",
       expect.stringContaining("ctext.org/analects"),
     );
+    expect(example.querySelector(".quote-source-details")).toBeNull();
     // A sense with nothing to fold has no chevron.
     expect(senses[1].querySelector("details")).toBeNull();
   });
 
-  it("puts the writing outside the entries under Etymology, each quotation under its source", () => {
+  it("puts the writing outside the entries under Etymology, each quotation over its source as in lessons", () => {
     renderDictionaryAt("/dictionary/血");
 
     const etymology = section("Etymology:");
     expect(within(etymology).getByText("Prose before the entry.")).toBeInTheDocument();
-    const source = etymology.querySelector(".dictionary-source") as HTMLElement;
-    expect(source.querySelector(".dictionary-source-name")).toHaveTextContent("Shuowen Jiezi:");
-    expect(source.querySelector("blockquote.lesson-quote")).not.toBeNull();
+    const quotation = etymology.querySelector("blockquote.lesson-quote") as HTMLElement;
+    expect(quotation.lastElementChild).toHaveClass("quote-source");
+    expect(quotation.lastElementChild).toHaveTextContent(/^Shuowen Jiezi/);
   });
 
-  it("links to the lessons that display the headword and to the dictionary", () => {
+  it("links to the listed lessons that display the headword, not drafts past Lesson 5, and to the dictionary", () => {
     renderDictionaryAt("/dictionary/血");
 
     const tags = screen.getByRole("navigation", { name: "Related pages" });
@@ -134,9 +142,26 @@ describe("the dictionary page", () => {
 
   it("titles the page after its headword and describes it by its glosses", () => {
     expect(meta({ params: { headword: "血" } } as never)).toEqual([
-      { title: "血 · Verbarium" },
+      { title: "血 · Glyphica" },
       { name: "description", content: "blood; variant of 衁" },
     ]);
+  });
+
+  it("puts the headword's three views above it, the character chosen until another is", () => {
+    renderDictionaryAt("/dictionary/血");
+
+    const views = screen.getByRole("group", { name: "Headword view" });
+    expect(views.nextElementSibling).toBe(screen.getByRole("heading", { level: 1, name: "血" }));
+    const buttons = within(views).getAllByRole("button");
+    expect(buttons.map((button) => button.getAttribute("aria-label"))).toEqual([
+      "Character",
+      "Stroke animation",
+      "Components",
+    ]);
+    expect(buttons.map((button) => button.getAttribute("aria-pressed"))).toEqual(["true", "false", "false"]);
+
+    fireEvent.click(buttons[2]);
+    expect(buttons.map((button) => button.getAttribute("aria-pressed"))).toEqual(["false", "false", "true"]);
   });
 
   it("says there is no page for a headword no file carries", () => {
@@ -144,6 +169,6 @@ describe("the dictionary page", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "404" })).toBeInTheDocument();
     expect(screen.getByText("水").closest("p")).toHaveTextContent("There is no dictionary page for 水.");
-    expect(meta({ params: { headword: "水" } } as never)).toEqual([{ title: "Dictionary page not found · Verbarium" }]);
+    expect(meta({ params: { headword: "水" } } as never)).toEqual([{ title: "Dictionary page not found · Glyphica" }]);
   });
 });

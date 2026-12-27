@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { lessonComponents } from "../../components/lesson";
+import { dictionaryPages } from "../dictionary";
 import { resetFakeSupabase } from "../../test/fake-supabase";
 import { lessonSources } from "../../test/lesson-sources";
 import { renderWithSession } from "../../test/render-with-session";
@@ -24,21 +25,20 @@ function renderLesson(): HTMLElement {
 }
 
 describe("Lesson 1", () => {
-  it("follows the authoring rules: no raw tags, no className or style, no imports", () => {
-    expect(source).not.toMatch(/<[a-z]|className=|style=|^import /m);
+  it("follows the authoring rules: no raw tags but <hr/>, no className or style, no imports", () => {
+    expect(source).not.toMatch(/<(?!hr[ /])[a-z]|className=|style=|^import /m);
   });
 
   it("keeps its structure: 17 quotations, four divisions under solid rules, five dashed dividers", () => {
     const article = renderLesson();
-
-    expect(screen.getByRole("img", { name: "Lesson 1 of 177" })).toBeInTheDocument();
     expect(article.querySelectorAll("blockquote.lesson-quote")).toHaveLength(17);
     expect(article.querySelectorAll("hr.lesson-divider-dashed")).toHaveLength(5);
 
     const solidRules = Array.from(article.querySelectorAll("hr.lesson-divider-solid"));
     expect(solidRules).toHaveLength(4);
     for (const rule of solidRules) {
-      expect(rule.nextElementSibling).toHaveClass("category-break");
+      expect(rule.nextElementSibling?.tagName).toBe("P");
+      expect(rule.nextElementSibling?.firstElementChild?.tagName).toBe("STRONG");
     }
   });
 
@@ -46,28 +46,41 @@ describe("Lesson 1", () => {
     const article = renderLesson();
     const commentaries = Array.from(article.querySelectorAll("aside.lesson-note"));
 
-    expect(commentaries).toHaveLength(2);
+    expect(commentaries).toHaveLength(3);
     for (const commentary of commentaries) {
       const children = Array.from(commentary.children).map((child) => child.tagName);
       expect(children[0]).toBe("SPAN");
-      expect(children.slice(1).every((tag) => tag === "P" || tag === "FIGURE")).toBe(true);
+      expect(children.slice(1).every((tag) => tag === "P" || tag === "FIGURE" || tag === "DIV")).toBe(true);
     }
-    expect(commentaries[1].querySelectorAll("p")).toHaveLength(9);
-    expect(commentaries[1].querySelectorAll("strong")).toHaveLength(5);
-    expect(commentaries[1].querySelector("figure.character-forms")).not.toBeNull();
+    expect(commentaries[2].querySelectorAll("p")).toHaveLength(12);
+    expect(commentaries[2].querySelectorAll("strong")).toHaveLength(5);
+    expect(commentaries[2].querySelector("figure.character-forms")).not.toBeNull();
   });
 
-  it("keeps the line break in the blood paragraph and the closing line", () => {
+  it("keeps the authored line breaks in its prose, with no Finish lesson button", () => {
     const article = renderLesson();
     const blood = Array.from(article.querySelectorAll(":scope > p")).find((p) => p.textContent?.startsWith("Blood."));
 
-    expect(blood?.querySelector("br")).not.toBeNull();
-    expect(blood?.textContent?.replace(/\s+/g, " ")).toBe("Blood. A 皿 (vase) containing 一 (something).");
+    expect(blood?.textContent).toBe("Blood.");
+    expect(blood?.nextElementSibling?.textContent).toBe("A vase containing something.");
 
-    const closing = article.querySelector("blockquote.lesson-closing-quote");
-    expect(closing).toHaveAttribute("lang", "zh-Hant");
-    expect(closing?.textContent).toBe("千里之行始於足下");
-    expect(closing?.querySelector("p")).toBeNull();
+    const tree = Array.from(article.querySelectorAll(":scope > p")).find((p) => p.textContent?.startsWith("A horizontal stroke cuts through the top"));
+    expect(tree?.querySelector("br")).not.toBeNull();
+
+    expect(article.querySelector("blockquote.lesson-closing-quote")).toBeNull();
+  });
+
+  it("reads each displayed character, in every lesson, as one of the readings on its dictionary page", () => {
+    const displays = Array.from(lessonSources().values()).flatMap((mdx) =>
+      Array.from(mdx.matchAll(/<CharDisplay character="([^"]+)" label="[^"]+" reading="([^"]+)" \/>/g)),
+    );
+
+    expect(displays.length).toBeGreaterThanOrEqual(10);
+    for (const [, character, reading] of displays) {
+      const page = dictionaryPages.find((candidate) => candidate.headword === character.normalize("NFKC"));
+      if (!page) continue;
+      expect(page.entries.flatMap((entry) => entry.readings), `${character} ${reading}`).toContain(reading);
+    }
   });
 
   it("marks every run of Chinese in its prose with lang zh-Hant", () => {
@@ -84,7 +97,7 @@ describe("Lesson 1", () => {
     }
 
     expect(unmarked).toEqual([]);
-    expect(article.querySelectorAll('p > span[lang="zh-Hant"]').length).toBeGreaterThan(20);
-    expect(marked).toBeGreaterThan(20);
+    expect(article.querySelectorAll('p > span[lang="zh-Hant"]').length).toBeGreaterThan(5);
+    expect(marked).toBeGreaterThan(10);
   });
 });

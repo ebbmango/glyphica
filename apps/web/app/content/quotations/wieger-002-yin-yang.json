@@ -1,0 +1,31 @@
+{
+  "id": "1913c46c-577a-4f7e-9f49-8fd8ea42d9f0",
+  "tag": "wieger-002-yin-yang",
+  "attestation": {
+    "text": "二者陰陽之數也。",
+    "pinyin": ["er4", "zhe3", "yin1", "yang2", "zhi1", "shu4", "ye3", null],
+    "provenance": {
+      "source": { "type": "classic", "title": "Shuoyuan", "author": [] },
+      "locator": "“Bianwu” (Distinguishing Things)"
+    },
+    "link": "https://ctext.org/text.pl?if=gb&node=22109&show=parallel#:~:text=%E4%BA%8C%E8%80%85%E9%99%B0%E9%99%BD%E4%B9%8B%E6%95%B8%E4%B9%9F"
+  },
+  "translation": {
+    "text": "As for two, it is the number of Yin and Yang.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[0, 1]], "en": [[7, 11]] },
+    { "zh": [[1, 2]], "en": [[0, 2], [3, 6]] },
+    { "zh": [[2, 3]], "en": [[32, 35]] },
+    { "zh": [[3, 4]], "en": [[40, 45]] },
+    { "zh": [[4, 5]], "en": [[29, 31]] },
+    { "zh": [[5, 6]], "en": [[18, 21], [22, 28]] },
+    { "zh": [[6, 7]], "en": [[12, 14], [15, 17]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [], "en": [] }
+  }
+}

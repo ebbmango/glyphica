@@ -28,14 +28,14 @@ describe("validate-quotations script", () => {
     const broken = join(directory, "broken.json");
     const fine = join(directory, "fine.json");
     const value = example();
-    value.alignment.breaks.translation = [99];
+    value.breaks.sm.en = [99];
     writeFileSync(broken, JSON.stringify(value));
     writeFileSync(fine, JSON.stringify(example()));
 
     const failed = run([fine, broken]);
     expect(failed.status).toBe(1);
     expect(failed.output).toContain(
-      `${broken}: alignment.breaks.translation[0] must be between 1 and 26, the positions between tokens`,
+      `${broken}: breaks.sm.en[0] must fall between two characters of the text`,
     );
 
     const passed = run([fine]);

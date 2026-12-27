@@ -1,0 +1,34 @@
+{
+  "id": "c8cce919-69e0-48cd-9c93-876efe68f045",
+  "tag": "wieger-001-sacrificial-blood",
+  "attestation": {
+    "text": "祭所薦牲血也。从皿，一象血形。",
+    "pinyin": ["ji4", "suo3", "jian4", "sheng1", "xue4", "ye3", null, "cong2", "min3", null, "yi1", "xiang4", "xue4", "xing2", null],
+    "provenance": {
+      "source": { "type": "classic", "title": "Shuowen Jiezi", "author": [] }
+    },
+    "link": "https://ctext.org/shuo-wen-jie-zi/xie-bu#:~:text=%E7%A5%AD%E6%89%80%E8%96%A6%E7%89%B2%E8%A1%80%E4%B9%9F%E3%80%82%E4%BB%8E%E7%9A%BF%EF%BC%8C%E4%B8%80%E8%B1%A1%E8%A1%80%E5%BD%A2%E3%80%82"
+  },
+  "translation": {
+    "text": "At a sacrifice, that which is presented is the blood of the sacrificial victim. After a vessel; the stroke depicts the blood.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[0, 1]], "en": [[3, 4], [5, 15]] },
+    { "zh": [[1, 2]], "en": [[16, 20], [21, 26], [27, 29]] },
+    { "zh": [[2, 3]], "en": [[30, 39]] },
+    { "zh": [[5, 6]], "en": [[40, 42]] },
+    { "zh": [[4, 5]], "en": [[43, 46], [47, 52]] },
+    { "zh": [[3, 4]], "en": [[56, 59], [60, 71], [72, 79]] },
+    { "zh": [[7, 8]], "en": [[80, 85]] },
+    { "zh": [[8, 9]], "en": [[86, 87], [88, 95]] },
+    { "zh": [[10, 11]], "en": [[96, 99], [100, 106]] },
+    { "zh": [[11, 12], [13, 14]], "en": [[107, 114]] },
+    { "zh": [[12, 13]], "en": [[115, 118], [119, 125]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [7], "en": [80] }
+  }
+}

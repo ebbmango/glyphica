@@ -1,6 +1,7 @@
 import { useParams } from "react-router";
 
 import { lessonComponents, PageHeading } from "~/components/lesson";
+import { LessonProgress } from "~/components/lesson-progress";
 import { lessonByNumber } from "~/content/lessons";
 
 import type { Route } from "./+types/lesson";
@@ -11,8 +12,8 @@ function lessonFor(param: string | undefined) {
 
 export function meta({ params }: Route.MetaArgs) {
   const lesson = lessonFor(params.number);
-  if (!lesson) return [{ title: "Lesson not found · Verbarium" }];
-  return [{ title: `Lesson ${lesson.number} · Verbarium` }, { name: "description", content: lesson.subtitle }];
+  if (!lesson) return [{ title: "Lesson not found · Glyphica" }];
+  return [{ title: `Lesson ${lesson.number} · Glyphica` }, { name: "description", content: lesson.subtitle }];
 }
 
 export default function LessonPage() {
@@ -25,17 +26,20 @@ export default function LessonPage() {
     return (
       <main className="lesson-shell">
         <section className="lesson landing">
-          <PageHeading eyebrow="Etymological lessons" title="404" subtitle={`There is no Lesson ${number}.`} />
+          <PageHeading title="404" subtitle={`There is no Lesson ${number}.`} />
         </section>
       </main>
     );
   }
 
   return (
-    <main className="lesson-shell" id="lesson">
-      <article className="lesson lesson-manuscript">
-        <lesson.Content components={lessonComponents} />
-      </article>
-    </main>
+    <>
+      <main className="lesson-shell">
+        <article className="lesson lesson-manuscript">
+          <lesson.Content components={lessonComponents} />
+        </article>
+      </main>
+      <LessonProgress key={lesson.number} />
+    </>
   );
 }
