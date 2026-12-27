@@ -30,18 +30,18 @@ function accessRules(who: string, connect: () => Promise<SupabaseClient>, skip =
       expect(error).toBeNull();
     });
 
-    it("cannot be inserted into", async () => {
-      const { error } = await db.from("headword").insert({ headword: nowhere });
+    it.each(tables)("cannot be inserted into: %s", async (table) => {
+      const { error } = await db.from(table).insert({ headword: nowhere });
       expect(error?.code).toBe(insufficientPrivilege);
     });
 
-    it("cannot be updated", async () => {
-      const { error } = await db.from("sense").update({ gloss: "changed" }).eq("headword", nowhere);
+    it.each(tables)("cannot be updated: %s", async (table) => {
+      const { error } = await db.from(table).update({ headword: nowhere }).eq("headword", nowhere);
       expect(error?.code).toBe(insufficientPrivilege);
     });
 
-    it("cannot be deleted from", async () => {
-      const { error } = await db.from("reading").delete().eq("headword", nowhere);
+    it.each(tables)("cannot be deleted from: %s", async (table) => {
+      const { error } = await db.from(table).delete().eq("headword", nowhere);
       expect(error?.code).toBe(insufficientPrivilege);
     });
   });

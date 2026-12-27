@@ -86,3 +86,52 @@ Table LessonCompletion {
 
   Note: 'Records that a reader finished a lesson. Lessons are MDX documents rather than rows, so lesson is its number, 1 to 177, rather than a reference.'
 }
+
+Table Headword {
+  headword text [pk]
+  radical smallint
+
+  Note: 'A dictionary headword, identified by its written string. radical is its Kangxi radical, 1 to 214, or null.'
+}
+
+Table Reading {
+  id uuid [pk, default: `gen_random_uuid()`]
+  headword text [not null, ref: > Headword.headword]
+  pinyin text [not null]
+
+  indexes {
+    (headword, pinyin) [unique]
+  }
+
+  Note: 'One pronunciation of a headword, in pinyin with tone numbers, such as xue4. Cannot be deleted while a sense uses it.'
+}
+
+Table Sense {
+  id uuid [pk, default: `gen_random_uuid()`]
+  headword text [not null, ref: > Headword.headword]
+  tag text [not null]
+  gloss text [not null]
+  lesson smallint
+
+  indexes {
+    (headword, tag) [unique]
+  }
+
+  Note: 'One meaning of a headword. A dictionary page names it by its tag, which may change; the id never does. lesson is the number of the lesson that teaches it, or null.'
+}
+
+Table SenseReading {
+  headword text [not null]
+  sense_tag text [not null]
+  pinyin text [not null]
+  context text
+
+  indexes {
+    (headword, sense_tag, pinyin) [pk]
+  }
+
+  Note: 'Which readings a sense is read with, many to many, by headword, tag and pinyin so that rows can be read in the dashboard. Deleting a sense deletes its links. context says where the reading is used, such as "in compounds".'
+}
+
+Ref: SenseReading.(headword, sense_tag) > Sense.(headword, tag) [delete: cascade, update: cascade]
+Ref: SenseReading.(headword, pinyin) > Reading.(headword, pinyin) [delete: restrict, update: cascade]
