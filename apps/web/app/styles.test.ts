@@ -12,6 +12,32 @@ function declarationsFor(target: RegExp): string[] {
 }
 
 describe("the stylesheet", () => {
+  it("draws a small focus at two-thirds size, its captions at full size", () => {
+    expect(declarationsFor(/^\.character-focus\[data-size="small"\]$/).join(";")).toMatch(/--focus-size\s*:\s*calc\(var\(--focus-base\) \* 2 \/ 3\)/);
+    expect(declarationsFor(/^\.focus-captions$/).join(";")).toMatch(/font-size\s*:\s*calc\(15 \* var\(--focus-unit\)\)/);
+  });
+
+  it("reads a caption written over several lines as one line, without its paragraph's margins", () => {
+    expect(declarationsFor(/^\.focus-caption > p$/).join(";")).toMatch(/display\s*:\s*contents/);
+  });
+
+  it("keeps each item of a focus row in a Commentary in the forms font, not the quotation font every other Chinese text there gets", () => {
+    expect(declarationsFor(/^\.lesson-note \.character-focus :lang\(zh-Hant\)$/).join(";")).toMatch(/font-family\s*:\s*var\(--font-han-forms\)/);
+  });
+
+  it("uses the same line spacing for a lesson subtitle and ordinary prose at every breakpoint", () => {
+    const lineHeights = (target: RegExp) => declarationsFor(target).flatMap((declarations) =>
+      Array.from(declarations.matchAll(/(?:^|[\s;])line-height\s*:\s*([^;]+)/g), (match) => match[1].trim()),
+    );
+    expect(lineHeights(/^\.lesson-manuscript \.lesson-subtitle$/)).toEqual(
+      lineHeights(/^\.lesson-manuscript > p$/),
+    );
+  });
+
+  it("keeps a displayed character in a Commentary in the display font, not the quotation font every other Chinese text there gets", () => {
+    expect(declarationsFor(/^\.lesson-note \.study-character$/).join(";")).toMatch(/font-family\s*:\s*var\(--font-han-display\)/);
+  });
+
   it("does not hide the profile button, the topbar's only way to the account page", () => {
     const rules = declarationsFor(/\.profile-button(\[[^\]]*\]|:[\w-]+)*$/);
 
@@ -23,14 +49,24 @@ describe("the stylesheet", () => {
     }
   });
 
-  it("keeps the topbar in three columns, so the profile button stays on the brand's line", () => {
-    const columns = declarationsFor(/^\.topbar$/).flatMap((declarations) =>
-      Array.from(declarations.matchAll(/grid-template-columns\s*:\s*([^;]+);/g), (match) => match[1].trim()),
-    );
+  it("keeps the navigation rail in one place on every page", () => {
+    expect(styles.match(/--rail-offset\s*:/g)).toHaveLength(1);
+  });
 
-    expect(columns.length).toBeGreaterThan(0);
-    for (const tracks of columns) {
-      expect(tracks.split(/\s+(?![^(]*\))/), tracks).toHaveLength(3);
-    }
+  it("sets real sizes, with no CSS zoom anywhere", () => {
+    // Zoom made a rule's numbers differ from what renders and distorted
+    // viewport units (#102): every size is written as it shows on screen.
+    expect(styles).not.toMatch(/(?:^|[\s;{])zoom\s*:/);
+    expect(styles).not.toMatch(/--quote-zoom/);
+  });
+
+  it("crossfades mapped tokens in both states without changing their weight", () => {
+    const activeRules = declarationsFor(/\.quote-token-active\b/).join();
+    const mappedRules = declarationsFor(/^\.lesson-quote \[data-mapping-id\]$/);
+
+    expect(mappedRules).toHaveLength(2);
+    expect(mappedRules[0]).toMatch(/transition\s*:\s*color\s+280ms\s+ease/);
+    expect(activeRules + mappedRules.join()).not.toMatch(/font-weight/);
+    expect(mappedRules[1]).toMatch(/transition\s*:\s*none/);
   });
 });

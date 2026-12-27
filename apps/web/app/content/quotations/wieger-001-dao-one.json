@@ -1,0 +1,37 @@
+{
+  "id": "09a5739c-355d-450a-98aa-90a8b9df8484",
+  "tag": "wieger-001-dao-one",
+  "attestation": {
+    "text": "惟初太始，道立於一，造分天地，化成萬物。",
+    "pinyin": ["wei2", "chu1", "tai4", "shi3", null, "dao4", "li4", "yu2", "yi1", null, "zao4", "fen1", "tian1", "di4", null, "hua4", "cheng2", "wan4", "wu4", null],
+    "provenance": {
+      "source": { "type": "classic", "title": "Shuowen Jiezi", "author": [] }
+    },
+    "link": "https://ctext.org/shuo-wen-jie-zi/yi-bu/zh#:~:text=%E6%83%9F%E5%88%9D%E5%A4%AA%E5%A7%8B%EF%BC%8C%E9%81%93%E7%AB%8B%E6%96%BC%E4%B8%80%EF%BC%8C%E9%80%A0%E5%88%86%E5%A4%A9%E5%9C%B0%EF%BC%8C%E5%8C%96%E6%88%90%E8%90%AC%E7%89%A9%E3%80%82"
+  },
+  "translation": {
+    "text": "At the very beginning, at the great origin, the Dao was established in One. It created and separated Heaven and Earth, transforming into all things.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[1, 2]], "en": [[7, 11], [12, 22]] },
+    { "zh": [[2, 3]], "en": [[30, 35]] },
+    { "zh": [[3, 4]], "en": [[36, 43]] },
+    { "zh": [[5, 6]], "en": [[48, 51]] },
+    { "zh": [[6, 7]], "en": [[52, 55], [56, 67]] },
+    { "zh": [[7, 8]], "en": [[68, 70]] },
+    { "zh": [[8, 9]], "en": [[71, 75]] },
+    { "zh": [[11, 12]], "en": [[91, 100]] },
+    { "zh": [[12, 13]], "en": [[101, 107]] },
+    { "zh": [[13, 14]], "en": [[112, 118]] },
+    { "zh": [[15, 17]], "en": [[119, 131], [132, 136]] },
+    { "zh": [[17, 18]], "en": [[137, 140]] },
+    { "zh": [[18, 19]], "en": [[141, 148]] },
+    { "zh": [[10, 11]], "en": [[79, 86]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [10], "en": [44, 76, 119] }
+  }
+}

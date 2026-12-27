@@ -1,0 +1,39 @@
+{
+  "id": "d61cfb6b-f724-4181-bca5-189cc2d61a12",
+  "tag": "wieger-001-governs-below",
+  "attestation": {
+    "text": "居高理下，為人經緯，故其字一大以鎮之也。",
+    "pinyin": ["ju1", "gao1", "li3", "xia4", null, "wei2", "ren2", "jing1", "wei3", null, "gu4", "qi2", "zi4", "yi1", "da4", "yi3", "zhen4", "zhi1", "ye3", null],
+    "provenance": {
+      "source": { "type": "classic", "title": "Chunqiu Shuoti Ci", "author": [] }
+    },
+    "link": "https://ctext.org/wiki.pl?chapter=604424&if=gb#:~:text=%E5%B1%85%E9%AB%99%E7%90%86%E4%B8%8B,%E4%B8%80%E5%A4%A7%E4%BB%A5%E9%8E%AE%E4%B9%8B%E4%B9%9F"
+  },
+  "translation": {
+    "text": "It sits above and governs what is below, as warp and weft to man. Therefore, its written form: the sky [above] man, thus holding him in his place.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[13, 14]], "en": [[95, 98], [99, 102]] },
+    { "zh": [[14, 15]], "en": [[111, 115]] },
+    { "zh": [[15, 16]], "en": [[116, 120]] },
+    { "zh": [[16, 17]], "en": [[121, 128], [133, 135], [140, 146]] },
+    { "zh": [[17, 18]], "en": [[129, 132]] },
+    { "zh": [[12, 13]], "en": [[81, 88], [89, 94]] },
+    { "zh": [[11, 12]], "en": [[77, 80]] },
+    { "zh": [[10, 11]], "en": [[66, 76]] },
+    { "zh": [[3, 4]], "en": [[26, 30], [31, 33], [34, 40]] },
+    { "zh": [[6, 7]], "en": [[61, 65]] },
+    { "zh": [[5, 6]], "en": [[41, 43]] },
+    { "zh": [[0, 1]], "en": [[0, 2], [3, 7]] },
+    { "zh": [[1, 2]], "en": [[8, 13]] },
+    { "zh": [[2, 3]], "en": [[18, 25]] },
+    { "zh": [[7, 8]], "en": [[44, 48]] },
+    { "zh": [[8, 9]], "en": [[53, 57]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [10], "en": [66] }
+  }
+}

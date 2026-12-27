@@ -3,7 +3,7 @@ import type { ComponentType, ElementType } from "react";
 import type { LessonHeaderData } from "../../mdx/remark-lesson-header";
 import { lessonNumberFromFileName } from "./lesson-files";
 
-export { isLessonPath, lessonIndexPath, lessonPath, lessonsInCourse } from "./lesson-files";
+export { isLessonPath, lessonIndexPath, lessonPath } from "./lesson-files";
 
 export type Lesson = {
   number: number;
@@ -40,6 +40,12 @@ export const lessons: Lesson[] = Object.entries(modules)
 lessons.forEach((lesson, index) => {
   if (lessons[index - 1]?.number === lesson.number) throw new Error(`Two lesson files are numbered ${lesson.number}`);
 });
+
+/** Lessons past this one are drafts: still reachable by address, but not listed or linked to yet. */
+export const lastListedLesson = 5;
+
+/** The lessons the site lists and links to. */
+export const listedLessons = lessons.filter((lesson) => lesson.number <= lastListedLesson);
 
 export function lessonByNumber(number: number): Lesson | undefined {
   return lessons.find((lesson) => lesson.number === number);

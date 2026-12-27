@@ -1,31 +1,65 @@
-@import url("https://fonts.googleapis.com/css2?family=LXGW+WenKai+Mono+TC:wght@300;400;700&family=Noto+Serif+TC:wght@200..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Ancizar+Serif:wght@400;600&family=LXGW+WenKai+Mono+TC:wght@300;400;700&family=Noto+Serif+TC:wght@200..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&display=swap");
+
+/* TW-Kai (全字庫正楷體, OFL 1.1: public/fonts/TW-Kai-LICENSE.md), the whole font
+   (15 MB), for the historical-form studies. To be cut down before launch. */
+@font-face {
+  font-family: "TW-Kai Forms";
+  src: url("/fonts/tw-kai.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* TW-Kai's second file, Ext-B (rare characters from U+20000 up, such as 𠄟),
+   joined to the same family. Cut down to the site's characters by
+   scripts/subset-headword-font.py. */
+@font-face {
+  font-family: "TW-Kai Forms";
+  src: url("/fonts/tw-kai-ext-b.woff2") format("woff2");
+  unicode-range: U+20000-3FFFF;
+  font-display: swap;
+}
+
+/* Headword font, for headwords without stroke data and until a headword's
+   data loads (Headword in headword-views.tsx draws the rest): TW-Kai first, as
+   its Taiwan shapes match animCJK's Taiwan data, then AR PL UKai TW, which
+   Make Me a Hanzi's data is drawn from. UKai is cut down to the site's
+   characters by scripts/subset-headword-font.py; licence (Arphic Public
+   License) in public/fonts/ARPHICPL.TXT. */
+@font-face {
+  font-family: "AR PL UKai TW";
+  src: url("/fonts/ukai-tw.woff2") format("woff2");
+  font-display: swap;
+}
 
 /* Design tokens */
 
 :root {
   color-scheme: light;
 
-  --paper: #f3e7d1;
-  --ink: #292a25;
-  --muted: #70736c;
-  --faint: #a5a69f;
-  --red: #cf3f45;
+  --paper: #fffef9;
+  --ink: #000;
+  --muted: #585858;
+  --faint: #bebebe;
+  --red: #e55154;
+  --rule: #d1d1d1;
   --green: #4f806e;
 
   --font-manuscript: "Source Serif 4", Georgia, "Times New Roman",
     "LXGW WenKai Mono TC", serif;
   --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-nav: "Ancizar Serif", var(--font-serif);
+  /* TODO: Inter is not loaded yet (missing from the Google Fonts import on line 1), so this
+     falls back to the system sans unless Inter is installed. Load it, and add it to Hylia Licences.md. */
   --font-ui: Inter, ui-sans-serif, system-ui, sans-serif;
-  --font-han-brand: "Songti TC", "Noto Serif CJK TC", Georgia, serif;
   --font-han-display: "Noto Serif TC", "Noto Serif CJK TC", "Songti TC", serif;
-  --font-han-handwritten: "Kaiti TC", "Kaiti SC", STKaiti, "Songti TC",
-    "Noto Serif CJK TC", serif;
   --font-han-quote: "LXGW WenKai Mono TC", "Kaiti TC", "Kaiti SC", STKaiti,
     serif;
+  --font-han-headword: "TW-Kai Forms", "AR PL UKai TW", var(--font-han-display);
+  --font-han-forms: "TW-Kai Forms", "BiauKai TC", "Kaiti TC", var(--font-han-quote);
 
-  --measure-lesson: 52rem;
-  --measure-copy: 32rem;
-  --measure-study: 29rem;
+  --measure-lesson: 617.76px;
+  --measure-copy: 380.16px;
+  --measure-study: 344.52px;
+  --measure-prose: 453.67px;
 }
 
 /* Document foundation */
@@ -61,143 +95,259 @@ button {
 .account-form input:focus-visible,
 .dictionary-search input:focus-visible,
 .profile-button:focus-visible,
-.nav-tab:focus-visible,
 .study-character a:focus-visible,
-.character-focus a:focus-visible,
 .dictionary-gloss:focus-visible,
 .dictionary-tags a:focus-visible,
 .brand:focus-visible {
-  outline: 2px solid var(--green);
-  outline-offset: 4px;
+  outline: 1.49px solid var(--green);
+  outline-offset: 2.97px;
 }
 
-body::before {
-  position: fixed;
-  z-index: 1;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='.22'/%3E%3C/svg%3E");
-  content: "";
-  mix-blend-mode: multiply;
-  opacity: 0.025;
-  pointer-events: none;
+/* Text for assistive technology only, where a drawing says it to the eye */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Seals: baked images (scripts/bake-seals.ts) of a seal and a margin a quarter of its size on each side */
+
+.seal-logo {
+  width: 47.52px;
+  height: 47.52px;
+  margin: -7.92px;
 }
 
 /* Application shell */
 
 .paper {
   min-height: 100svh;
-  background:
-    radial-gradient(circle at 48% 16%, rgb(255 251 242 / 30%), transparent 44%),
-    linear-gradient(rgb(250 243 230 / 38%), rgb(246 234 214 / 34%)),
-    url("/paper-texture.png") center / cover fixed,
-    var(--paper);
+}
+
+/* The room the topbar took above every page but a lesson, which sets its own. */
+.paper:not(:has(.lesson-manuscript)) {
+  padding-top: 79.2px;
+}
+
+/* The bottom of a lesson's screen is a fixed band of clear paper, 79.2px tall like
+   an empty toolbar, with the text fading out into it over another 79.2px above. It
+   stays put as the page scrolls, so text is never cut by the screen's edge. */
+.paper:has(.lesson-manuscript)::after {
+  content: "";
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 158.4px;
+  background: linear-gradient(to bottom, transparent, var(--paper) 50%);
+  pointer-events: none;
+}
+
+/* The same plain fade at the top of the screen: text fades out as it scrolls away. */
+.paper:has(.lesson-manuscript)::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  height: 79.2px;
+  background: linear-gradient(to top, transparent, var(--paper));
+  pointer-events: none;
+}
+
+/* The characters of a lesson, in the empty band the fade above leaves at the
+   bottom of the screen: the one being read is darker. */
+.lesson-progress {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0px, 0.72vw, 7.92px);
+  height: 79.2px;
+  padding: 0 15.84px;
+  pointer-events: none;
+}
+
+.lesson-progress-stop {
+  padding: 10.3px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-han-quote);
+  font-size: 23.76px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.18;
+  pointer-events: auto;
+  transition: opacity 0.5s, scale 0.5s;
+}
+
+.lesson-progress-stop:hover {
+  opacity: 0.26;
+}
+
+/* The chapter being read: the same size as the rest, only a little darker. */
+.lesson-progress-current {
+  opacity: 0.28;
+  scale: 110%;
+}
+
+.lesson-progress-stop:focus-visible {
+  outline: 1.98px solid var(--green);
+  outline-offset: 1.98px;
 }
 
 /* Site header */
 
-.topbar {
-  display: grid;
-  position: relative;
-  z-index: 2;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  height: 4.5rem;
-  padding: 0 2rem;
-  background: rgb(249 244 234 / 82%);
-  backdrop-filter: blur(10px);
-}
-
 .brand {
   display: inline-flex;
-  justify-self: start;
   align-items: center;
-  gap: 0.8rem;
-  text-decoration: none;
 }
 
-.brand-mark {
-  display: grid;
-  width: 2rem;
-  height: 2rem;
-  place-items: center;
-  background: #b64f3b;
-  color: #fff8eb;
-  font-family: var(--font-han-brand);
-  font-size: 1rem;
-  line-height: 1;
-}
-
-.brand-name {
-  color: #242822;
-  font-family: var(--font-serif);
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-}
-
-.primary-nav {
-  display: flex;
-  align-self: stretch;
-  align-items: center;
-  gap: 2.25rem;
-}
-
-.nav-tab {
-  display: flex;
-  position: relative;
-  align-items: center;
-  height: 100%;
-  color: #68706a;
-  text-decoration: none;
-  font-family: var(--font-ui);
-  font-size: 0.875rem;
-  font-weight: 650;
-}
-
-.nav-tab:hover,
-.nav-tab-active {
-  color: #252b27;
-}
-
-.nav-tab-active::after {
+/* The navigation rail, on every page: the logo above pale icons. On a phone a row
+   at the top of the page; beside the page on a wider screen (below). */
+.side-nav {
   position: absolute;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  height: 2px;
-  background: var(--green);
-  content: "";
+  top: 15.84px;
+  left: 15.84px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 13.86px;
+}
+
+.side-nav .brand {
+  margin-right: 3.96px;
+}
+
+.side-nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 39.6px;
+  height: 39.6px;
+  color: var(--ink);
+  /* The chapter strip's rest and hover steps, matched by eye: a solid icon
+     reads darker than thin brush strokes at the same opacity. No icon is marked
+     as current: the rail only shows inside a lesson. */
+  opacity: 0.12;
+  transition: opacity 0.2s;
+}
+
+.side-nav-item:hover {
+  opacity: 0.20;
+}
+
+/* On its own index page an icon is a step darker, like the current chapter. */
+.side-nav-item[aria-current="page"] {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.side-nav-item:focus-visible {
+  outline: 1.98px solid var(--green);
+  outline-offset: 1.98px;
+}
+
+.side-nav-icon {
+  width: 27.72px;
+  height: 27.72px;
+}
+
+/* Beside the page, not on the screen's edge: the rail a fixed way left of the
+   page's centre line and the chapter strip the same way right, both level with
+   the middle of the screen. The strip reads downward, first chapter at the top.
+   The distance clears the widest block of a lesson, the form pictures, whose
+   half is 309px, by about 62px more than a column's half width (so
+   393px), and never lets a column run off a narrow window. */
+@media (min-width: 768px) {
+  .paper {
+    --rail-offset: min(393.03px, calc(50% - 27.72px));
+  }
+
+  .side-nav {
+    position: fixed;
+    top: 50%;
+    left: calc(50% - var(--rail-offset));
+    flex-direction: column;
+    translate: -50% -50%;
+  }
+
+  .side-nav .brand {
+    margin-right: 0;
+    margin-bottom: 3.96px;
+  }
+
+  /* Nothing sits in the bottom band any more: a plain fade, no clear paper */
+  .paper:has(.lesson-manuscript)::after {
+    height: 79.2px;
+    background: linear-gradient(to bottom, transparent, var(--paper));
+  }
+
+  .lesson-progress {
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    left: calc(50% + var(--rail-offset));
+    flex-direction: column;
+    gap: 0;
+    height: auto;
+    padding: 0;
+    translate: -50% -50%;
+  }
+}
+
+@media (max-width: 767px) {
+  /* The stops share the strip's width, so a long lesson's still fit the screen. */
+  .lesson-progress {
+    gap: 0;
+  }
+
+  .lesson-progress-stop {
+    flex: 0 1 44.35px;
+    min-width: 0;
+    padding-inline: 0;
+  }
 }
 
 .profile-button {
   display: grid;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 26.73px;
+  height: 26.73px;
   justify-self: end;
-  place-items: center;
-  padding: 0;
-  border: 1px solid rgb(85 72 51 / 17%);
-  border-radius: 50%;
-  background: rgb(255 252 244 / 72%);
-  color: #3e735f;
-  cursor: pointer;
+  place-items: center end;
+  color: var(--ink);
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: 10.69px;
   font-weight: 750;
   text-decoration: none;
 }
 
 .profile-button:hover {
-  background: rgb(255 252 244 / 96%);
+  color: var(--red);
+}
+
+.profile-button svg {
+  height: 16.34px;
 }
 
 /* Lesson frame and body copy */
 
+/* Sizes are the ones the page renders at: the design's px for its 1512 px
+   frame, set at 0.7425 (three-quarters, then 99% for reading). Phones and touch
+   screens share them for now; only the phone rules below have their own. */
 .lesson-shell {
-  position: relative;
-  z-index: 0;
-  overflow: hidden;
-  padding: 4.75rem 1.5rem 7rem;
+  overflow: clip;
+  padding: 56.43px 17.82px 83.16px;
+  font-size: 11.88px;
 }
 
 .lesson {
@@ -207,34 +357,52 @@ body::before {
   text-align: center;
 }
 
-.lesson-manuscript > p,
 .account p,
 .landing p {
   width: min(100%, var(--measure-copy));
-  margin: 1.4rem auto 0;
+  margin: 16.63px auto 0;
   color: #565850;
-  font-size: 1rem;
+  font-size: 11.88px;
   font-weight: 400;
   line-height: 1.9;
 }
 
-/* Lesson heading and progress */
+.lesson-shell:has(.lesson-manuscript) {
+  /* Room for the fades: the title starts below the top one, and the Finish
+     lesson button ends a little above the bottom one. Below that, as much as
+     the strip measures the last stop's jump needs (lesson-progress.tsx). */
+  padding-top: 53.46px;
+  padding-bottom: max(133.65px, var(--lesson-end-space, 0px));
+}
+
+/* Source Serif 4's text cut at every size but the title's, as the Figma design sets a lesson. */
+.lesson-manuscript {
+  --divider-intro-gap: 47.52px;
+  font-optical-sizing: none;
+}
+
+.lesson-manuscript > p {
+  font-size: 17.82px;
+  line-height: 30.45px;
+}
+
+.lesson-manuscript > p {
+  width: min(100%, var(--measure-prose));
+  margin: 30.45px auto 0;
+}
+
+/* Lesson heading */
 
 .lesson-heading {
   position: relative;
-  margin-bottom: 8.25rem;
+  margin-bottom: 98.01px;
   text-align: center;
 }
 
 .eyebrow,
 .study-label,
-.note-title,
-.quote-source,
 .dictionary-example-source,
-.character-forms figcaption span,
-.form-label,
 .account-form label,
-.dictionary-search label,
 .lesson-finished {
   font-family: var(--font-ui);
   font-weight: 750;
@@ -243,129 +411,215 @@ body::before {
 }
 
 .eyebrow,
-.study-label,
-.note-title {
+.study-label {
   margin: 0;
   color: var(--red);
-  font-size: 0.68rem;
+  font-size: 8.07px;
 }
 
 .lesson-heading h1,
 .account h1 {
-  font-size: clamp(2rem, 5vw, 2.65rem);
+  font-size: clamp(23.76px, 3.38vw, 31.48px);
   font-weight: 500;
   letter-spacing: -0.035em;
   line-height: 1;
 }
 
+.lesson-manuscript .lesson-heading {
+  margin-bottom: 0;
+}
+
+.lesson-heading h1:has(.lesson-title) {
+  margin: 0;
+}
+
+/* A lesson's title: its number on the page's axis, the 課 seal hanging to its left */
+.lesson-manuscript .lesson-subtitle {
+  margin: 7.43px 0 0;
+  color: var(--ink);
+  font-size: 17.82px;
+  font-style: normal;
+  line-height: 30.45px;
+}
+
+.lesson-title {
+  position: relative;
+  display: inline-block;
+  font-optical-sizing: auto;
+  font-size: 65.34px;
+  font-weight: 900;
+  letter-spacing: 0;
+  margin-bottom: 47.52px;
+  margin-top: 35.64px;
+}
+
+.seal-lesson {
+  position: absolute;
+  top: 5.2px;
+  right: calc(100% + 16.34px);
+  width: 64.6px;
+  height: 64.6px;
+  margin: -10.77px;
+}
+
 .lesson-subtitle {
   color: var(--muted);
-  font-size: 0.98rem;
+  font-size: 11.64px;
   font-style: italic;
-}
-
-.lesson-progress {
-  display: grid;
-  grid-template-columns: auto 7rem auto;
-  justify-content: center;
-  align-items: center;
-  gap: 0.8rem;
-  margin-top: 2.7rem;
-  color: var(--faint);
-  font-family: var(--font-ui);
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-
-.progress-line {
-  height: 1px;
-  overflow: hidden;
-  background: rgb(68 68 60 / 14%);
-}
-
-.progress-line span {
-  display: block;
-  min-width: 0.56rem;
-  height: 100%;
-  background: var(--red);
 }
 
 /* Character sections */
 
 .char-display {
+  --study-size: clamp(76.98px, 16.2vw, 128.3px);
   position: relative;
-  width: min(100%, var(--measure-study));
-  margin: 8rem auto 2.8rem;
+  width: min(100%, 378.68px);
+  margin: 89.1px auto 56.43px;
   text-align: center;
 }
 
-.lesson-heading+.char-display,
-.category-break+.char-display,
-.lesson-note+.char-display {
-  margin-top: 0;
-}
-
+/* Level with the middle of the character, above its reading */
 .section-marker {
   position: absolute;
-  top: 2.7rem;
+  top: calc(var(--study-size) / 2);
   left: 0;
-  display: grid;
-  width: 2rem;
-  height: 2rem;
-  place-items: center;
-  background: var(--red);
-  color: #fffaf1;
-  font-family: var(--font-serif);
-  font-size: 0.9rem;
-  line-height: 1;
+  /* Centred on the character: half the image up, less the margin pulled back in */
+  translate: 0 calc(-50% + 6.31px);
+  width: 37.87px;
+  height: 37.87px;
+  margin: -6.31px;
 }
 
 .form-glyph,
 .character-focus {
-  font-family: var(--font-han-handwritten);
+  font-family: var(--font-han-forms);
   font-weight: 400;
 }
 
 .study-character,
 .dictionary-headword {
-  margin: 0.75rem 0 0;
-  font-family: var(--font-han-display);
-  font-size: clamp(5.4rem, 14vw, 7.35rem);
+  margin: 8.91px 0 0;
+  font-family: var(--font-han-headword);
+  font-size: clamp(76.98px, 11.34vw, 104.78px);
   font-weight: 400;
   line-height: 1;
+}
+
+/* A headword drawn from its stroke data (Headword in headword-views.tsx):
+   a 1em square, as the font's glyph is, always in ink: no link hover colour. */
+.headword-drawing {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: top;
+}
+
+.headword-drawing[hidden] {
+  display: none;
+}
+
+.headword-drawing svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.headword-drawing path {
+  fill: var(--ink);
+}
+
+/* The animation's pen: a wide round line clipped to the stroke's outline. */
+.headword-drawing .stroke-pen {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Clicked to pause, play or restart; dragged sideways to scrub. Vertical
+   touch drags still scroll the page. */
+.headword-animation {
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+/* The components view: pointing at any stroke lights its whole group in red and
+   greys the rest, a solid grey as in stroke highlights (lib/part-lighting.ts
+   sets stroke-lit). Ink, not the text colour, so a lesson's link hover doesn't
+   redden the whole character. */
+.headword-parts .stroke-group path {
+  fill: var(--ink);
+  transition: fill 280ms ease;
+}
+
+.headword-parts svg:has(.stroke-lit) .stroke-group path {
+  fill: color-mix(in srgb, var(--ink) 30%, var(--paper));
+}
+
+.headword-parts svg .stroke-group.stroke-lit path {
+  fill: var(--red);
+}
+
+/* The strokes' invisible margins, under the ink (see haloWidths). */
+.headword-parts .stroke-halo path {
+  fill: none;
+  stroke: transparent;
+  stroke-linejoin: round;
+  pointer-events: stroke;
+}
+
+/* Words linked to a stroke group (lib/part-lighting.ts), only while the
+   components view shows: plain prose until either is pointed at, then both red. */
+[data-stroke-linked] {
+  cursor: default;
+  transition: color 280ms ease;
+}
+
+[data-stroke-linked].stroke-lit {
+  color: var(--red);
+}
+
+.study-character {
+  margin: 0;
+  font-size: var(--study-size);
+  font-weight: 400;
+}
+
+.study-reading {
+  margin: 30.45px 0 0;
+  font-size: 29.7px;
+  line-height: 46.04px;
 }
 
 /* Quotations */
 
 .lesson-quote {
   position: relative;
-  width: min(100%, 50rem);
-  margin: 2.65rem auto;
-  padding: 1.8rem 2.4rem 1.75rem;
-  color: #555850;
+  width: min(100%, 792px);
+  margin: 37.62px auto;
+  /* A third larger than the text around it, so its own text reads at full size. */
+  font-size: 1.3333em;
+  color: var(--ink);
   text-align: center;
 }
 
 .lesson-quote p {
-  margin: 0.75rem 0 0;
+  margin: 4.95px 0 0;
   cursor: default;
-  font-size: 1rem;
+  font-size: 15.84px;
   font-weight: 400;
   line-height: 1.75;
 }
 
 .lesson-quote > p + p {
   font-style: italic;
-  font-weight: 350;
 }
 
 .lesson-quote p:first-child {
   margin-top: 0;
-  color: #000;
-  font-size: 1.7rem;
-  letter-spacing: 0.025em;
-  line-height: 1.65;
+  font-size: 27.72px;
+  line-height: 40.59px;
 }
 
 .lesson-quote :lang(zh-Hant),
@@ -373,191 +627,501 @@ body::before {
   font-family: var(--font-han-quote);
 }
 
-.lesson-quote > p:lang(zh-Hant) {
-  font-weight: 300;
+/* Form studies and focus characters keep their form font inside Commentary,
+   down to each item of a focus row. */
+.lesson-note .form-glyph,
+.lesson-note .character-focus,
+.lesson-note .character-focus :lang(zh-Hant) {
+  font-family: var(--font-han-forms);
+}
+
+/* <CharacterForms font="wenkai">: the current form in LXGW WenKai, also inside Commentary. */
+.character-forms-wenkai .form-glyph {
+  font-family: var(--font-han-quote);
+}
+
+/* So does a displayed character (CharDisplay) with its display font. */
+.lesson-note .study-character {
+  font-family: var(--font-han-display);
 }
 
 .quote-source-group {
   white-space: nowrap;
 }
 
-.quote-target-whitespace {
-  white-space: break-spaces;
+/* Every line break a quotation has on some screen is in the page; each screen
+   hides the ones that are not its own. A <br> without data-sizes always breaks. */
+@media (max-width: 767px) {
+  .lesson-quote br[data-sizes]:not([data-sizes~="sm"]) {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .lesson-quote br[data-sizes]:not([data-sizes~="md"]) {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .lesson-quote br[data-sizes]:not([data-sizes~="lg"]) {
+    display: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .lesson-quote br[data-sizes]:not([data-sizes~="xl"]) {
+    display: none;
+  }
 }
 
 .quote-target-hanzi {
   font-style: normal;
 }
 
-.quote-token-active {
+/* Keep the transition on resting tokens too, so mappings crossfade both ways. */
+.lesson-quote [data-mapping-id] {
   transition: color 280ms ease;
 }
 
 .quote-source {
-  margin-top: 1.15rem;
-  color: var(--red);
-  font-size: 0.54rem;
+  margin-top: 4.95px;
+  color: rgb(0 0 0 / 0.4);
+  font-size: 12.87px;
   font-style: normal;
+  line-height: 27.72px;
+}
+
+.quote-source-details {
+  display: block;
+  color: rgb(0 0 0 / 0.4);
+  font-size: 0.85em;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: normal;
+  line-height: 1.5;
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .quote-source a,
-.dictionary-example-source a,
-.dictionary-source-name a {
+.dictionary-example-source a {
   text-decoration: none;
+}
+
+.quote-source a:has(> .quote-source-details) {
+  display: inline-block;
+  vertical-align: top;
+}
+
+.quote-source a:hover,
+.quote-source a:focus-visible {
+  color: var(--red);
+}
+
+.quote-source a:is(:hover, :focus-visible) > .quote-source-details {
+  color: inherit;
 }
 
 .quote-source-pending {
   color: #a39b8d;
+  opacity: 0.4;
 }
 
-/* Category breaks */
-
-.category-break {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.1rem;
-  width: min(100%, var(--measure-copy));
-  margin: 8rem auto 5rem;
-  color: #62645d;
-  text-align: center;
-}
-
-.category-break > span {
-  color: var(--red);
-  font-family: var(--font-ui);
-  font-size: 0.61rem;
-  font-weight: 750;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.category-break p {
-  margin: 0;
-  font-size: 0.95rem;
-  font-style: italic;
-  line-height: 1.75;
-}
+/* Category breaks: the ordinal runs on into the sentence */
 
 /* Historical form studies */
 
+.inline-form {
+  position: relative;
+  /* Preserve the character's native inline metrics, including selection's
+     full line-height. An inline-block creates notches in the highlight. */
+  white-space: nowrap;
+}
+
+/* Unencoded forms have no underlying text to give the picture its dimensions. */
+.inline-form[role="img"] {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
+/* Hide only the glyph fill: leave the browser's native selection colours
+   untouched so the selected character still gets its normal highlight. */
+.inline-form-text {
+  -webkit-text-fill-color: transparent;
+}
+
+.inline-form-picture {
+  position: absolute;
+  inset: 0;
+  background-color: currentColor;
+  mask: var(--inline-form-picture) center / contain no-repeat;
+  pointer-events: none;
+  user-select: none;
+}
+
 .character-forms {
-  width: min(100%, var(--measure-study));
-  margin: 2.65rem auto;
+  /* As wide as its cards, so they stay on one line; never wider than the lesson. */
+  width: fit-content;
+  min-width: min(100%, var(--measure-study));
+  max-width: 100%;
+  margin: 48.27px auto 50.49px;
 }
 
-.character-forms figcaption {
-  display: grid;
-  gap: 0.35rem;
-  margin-bottom: 1rem;
-  color: #74766f;
-  font-size: 0.78rem;
-  line-height: 1.5;
-  text-align: center;
-}
-
-.character-forms figcaption span {
-  color: var(--red);
-  font-size: 0.54rem;
-}
-
+/* Rows of at most four pictures, the shorter rows centred under the fuller ones. */
 .form-grid {
-  display: grid;
-  gap: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(11.88px, 3.38vw, 38.61px);
 }
 
+.form-row {
+  display: flex;
+  justify-content: center;
+  gap: clamp(11.88px, 3.38vw, 38.61px);
+}
+
+/* 89.1px squares, shrinking together only when the screen is too narrow for one line. */
 .form-card {
   display: grid;
-  min-height: 8.75rem;
-  align-content: center;
-  justify-items: center;
-  gap: 0.9rem;
-  padding: 1.15rem 0.8rem;
-  border: 1px solid rgb(84 72 52 / 10%);
-  background: rgb(239 235 226 / 54%);
-}
-
-.form-card-current {
-  background: rgb(255 252 244 / 35%);
+  flex: 0 1 auto;
+  width: 89.1px;
+  min-width: 0;
+  aspect-ratio: 1;
+  place-items: center;
+  container-type: inline-size;
 }
 
 .form-glyph {
-  font-size: 3.2rem;
+  font-size: calc(100cqi * 128 / 120);
   line-height: 1;
+  /* Shown like the pictures beside it: not selectable as text. */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.form-card a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.form-source {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.form-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: currentColor;
+  mask: var(--form-picture) center / contain no-repeat;
+}
+
+/* A historical form drawn in parts (app/content/form-parts): its own SVG in
+   the text colour, with only the parts' ink taking the pointer, so each part
+   can be lit with the words naming it (see .part-glyph). */
+.form-part-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.form-part-picture svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  pointer-events: none;
+}
+
+.form-part-picture [data-part] {
+  pointer-events: visiblePainted;
 }
 
 .form-placeholder {
-  width: 3.2rem;
-  height: 3.2rem;
-  border: 1px dashed rgb(84 72 52 / 24%);
+  width: 100%;
+  height: 100%;
+  border: 0.75px dashed var(--rule);
   background: linear-gradient(
     135deg,
-    transparent 49%,
-    rgb(84 72 52 / 12%) 50%,
-    transparent 51%
+    transparent 49.8%,
+    var(--rule) 50%,
+    transparent 50.2%
   );
 }
 
-.form-label {
-  color: #96978f;
-  font-size: 0.49rem;
-  line-height: 1.45;
-  text-align: center;
+/* A link written in a lesson's prose ([text](url)): red and italic, not underlined. */
+.lesson-manuscript p > a {
+  color: var(--red);
+  font-style: italic;
+  text-decoration: none;
+}
+
+.lesson-manuscript p > a:focus-visible {
+  outline: 1.49px solid var(--green);
+  outline-offset: 1.49px;
 }
 
 /* Commentary */
 
 .lesson-note {
-  width: min(100%, var(--measure-copy));
-  margin: 4.25rem auto;
-  padding: 2rem 2.25rem 2.15rem;
-  border: 1px solid rgb(84 72 52 / 20%);
-  background: rgb(108 83 49 / 10%);
-  box-shadow: inset 0 0 0 1px rgb(255 252 244 / 18%);
-  color: #555951;
-  font-size: 0.92rem;
-  font-weight: 400;
-  line-height: 1.85;
-  text-align: left;
+  width: min(100%, 510.84px);
+  margin: 72.77px auto 57.18px;
+  padding: 25.98px 28.21px 42.33px;
+  background: #f4f4f4;
+  color: var(--muted);
+  font-size: 17.82px;
+  line-height: 30.45px;
 }
 
-.lesson-note p {
-  margin: 1.15rem 0 0;
+/* Straight after a paragraph, the box sits as far below its text as another
+   paragraph's text would: the paragraph gap (30.45px) plus the blank space a
+   line carries above its capitals, which a box has not. */
+.lesson-manuscript > p + .lesson-note {
+  margin-top: 39.42px;
 }
 
-.lesson-note .note-title + p,
+.lesson-note > p {
+  margin: 30.45px 0 0;
+}
+
+/* A quotation in a Commentary takes three-quarters of the box's width. */
+.lesson-note .lesson-quote {
+  width: min(75%, 792px);
+}
+
+/* The box's padding supplies the closing space when either quote type ends it. */
+.lesson-note > .lesson-quote:last-child {
+  margin-bottom: 0;
+}
+
+.lesson-note > .note-title + p,
 .lesson-note > p:first-of-type {
   margin-top: 0;
 }
 
 .note-title {
   display: block;
-  margin-bottom: 1.25rem;
-  font-size: 0.57rem;
-}
-
-.lesson-note strong {
-  color: #454741;
-  font-weight: 650;
+  margin-bottom: 23.02px;
+  color: var(--faint);
 }
 
 .lesson-note .character-forms {
-  margin-top: 2rem;
-  margin-bottom: 2rem;
-}
-
-.lesson-note .form-card {
-  background: rgb(250 247 238 / 42%);
+  margin-top: 39.36px;
+  margin-bottom: 39.36px;
 }
 
 .character-focus {
   display: grid;
-  width: min(100%, 18rem);
-  min-height: 10rem;
-  margin: 2.75rem auto;
+  width: min(100%, 213.84px);
+  margin: 20.79px auto;
   place-items: center;
-  font-size: 6rem;
+  /* The characters' full size; --focus-unit is one of the Figma design's px
+     beside a 144 px character, so captions keep the design's proportions. */
+  --focus-base: clamp(106.92px, 16.2vw, 142.56px);
+  --focus-unit: calc(var(--focus-base) / 144);
+  --focus-size: var(--focus-base);
+  font-size: var(--focus-size);
   line-height: 1;
+}
+
+/* <CharacterFocus size="small">: two-thirds size, as the design sets a
+   96 px character beside its 144 px ones. Captions keep their size. */
+.character-focus[data-size="small"] {
+  --focus-size: calc(var(--focus-base) * 2 / 3);
+}
+
+/* As far from the text as a form study is, and farther than paragraphs are from each other. */
+.lesson-note > .character-focus {
+  margin-block: 39.36px;
+}
+
+.lesson-note > .character-focus + p {
+  margin-top: 0;
+}
+
+/* A character drawn from its stroke-order data (app/content/stroke-order) over its transparent text, which stays copyable. */
+.stroke-glyph {
+  position: relative;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  cursor: default;
+}
+
+.stroke-glyph svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  pointer-events: none;
+}
+
+/* A character drawn in parts (CharacterFocus parts, app/content/parts) over
+   its transparent text. Only the parts' ink takes the pointer. */
+.part-glyph {
+  position: relative;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  cursor: default;
+}
+
+.part-glyph svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  pointer-events: none;
+}
+
+.part-glyph .part-ink {
+  pointer-events: visiblePainted;
+}
+
+/* The parts' invisible margins, under the ink (see haloWidths). */
+.part-glyph .part-halo {
+  fill: none;
+  stroke: transparent;
+  stroke-linejoin: round;
+  pointer-events: stroke;
+}
+
+/* As in a headword's components view: while a part is lit the rest is grey. */
+.part-glyph svg:has(.part-lit) .part-ink:not(.part-lit) {
+  color: color-mix(in srgb, currentColor 30%, var(--paper));
+}
+
+/* A part and the words linked to it (see
+   lib/part-lighting.ts) rest grey, showing they respond to the pointer, and
+   come back to the ink around them together while either is pointed at, fading
+   like a quote's mappings. A solid grey, ink mixed with paper, as for the
+   strokes of a highlight. */
+[data-part-linked] {
+  cursor: default;
+  transition: color 280ms ease;
+}
+
+[data-part-linked]:not(.part-lit) {
+  color: color-mix(in srgb, currentColor 55%, var(--paper));
+}
+
+/* A quiet part (form-parts "quiet") and its words give no cue: they rest in
+   the ink around them with their usual cursor, and only a tone shows when lit. */
+[data-part-quiet] {
+  cursor: auto;
+}
+
+[data-part-quiet]:not(.part-lit) {
+  color: inherit;
+}
+
+/* Inside a link (a historical form's source link) a part keeps the link's
+   pointer, so the cursor holds steady across the ink and the gaps. */
+a [data-part-linked] {
+  cursor: pointer;
+}
+
+/* A part given a tone in its parts file (as cinnabar in 丹) takes it while lit,
+   and so do its words. */
+[data-part-tone="red"].part-lit {
+  color: var(--red);
+}
+
+/* A highlight (CharacterFocus highlight="…") keeps the named strokes in ink and
+   shows the rest grey. A solid grey, ink mixed with paper: a see-through stroke
+   would show the start of the stroke tucked under it. */
+.stroke-glyph path:not(.stroke-highlight) {
+  fill: color-mix(in srgb, currentColor 40%, var(--paper));
+}
+
+.character-focus-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  /* Characters level along the top, whether or not an item has captions. */
+  align-items: flex-start;
+  gap: 11.88px clamp(11.88px, 2.7vw, 35.64px);
+  width: 100%;
+}
+
+.focus-item {
+  position: relative;
+  /* FocusItem nudge="…": a sideways shift, in the character's em. */
+  left: calc(var(--nudge, 0) * 1em);
+  display: inline-grid;
+  place-items: center;
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+
+/* A focus item with captions (FocusItem caption="…" subcaption="…", or
+   <Caption> and <Subcaption> children): the item, then the lines under it. */
+.focus-captioned {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Set as the Figma design's component breakdown (Extra Templates), in its px
+   (--focus-unit), but in the lesson's prose font: 28 below the character's
+   box, a 14 px Medium caption in the character's ink, a 0.5 px rule 80 wide,
+   9 below it, and a 14 px Light subcaption, lighter (#a8a8a8 over the
+   Commentary's grey). Upright unless their Markdown says otherwise. Moved
+   together under the character's spine where useInkCentring finds one
+   (--ink-spine, in the character's em). */
+.focus-captions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: calc(28 * var(--focus-unit));
+  font-family: var(--font-manuscript);
+  font-size: calc(15 * var(--focus-unit));
+  font-style: normal;
+  line-height: normal;
+  translate: calc(var(--ink-spine, 0) * var(--focus-size)) 0;
+}
+
+/* Each line trimmed to its capitals and baseline (text-box), so the rule sits
+   as far below the caption's baseline as above the subcaption's capitals. */
+.focus-caption,
+.focus-subcaption {
+  text-box: trim-both cap alphabetic;
+}
+
+.focus-caption {
+  font-weight: 500;
+}
+
+/* A caption written over several lines in MDX comes wrapped in a paragraph;
+   it reads as if written on one line. */
+.focus-caption > p,
+.focus-subcaption > p {
+  display: contents;
+}
+
+.focus-subcaption {
+  box-sizing: border-box;
+  min-width: calc(80 * var(--focus-unit));
+  margin-top: calc(12 * var(--focus-unit));
+  padding: calc(12 * var(--focus-unit)) calc(12 * var(--focus-unit)) 0;
+  border-top: calc(0.5 * var(--focus-unit)) solid var(--faint);
+  color: color-mix(in srgb, currentColor 49%, transparent);
+  font-weight: 400;
+}
+
+.focus-source {
+  display: inline-flex;
+  color: inherit;
+  text-decoration: none;
 }
 
 /* Lesson completion and dividers */
@@ -568,69 +1132,85 @@ body::before {
 
 .lesson-closing-quote {
   width: max-content;
-  margin: 70px auto 0;
+  margin: 45.3px auto 0;
   color: var(--ink);
   font-family: var(--font-han-quote);
-  font-size: 1.35rem;
-  font-weight: 300;
-  letter-spacing: 0.3em;
+  font-size: 17.82px;
+  font-weight: 700;
+  letter-spacing: 12.63px;
   line-height: 1;
-  opacity: 0.3;
+  opacity: 0.2;
   text-orientation: upright;
   writing-mode: vertical-rl;
 }
 
 .lesson-divider {
-  width: min(100%, var(--measure-copy));
+  width: min(100%, 466.29px);
   border: 0;
 }
 
 .lesson-divider-solid {
-  margin: 5rem auto;
-  border-top: 1px solid rgb(84 72 52 / 38%);
+  margin: var(--divider-intro-gap) auto;
+  border-top: 0.75px solid var(--rule);
 }
 
 .lesson-divider-dashed {
-  height: 1px;
-  margin: 5rem auto;
+  height: 0.75px;
+  margin: 56.43px auto 26.73px;
   background: repeating-linear-gradient(
     to right,
-    rgb(84 72 52 / 38%) 0 0.45rem,
-    transparent 0.45rem 0.85rem
+    var(--rule) 0 7.43px,
+    transparent 7.43px 14.85px
   );
 }
 
-.lesson-divider + .category-break,
-.lesson-divider + .char-display,
-.lesson-divider + .lesson-note {
-  margin-top: 0;
+.lesson-divider-dashed + .lesson-note {
+  margin-top: 26.73px;
+}
+
+/* A prose introduction after a dashed divider sits as far below it as one
+   after a solid rule. The following character block supplies its gap. */
+.lesson-divider-dashed + p {
+  margin-top: var(--divider-intro-gap);
 }
 
 .lesson-complete h2 {
-  margin: 0.8rem 0 0;
-  font-size: 1.65rem;
+  margin: 9.5px 0 0;
+  font-size: 19.6px;
   font-weight: 500;
 }
 
 .lesson-complete>p:not(.eyebrow) {
-  margin: 0.8rem auto 0;
+  margin: 9.5px auto 0;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 10.69px;
   line-height: 1.65;
 }
 
 .lesson-complete button,
 .button-primary {
   margin: 0;
-  padding: 0.8rem 1.5rem;
+  padding: 9.5px 17.82px;
   border: 0;
   background: var(--red);
   color: #fffaf1;
   cursor: pointer;
   font-family: var(--font-ui);
-  font-size: 0.74rem;
+  font-size: 8.79px;
   font-weight: 750;
   letter-spacing: 0.02em;
+}
+
+.lesson-complete button {
+  width: 207.16px;
+  height: 40.1px;
+  padding: 0;
+  border-radius: 7.43px;
+  color: #fff;
+  font-family: var(--font-serif);
+  font-size: 17.82px;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 .lesson-complete button:hover,
@@ -638,21 +1218,41 @@ body::before {
   background: #b8343a;
 }
 
-/* Padding, not margin: a margin would collapse into the last quotation's. */
+/* The button centred between two empty columns (they once held rules running past the page's edges). Padding, not margin: a margin would collapse into the last quotation's. */
 .lesson-finish {
-  padding-top: 70px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: min(24.51px, 2.7vw);
+  align-items: center;
+  padding-top: 10.39px;
+}
+
+.lesson-finish::before,
+.lesson-finish::after {
+  width: 67.5vmax;
+  content: "";
+}
+
+.lesson-finish::before {
+  justify-self: end;
+}
+
+.lesson-finish::after {
+  grid-area: 1 / 3;
+  justify-self: start;
 }
 
 .lesson-finished {
   margin: 0;
   color: var(--green);
-  font-size: 0.74rem;
+  font-size: 8.79px;
 }
 
 .lesson-finish-error {
-  margin: 0.8rem 0 0;
+  grid-column: 1 / -1;
+  margin: 9.5px 0 0;
   color: var(--red);
-  font-size: 0.9rem;
+  font-size: 10.69px;
 }
 
 .lesson-complete button:disabled,
@@ -663,32 +1263,74 @@ body::before {
 
 /* Dictionary pages, and the links to them from lessons */
 
-.study-character a,
-.character-focus a {
+.study-character a {
   text-decoration: none;
 }
 
-.study-character a:hover,
-.character-focus a:hover {
+.study-character a:hover {
   color: var(--red);
 }
 
 /* A dictionary page: the headword and its readings, centred; then a column of its senses and etymology, as the Figma design draws them */
 
 .dictionary-page {
+  container-type: inline-size;
   width: min(100%, var(--measure-lesson));
   margin: 0 auto;
   font-family: var(--font-manuscript);
 }
 
 .dictionary-header {
-  margin-bottom: 4.5rem;
+  margin-bottom: 53.46px;
   text-align: center;
 }
 
+/* The headword's views, as pale icons centred above it; the chosen one is darker. */
+.headword-views {
+  display: flex;
+  justify-content: center;
+  gap: 5.94px;
+  margin-bottom: 23.76px;
+}
+
+/* Above a lesson section's character, out of the flow so the seal stays level with it. */
+.char-display > .headword-views {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+}
+
+.headword-view {
+  display: grid;
+  width: 23.76px;
+  height: 23.76px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  cursor: pointer;
+}
+
+.headword-view:hover,
+.headword-view[aria-pressed="true"] {
+  color: var(--muted);
+}
+
+.headword-view:focus-visible {
+  outline: 1.49px solid var(--green);
+  outline-offset: 2.97px;
+}
+
+.headword-view svg {
+  width: 17.82px;
+  height: 17.82px;
+}
+
 .dictionary-readings {
-  margin: 1.5rem 0 0;
-  font-size: clamp(1.6rem, 4vw, 2rem);
+  margin: 17.82px 0 0;
+  font-size: clamp(19.01px, 2.7vw, 23.76px);
   line-height: 1.3;
 }
 
@@ -706,36 +1348,36 @@ body::before {
 
 .dictionary-label {
   display: inline-block;
-  margin: 0 0 1.4rem;
-  padding: 0.15rem 0.75rem;
+  margin: 0 0 16.63px;
+  padding: 1.78px 8.91px;
   background: var(--red);
   color: #fffaf1;
   font-family: var(--font-serif);
-  font-size: 0.95rem;
+  font-size: 11.29px;
   font-weight: 700;
   line-height: 1.7;
 }
 
 .dictionary-rule {
-  margin-top: 3rem;
-  margin-bottom: 3rem;
+  margin-top: 35.64px;
+  margin-bottom: 35.64px;
   border: 0;
-  border-top: 1px solid rgb(84 72 52 / 18%);
+  border-top: 0.75px solid rgb(84 72 52 / 18%);
 }
 
 .lexical-entry + .lexical-entry {
-  margin-top: 2.25rem;
+  margin-top: 26.73px;
 }
 
 .lexical-entry > .dictionary-readings {
-  margin: 0 0 0.5rem;
-  font-size: 1.25rem;
+  margin: 0 0 5.94px;
+  font-size: 14.85px;
 }
 
 .dictionary-senses {
   margin: 0;
   padding-left: 2em;
-  font-size: 1.15rem;
+  font-size: 13.66px;
   line-height: 1.75;
 }
 
@@ -775,16 +1417,17 @@ summary.dictionary-gloss::before {
 }
 
 .dictionary-sense details > p {
-  margin: 0.15rem 0 0.4rem;
+  margin: 1.78px 0 4.75px;
   color: var(--muted);
   font-size: 0.85em;
   line-height: 1.7;
 }
 
 .dictionary-examples {
-  margin: 0.15rem 0 0.75rem;
+  margin: 2.38px 0 11.88px;
   padding-left: 1.6em;
-  font-size: 0.85em;
+  /* 0.85em of the sense, set a third larger, as quotations are. */
+  font-size: 1.1333em;
   line-height: 1.75;
   list-style: lower-alpha;
 }
@@ -808,64 +1451,39 @@ summary.dictionary-gloss::before {
 
 .dictionary-example-source {
   color: var(--red);
-  font-size: 0.62rem;
+  font-size: 9.82px;
   font-style: normal;
   white-space: nowrap;
 }
 
 .dictionary-etymology > p {
-  margin: 0 0 1.4rem;
-  font-size: 1.05rem;
+  margin: 0 0 16.63px;
+  font-size: 12.47px;
   line-height: 1.8;
 }
 
-/* A passage of the etymology, its source named in the margin beside it. */
-.dictionary-source {
-  position: relative;
-  margin: 0 0 2rem;
-}
-
-.dictionary-source-name {
-  position: absolute;
-  top: 0;
-  right: calc(100% + 1.25rem);
-  width: 12rem;
-  margin: 0;
-  color: var(--red);
-  font-size: 1.05rem;
-  line-height: 1.6;
-  text-align: right;
-}
-
-.dictionary-source .lesson-quote {
+/* A quotation is as wide as in a lesson, past both sides of the etymology's
+   column, so its lines break where they do there. */
+.dictionary-etymology > .lesson-quote {
   width: auto;
-  margin: 0;
-  padding: 0;
-  text-align: left;
-}
-
-.dictionary-source .lesson-quote p:first-child {
-  font-size: 1.35rem;
-}
-
-.dictionary-source .quote-source:empty {
-  display: none;
+  margin-right: calc((100% - 100cqw) / 2);
+  margin-left: calc((100% - 100cqw) / 2);
 }
 
 .dictionary-tags {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 0.75rem;
+  gap: 8.91px;
 }
 
 .dictionary-tags a {
-  min-width: 6.5rem;
-  padding: 0.3rem 1rem;
-  border-radius: 0.65rem;
+  min-width: 77.22px;
+  padding: 3.56px 11.88px;
+  border-radius: 7.72px;
   background: var(--red);
   color: #fffaf1;
-  font-size: 0.85rem;
+  font-size: 10.1px;
   text-align: center;
   text-decoration: none;
 }
@@ -874,20 +1492,10 @@ summary.dictionary-gloss::before {
   background: #b9353b;
 }
 
-/* Below this width the margin cannot hold a source's name: it goes above its passage. */
-@media (max-width: 1000px) {
-  .dictionary-source-name {
-    position: static;
-    width: auto;
-    margin-bottom: 0.4rem;
-    text-align: left;
-  }
-}
-
 /* Home */
 
 .landing .lesson-heading {
-  margin-bottom: 3rem;
+  margin-bottom: 35.64px;
 }
 
 .landing .button-primary {
@@ -905,14 +1513,14 @@ summary.dictionary-gloss::before {
 }
 
 .lesson-index li + li {
-  margin-top: 0.4rem;
+  margin-top: 4.75px;
 }
 
 .lesson-index a {
   display: grid;
-  gap: 0.2rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid rgb(84 72 52 / 20%);
+  gap: 2.38px;
+  padding: 11.88px 14.85px;
+  border: 0.75px solid rgb(84 72 52 / 20%);
   background: rgb(255 252 244 / 55%);
   text-align: left;
   text-decoration: none;
@@ -924,27 +1532,77 @@ summary.dictionary-gloss::before {
 
 /* Dictionary index */
 
+/* As wide as the tile grid and dressed like a tile: beige fill, round corners, no border. */
 .dictionary-search {
   width: min(100%, var(--measure-copy));
-  margin: 0 auto 1.5rem;
-  text-align: left;
+  margin: 0 auto 7.13px;
+}
+
+.dictionary-search input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 32.67px;
+  padding: 0 11.88px;
+  border: 0;
+  border-radius: 11.88px;
+  background: rgb(84 72 52 / 7%);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 11.88px;
+  transition: background-color 0.2s;
+}
+
+.dictionary-search input:hover,
+.dictionary-search input:focus {
+  background: rgb(84 72 52 / 13%);
+}
+
+.dictionary-search input::placeholder {
+  color: var(--muted);
+}
+
+/* Tiles filling the copy's width, five to a row (three on a phone): the character, light, over its first reading. */
+.dictionary-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(65.34px, 1fr));
+  gap: 7.13px;
+  width: min(100%, var(--measure-copy));
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
 }
 
 .dictionary-index a {
-  grid-template-columns: auto 1fr;
-  column-gap: 1.25rem;
+  display: flex;
+  aspect-ratio: 1;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: 7.13px;
+  border-radius: 11.88px;
+  background: rgb(84 72 52 / 7%);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.dictionary-index a:hover {
+  background: rgb(84 72 52 / 13%);
 }
 
 .dictionary-index-headword {
-  grid-row: span 2;
-  font-family: var(--font-han-display);
-  font-size: 2.4rem;
+  font-family: var(--font-han-quote);
+  font-size: 23.76px;
+  font-weight: 300;
   line-height: 1;
 }
 
-.dictionary-index-readings {
+/* Italic and near-black, 12.87px, so the tone marks read. */
+.dictionary-index-reading {
+  color: #2b2b2b;
+  font-size: 12.87px;
   font-style: italic;
+  line-height: 1;
 }
 
 /* Account */
@@ -963,28 +1621,26 @@ summary.dictionary-gloss::before {
 
 .account-form {
   display: grid;
-  gap: 1.1rem;
-  width: min(100%, 22rem);
-  margin: 2.5rem auto 0;
+  gap: 13.07px;
+  width: min(100%, 261.36px);
+  margin: 29.7px auto 0;
   text-align: left;
 }
 
-.account-form label,
-.dictionary-search label {
+.account-form label {
   display: grid;
-  gap: 0.45rem;
+  gap: 5.35px;
   color: var(--muted);
-  font-size: 0.62rem;
+  font-size: 7.37px;
 }
 
-.account-form input,
-.dictionary-search input {
-  padding: 0.7rem 0.85rem;
-  border: 1px solid rgb(84 72 52 / 24%);
+.account-form input {
+  padding: 8.32px 10.1px;
+  border: 0.75px solid rgb(84 72 52 / 24%);
   background: rgb(255 252 244 / 72%);
   color: var(--ink);
   font-family: var(--font-manuscript);
-  font-size: 1rem;
+  font-size: 11.88px;
   letter-spacing: normal;
   text-transform: none;
 }
@@ -995,7 +1651,7 @@ summary.dictionary-gloss::before {
 
 .account-form .button-primary {
   justify-self: center;
-  margin-top: 0.4rem;
+  margin-top: 4.75px;
 }
 
 .account-error {
@@ -1013,93 +1669,68 @@ summary.dictionary-gloss::before {
 
 .account-note {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 10.69px;
 }
 
 /* Responsive adjustments */
 
-@media (max-width: 740px) {
+@media (max-width: 767px) {
   .lesson-shell {
-    padding: 3.5rem 1.4rem 5rem;
+    padding: 41.58px 16.63px 59.4px;
   }
 
   .lesson-heading {
-    margin-bottom: 7rem;
-  }
-
-  .char-display {
-    margin-top: 7rem;
+    margin-bottom: 83.16px;
   }
 
   .section-marker {
-    width: 1.75rem;
-    height: 1.75rem;
-    font-size: 0.8rem;
+    translate: 0 calc(-50% + 5.2px);
+    width: 31.19px;
+    height: 31.19px;
+    margin: -5.2px;
   }
 
-  .category-break {
-    margin-top: 6.5rem;
-    margin-bottom: 4.5rem;
+  .lesson-title {
+    font-size: 47.52px;
+  }
+
+  .seal-lesson {
+    top: 3.72px;
+    right: calc(100% + 11.88px);
+    width: 46.78px;
+    height: 46.78px;
+    margin: -7.8px;
   }
 }
 
 @media (max-width: 640px) {
-  .topbar {
-    grid-template-columns: auto 1fr auto;
-    gap: 0.75rem;
-    height: 4rem;
-    padding: 0 1rem;
-  }
-
-  .brand-name {
-    display: none;
-  }
-
-  .primary-nav {
-    justify-self: end;
-    gap: 1rem;
-  }
-
-  .nav-tab {
-    font-size: 0.75rem;
-  }
-
-  .lesson-manuscript > p,
   .account p {
-    font-size: 0.91rem;
+    font-size: 16.02px;
     line-height: 1.82;
   }
 
-  .lesson-quote {
-    padding-right: 1.35rem;
-    padding-left: 1.35rem;
+  /* The whole width, or the button and its gaps would not fit beside the rules. */
+  .lesson-finish {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+  }
+
+  .lesson-manuscript > p,
+  .lesson-manuscript .lesson-subtitle,
+  .lesson-note {
+    font-size: 19.8px;
+    line-height: 1.7;
   }
 
   .lesson-note {
-    padding: 1.65rem 1.4rem 1.75rem;
+    padding: 29.04px 24.64px 30.8px;
   }
 }
 
 @media (max-width: 470px) {
-  .primary-nav {
-    gap: 0.72rem;
-  }
-
-  .nav-tab {
-    font-size: 0.68rem;
-  }
-
   .lesson-shell {
-    padding-right: 1.1rem;
-    padding-left: 1.1rem;
-  }
-
-  .form-grid {
-    grid-template-columns: 1fr !important;
-  }
-
-  .form-card {
-    min-height: 7.75rem;
+    padding-right: 19.36px;
+    padding-left: 19.36px;
   }
 }
 
@@ -1108,7 +1739,10 @@ summary.dictionary-gloss::before {
     scroll-behavior: auto;
   }
 
-  .quote-token-active {
+  .lesson-quote [data-mapping-id],
+  .headword-parts .stroke-group path,
+  [data-stroke-linked],
+  [data-part-linked] {
     transition: none;
   }
 }

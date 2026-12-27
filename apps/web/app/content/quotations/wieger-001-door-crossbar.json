@@ -1,0 +1,27 @@
+{
+  "id": "66137ea4-f030-4ed2-b735-1be5aad74ca4",
+  "tag": "wieger-001-door-crossbar",
+  "attestation": {
+    "text": "門橫關也。",
+    "pinyin": ["men2", "heng2", "guan1", "ye3", null],
+    "provenance": {
+      "source": { "type": "classic", "title": "Kangxi Dictionary", "author": [] }
+    },
+    "link": "https://ctext.org/kangxi-zidian/169/0/zh#:~:text=%E9%96%80%E6%A9%AB%E9%97%9C%E4%B9%9F%E3%80%82"
+  },
+  "translation": {
+    "text": "It is the horizontal crossbar of a door.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[3, 4]], "en": [[0, 2], [3, 5]] },
+    { "zh": [[0, 1]], "en": [[35, 40]] },
+    { "zh": [[1, 2]], "en": [[10, 20]] },
+    { "zh": [[2, 3]], "en": [[21, 29]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [], "en": [] }
+  }
+}

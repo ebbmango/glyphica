@@ -4,7 +4,7 @@ import type { Route } from "./+types/account";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Account · Verbarium" },
+    { title: "Account · Glyphica" },
     {
       name: "description",
       content: "Create an account or sign in to save the lessons you finish.",

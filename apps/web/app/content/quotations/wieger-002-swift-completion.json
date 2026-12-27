@@ -1,0 +1,35 @@
+{
+  "id": "a56ad76c-879d-49de-8c2b-c2c5ca4d4c19",
+  "tag": "wieger-002-swift-completion",
+  "attestation": {
+    "text": "人生天地間，手口並作，敏疾成事也。",
+    "pinyin": ["ren2", "sheng1", "tian1", "di4", "jian1", null, "shou3", "kou3", "bing4", "zuo4", null, "min3", "ji2", "cheng2", "shi4", "ye3", null],
+    "provenance": {
+      "source": { "type": "classic", "title": "Shuowen Tongxun Dingsheng", "author": ["Zhu Junsheng"] }
+    },
+    "link": "https://archive.org/details/shuowentongxundi110zhuj/page/n852/mode/1up"
+  },
+  "translation": {
+    "text": "Man lives between Heaven and Earth; hand and mouth working together, he swiftly brings his affairs to completion.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[0, 1]], "en": [[0, 3]] },
+    { "zh": [[1, 2]], "en": [[4, 9]] },
+    { "zh": [[2, 3]], "en": [[18, 24]] },
+    { "zh": [[3, 4]], "en": [[29, 35]] },
+    { "zh": [[4, 5]], "en": [[10, 17]] },
+    { "zh": [[6, 7]], "en": [[36, 40]] },
+    { "zh": [[7, 8]], "en": [[45, 50]] },
+    { "zh": [[8, 9]], "en": [[59, 68]] },
+    { "zh": [[9, 10]], "en": [[51, 58]] },
+    { "zh": [[11, 13]], "en": [[72, 79]] },
+    { "zh": [[13, 14]], "en": [[80, 86], [99, 101], [102, 113]] },
+    { "zh": [[14, 15]], "en": [[87, 90], [91, 98]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [], "en": [36, 69] }
+  }
+}

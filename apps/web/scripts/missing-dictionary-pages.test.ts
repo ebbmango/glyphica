@@ -28,7 +28,7 @@ The rain falls from a 冂 cloud {/* 水从雲下也。 */ } onto ⾎, {
   // 千里之行
 } and on.
 
-<Quote id="L001B-Q01" />
+<Quote tag="wieger-001-water-descends" />
 
 <LegacyQuote source="說文解字">地之數也。</LegacyQuote>
 

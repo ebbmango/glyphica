@@ -1,0 +1,33 @@
+{
+  "id": "82adbe18-27b6-4187-b506-f08d106cf4ab",
+  "tag": "wieger-001-heaven-highest",
+  "attestation": {
+    "text": "天顚也。至高無上，从一大。",
+    "pinyin": ["tian1", "dian1", "ye3", null, "zhi4", "gao1", "wu2", "shang4", null, "cong2", "yi1", "da4", null],
+    "provenance": {
+      "source": { "type": "classic", "title": "Shuowen Jiezi", "author": [] }
+    },
+    "link": "https://ctext.org/shuo-wen-jie-zi/yi-bu/zh#:~:text=%E5%A4%A9%EF%BC%9A%E9%A1%9A%E4%B9%9F%E3%80%82%E8%87%B3%E9%AB%98%E7%84%A1%E4%B8%8A%EF%BC%8C%E4%BB%8E%E4%B8%80%E3%80%81%E5%A4%A7%E3%80%82"
+  },
+  "translation": {
+    "text": "天 is the highest. It is supremely high, there is nothing above it. After 一 and 大.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[0, 1]], "en": [[0, 1]] },
+    { "zh": [[1, 2]], "en": [[5, 8], [9, 17]] },
+    { "zh": [[2, 3]], "en": [[2, 4]] },
+    { "zh": [[4, 5]], "en": [[24, 33]] },
+    { "zh": [[5, 6]], "en": [[34, 39]] },
+    { "zh": [[6, 7]], "en": [[49, 56]] },
+    { "zh": [[7, 8]], "en": [[57, 62]] },
+    { "zh": [[9, 10]], "en": [[67, 72]] },
+    { "zh": [[10, 11]], "en": [[73, 74]] },
+    { "zh": [[11, 12]], "en": [[79, 81]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [], "en": [18, 67] }
+  }
+}

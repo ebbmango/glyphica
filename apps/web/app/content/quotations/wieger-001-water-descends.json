@@ -1,0 +1,37 @@
+{
+  "id": "fed6e98f-e8d6-4f09-bfe1-7a9c937cf60c",
+  "tag": "wieger-001-water-descends",
+  "attestation": {
+    "text": "水从雲下也。一象天，冂象雲，水霝其閒也。",
+    "pinyin": ["shui3", "cong2", "yun2", "xia4", "ye3", null, "yi1", "xiang4", "tian1", null, "jiong1", "xiang4", "yun2", null, "shui3", "ling2", "qi2", "jian1", "ye3", null],
+    "provenance": {
+      "source": { "type": "classic", "title": "Shuowen Jiezi", "author": [] }
+    },
+    "link": "https://ctext.org/shuo-wen-jie-zi/yu-bu6#:~:text=%E6%B0%B4%E4%BB%8E%E9%9B%B2%E4%B8%8B%E4%B9%9F%E3%80%82%E4%B8%80%E8%B1%A1%E5%A4%A9%EF%BC%8C%E5%86%82%E8%B1%A1%E9%9B%B2%EF%BC%8C%E6%B0%B4%E9%9C%9D%E5%85%B6%E9%96%92%E4%B9%9F%E3%80%82"
+  },
+  "translation": {
+    "text": "Water descends from the clouds. 一 represents heaven; 冂 represents a cloud; water falls between them.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[0, 1]], "en": [[0, 5]] },
+    { "zh": [[2, 3]], "en": [[20, 23], [24, 31]] },
+    { "zh": [[3, 4]], "en": [[6, 14]] },
+    { "zh": [[1, 2]], "en": [[15, 19]] },
+    { "zh": [[6, 7]], "en": [[32, 33]] },
+    { "zh": [[7, 8]], "en": [[34, 44]] },
+    { "zh": [[8, 9]], "en": [[45, 52]] },
+    { "zh": [[10, 11]], "en": [[53, 54]] },
+    { "zh": [[11, 12]], "en": [[55, 65]] },
+    { "zh": [[12, 13]], "en": [[66, 67], [68, 74]] },
+    { "zh": [[14, 15]], "en": [[75, 80]] },
+    { "zh": [[15, 16]], "en": [[81, 86]] },
+    { "zh": [[17, 18]], "en": [[87, 94]] },
+    { "zh": [[16, 17]], "en": [[95, 100]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [6], "en": [32, 75] }
+  }
+}
