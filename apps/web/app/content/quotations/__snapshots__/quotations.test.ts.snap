@@ -52,7 +52,7 @@ exports[`the committed quotations > wieger-001-heaven-above is named by its tag,
 exports[`the committed quotations > wieger-001-heaven-highest is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
 {
   "attestation": "天顚也。至高無上，从一大。",
-  "translation": "天 is the highest. It is supremely high, there is nothing above it. It is composed of 一 and 大.",
+  "translation": "天 is the highest. It is supremely high, there is nothing above it. After 一 and 大.",
 }
 `;
 
@@ -87,14 +87,14 @@ exports[`the committed quotations > wieger-001-one-origin is named by its tag, l
 exports[`the committed quotations > wieger-001-sacrificial-blood is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
 {
   "attestation": "祭所薦牲血也。从皿，一象血形。",
-  "translation": "At a sacrifice, that which is presented is the blood of the sacrificial victim. Formed from a vessel; the stroke depicts the blood.",
+  "translation": "At a sacrifice, that which is presented is the blood of the sacrificial victim. After a vessel; the stroke depicts the blood.",
 }
 `;
 
 exports[`the committed quotations > wieger-001-stand-still is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
 {
   "attestation": "住也。从大立一之上。",
-  "translation": "To stand still. Composed of a person standing above a horizontal stroke.",
+  "translation": "To stand still. After a person standing above a horizontal stroke.",
 }
 `;
 
@@ -129,7 +129,7 @@ exports[`the committed quotations > wieger-002-called-ren is named by its tag, l
 exports[`the committed quotations > wieger-002-earth-number is named by its tag, laid out as the writer lays it out, and keeps its text 1`] = `
 {
   "attestation": "地之數也。从偶一。",
-  "translation": "The number of Earth. Formed from a pair of horizontal strokes.",
+  "translation": "The number of Earth. After a pair of horizontal strokes.",
 }
 `;
 

@@ -10,7 +10,7 @@
     "link": "https://ctext.org/shuo-wen-jie-zi/xie-bu#:~:text=%E7%A5%AD%E6%89%80%E8%96%A6%E7%89%B2%E8%A1%80%E4%B9%9F%E3%80%82%E4%BB%8E%E7%9A%BF%EF%BC%8C%E4%B8%80%E8%B1%A1%E8%A1%80%E5%BD%A2%E3%80%82"
   },
   "translation": {
-    "text": "At a sacrifice, that which is presented is the blood of the sacrificial victim. Formed from a vessel; the stroke depicts the blood.",
+    "text": "At a sacrifice, that which is presented is the blood of the sacrificial victim. After a vessel; the stroke depicts the blood.",
     "provenance": {
       "source": { "type": "webpage", "title": "Glyphica", "author": [] }
     }
@@ -22,11 +22,11 @@
     { "zh": [[5, 6]], "en": [[40, 42]] },
     { "zh": [[4, 5]], "en": [[43, 46], [47, 52]] },
     { "zh": [[3, 4]], "en": [[56, 59], [60, 71], [72, 79]] },
-    { "zh": [[7, 8]], "en": [[80, 86], [87, 91]] },
-    { "zh": [[8, 9]], "en": [[92, 93], [94, 101]] },
-    { "zh": [[10, 11]], "en": [[102, 105], [106, 112]] },
-    { "zh": [[11, 12], [13, 14]], "en": [[113, 120]] },
-    { "zh": [[12, 13]], "en": [[121, 124], [125, 131]] }
+    { "zh": [[7, 8]], "en": [[80, 85]] },
+    { "zh": [[8, 9]], "en": [[86, 87], [88, 95]] },
+    { "zh": [[10, 11]], "en": [[96, 99], [100, 106]] },
+    { "zh": [[11, 12], [13, 14]], "en": [[107, 114]] },
+    { "zh": [[12, 13]], "en": [[115, 118], [119, 125]] }
   ],
   "breaks": {
     "sm": { "zh": [7], "en": [80] }
