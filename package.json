@@ -10,6 +10,7 @@
     "build": "pnpm --filter @verbarium/web build",
     "missing-dictionary-pages": "pnpm --filter @verbarium/web missing-dictionary-pages",
     "test": "pnpm --filter @verbarium/web test",
+    "test:database": "supabase db start && supabase db reset --local && supabase test db",
     "typecheck": "pnpm --filter @verbarium/web typecheck"
   }
 }

@@ -59,6 +59,10 @@ alter table public.reading enable row level security;
 alter table public.sense enable row level security;
 alter table public.sense_reading enable row level security;
 
+-- Some Supabase projects let both roles change every new table, so that is taken
+-- away before reading is granted.
+revoke all on public.headword, public.reading, public.sense, public.sense_reading
+  from anon, authenticated;
 grant select on public.headword, public.reading, public.sense, public.sense_reading
   to anon, authenticated;
 

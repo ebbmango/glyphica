@@ -48,9 +48,6 @@ jobs:
 
       - name: Test
         run: pnpm test
-        env:
-          TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
-          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
 
       - name: Configure GitHub Pages
         id: pages
@@ -71,8 +68,11 @@ jobs:
         with:
           path: apps/web/build/client
 
+  database:
+    uses: ./.github/workflows/test-database.yml
+
   deploy:
-    needs: build
+    needs: [build, database]
     permissions:
       pages: write
       id-token: write

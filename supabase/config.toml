@@ -1,5 +1,16 @@
 project_id = "verbarium"
 
+# For the copy of Supabase that runs the database tests: the hosted project's
+# Postgres version, without the services the site does not use.
+[db]
+major_version = 17
+
+[realtime]
+enabled = false
+
+[storage]
+enabled = false
+
 [experimental.pgdelta]
 enabled = true
 declarative_schema_path = "./schemas"
