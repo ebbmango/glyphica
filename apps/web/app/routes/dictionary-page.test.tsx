@@ -23,7 +23,7 @@ vi.mock("../content/dictionary", async (importOriginal) => {
     "血",
     `Prose before the entry.
 
-<Quote id="L001J-Q01" />
+<Quote tag="wieger-001-sacrificial-blood" />
 
 <Entry>
   <Reading pinyin="xuè" />
@@ -32,7 +32,7 @@ vi.mock("../content/dictionary", async (importOriginal) => {
   <Sense gloss="blood">
     The blood of people and animals.
 
-    <Quote id="L001J-Q03" />
+    <Quote tag="wieger-001-blood-energy" />
   </Sense>
 
   <Sense gloss="variant of 衁" />
@@ -96,7 +96,7 @@ describe("the dictionary page", () => {
     expect(within(fold).getByText("The blood of people and animals.")).toBeInTheDocument();
     const example = within(fold).getByRole("listitem");
     expect(example).toHaveClass("dictionary-example");
-    // Where Quote Slicer breaks the line without punctuation, an ideographic space keeps the phrases apart.
+    // Where a line breaks without punctuation, an ideographic space keeps the phrases apart.
     expect(example.querySelector("[lang='zh-Hant']")?.textContent).toMatch(/^少之時，血氣未定　及其壯也，/);
     // The translation is its own line, with no dash a reader could take for 一.
     expect(example.querySelector(".dictionary-example-translation")).toHaveTextContent(/^At the time of youth/);

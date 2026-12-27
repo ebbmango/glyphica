@@ -1,33 +1,28 @@
 import { render } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import * as quoteRegistry from "../content/quotes";
 import { Sense } from "./dictionary";
 import { Quote } from "./quote";
 
-const quotation = quoteRegistry.quotationById("L001A-Q03");
+function example(tag: string): Element {
+  const { container } = render(<ol><Sense gloss="one"><Quote tag={tag} /></Sense></ol>);
+  return container.querySelector(".dictionary-example") as Element;
+}
 
-afterEach(() => vi.restoreAllMocks());
-
-describe("dictionary source details", () => {
-  it.each([false, true])("shows details under the title in a sense example: %s", (isExample) => {
-    vi.spyOn(quoteRegistry, "quotationById").mockReturnValue({
-      ...quotation,
-      provenance: "Book of Songs",
-      sourceDetails: "Part II, Book VI, Ode VI, line 5",
-    });
-    const quote = <Quote id="L001A-Q03" />;
-    const { container } = render(isExample ? <ol><Sense gloss="one">{quote}</Sense></ol> : quote);
-    const source = container.querySelector(isExample ? ".dictionary-example-source" : ".quote-source");
-    expect(source?.querySelector("a")).toHaveTextContent("Book of Songs");
-    expect(source?.querySelector(".quote-source-details")).toHaveTextContent("Part II, Book VI, Ode VI, line 5");
-    expect(container.querySelectorAll(".quote-source-details")).toHaveLength(1);
+describe("a quotation as a sense's example", () => {
+  it("shows the source, linked, with its author and place below it", () => {
+    const source = example("wieger-002-fawning-kindliness").querySelector(".dictionary-example-source");
+    expect(source?.querySelector("a")).toHaveTextContent("Shuowen Jiezi Xizhuan");
+    expect(source?.querySelector(".quote-source-details")).toHaveTextContent("Xu Kai · vol. 35");
   });
 
-  it.each([false, true])("adds no details markup when absent in a sense example: %s", (isExample) => {
-    vi.spyOn(quoteRegistry, "quotationById").mockReturnValue({ ...quotation, sourceDetails: undefined });
-    const quote = <Quote id="L001A-Q02" />;
-    const { container } = render(isExample ? <ol><Sense gloss="one">{quote}</Sense></ol> : quote);
-    expect(container.querySelector(".quote-source-details")).toBeNull();
+  it("adds no details markup when the source has no author and no place", () => {
+    expect(example("wieger-001-dao-one").querySelector(".quote-source-details")).toBeNull();
+  });
+
+  it("writes the Chinese on one line, with a wide space where a line ends without punctuation", () => {
+    const chinese = (tag: string) => example(tag).querySelector('[lang="zh-Hant"]')?.textContent;
+    expect(chinese("wieger-001-blood-energy")).toBe("少之時，血氣未定　及其壯也，血氣方剛　及其老也，血氣既衰");
+    expect(chinese("wieger-001-dao-one")).toBe("惟初太始，道立於一，造分天地，化成萬物。");
   });
 });

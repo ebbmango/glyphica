@@ -15,7 +15,7 @@ describe("dictionaryPages", () => {
 
 const page = (headword: string, readings: string[], glosses: string[]) => ({
   headword,
-  entries: [{ readings, senses: glosses.map((gloss) => ({ gloss, quoteIds: [] })) }],
+  entries: [{ readings, senses: glosses.map((gloss) => ({ gloss, quotationTags: [] })) }],
 });
 
 describe("matchesSearch", () => {

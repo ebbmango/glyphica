@@ -1,9 +1,9 @@
 import { Children, isValidElement, type PropsWithChildren, type ReactElement, type ReactNode } from "react";
 
-import { quotationById } from "../content/quotes";
-import type { QuotationFile } from "../quotation-file";
+import { quotationByTag } from "../content/quotations";
+import type { Quotation } from "../quotation-file";
 import { HanMarkedText, lessonComponents } from "./lesson";
-import { ProvenanceName, Quote, type QuoteProps, SourceDetails } from "./quote";
+import { ProvenanceName, Quote, type QuoteProps, SourceDetails, sourceDetailsOf, sourceLinkOf } from "./quote";
 
 /** The blocks MDX gives a component, without the line breaks it leaves between them. */
 function blocksOf(children: ReactNode): ReactNode[] {
@@ -75,7 +75,7 @@ export function Sense({ children, gloss }: PropsWithChildren<{ gloss: string }>)
           {examples.length > 0 && (
             <ol className="dictionary-examples">
               {examples.map((example, index) => (
-                <QuotedExample id={(example.props as QuoteProps).id} key={index} />
+                <QuotedExample key={index} tag={(example.props as QuoteProps).tag} />
               ))}
             </ol>
           )}
@@ -85,30 +85,31 @@ export function Sense({ children, gloss }: PropsWithChildren<{ gloss: string }>)
   );
 }
 
-/** The Chinese of a quotation on one line: where Quote Slicer breaks it without punctuation, an ideographic space. */
-function attestationLine({ alignment, attestation }: QuotationFile): string {
-  const breaks = new Set(alignment.breaks.attestation);
-  return attestation.tokens
-    .map((token, index) => {
-      const previous = attestation.tokens[index - 1];
-      return (breaks.has(index) && previous && previous.type !== "punctuation" ? "　" : "") + token.text;
+/** The Chinese of a quotation on one line: where a line would break without punctuation, an ideographic space. */
+function attestationLine({ attestation, breaks }: Quotation): string {
+  const characters = [...attestation.text];
+  return characters
+    .map((character, index) => {
+      const needsSpace = breaks.sm.zh.includes(index) && !/\p{P}/u.test(characters[index - 1]);
+      return (needsSpace ? "　" : "") + character;
     })
     .join("");
 }
 
 /** A quotation as one of a sense's examples, plainly: its Chinese, then a quieter line with its translation and its source. */
-function QuotedExample({ id }: { id: string }) {
-  const quotation = quotationById(id);
+function QuotedExample({ tag }: { tag: string }) {
+  const quotation = quotationByTag(tag);
+  const { provenance } = quotation.attestation;
   return (
     <li className="dictionary-example">
       <span lang="zh-Hant">{attestationLine(quotation)}</span>
       <span className="dictionary-example-translation">
         <i>
-          <HanMarkedText text={quotation.translation.tokens.map((token) => token.text).join("")} />
+          <HanMarkedText text={quotation.translation.text} />
         </i>{" "}
         <cite className="dictionary-example-source">
-          <ProvenanceName provenance={quotation.provenance} sourceLink={quotation.sourceLink} />
-          <SourceDetails sourceDetails={quotation.sourceDetails} />
+          <ProvenanceName provenance={provenance.source.title} sourceLink={sourceLinkOf(quotation)} />
+          <SourceDetails sourceDetails={sourceDetailsOf(provenance)} />
         </cite>
       </span>
     </li>

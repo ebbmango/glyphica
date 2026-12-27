@@ -1,0 +1,33 @@
+{
+  "id": "c6506d65-6cf9-4117-b322-dd620fe6244a",
+  "tag": "wieger-001-tree-top",
+  "attestation": {
+    "text": "木上曰末。从木，一在其上。",
+    "pinyin": ["mu4", "shang4", "yue1", "mo4", null, "cong2", "mu4", null, "yi1", "zai4", "qi2", "shang4", null],
+    "provenance": {
+      "source": { "type": "classic", "title": "Shuowen Jiezi", "author": [] }
+    },
+    "link": "https://ctext.org/shuo-wen-jie-zi/mu-bu1/zh#:~:text=%E6%9C%A8%E4%B8%8A%E6%9B%B0%E6%9C%AB%E3%80%82%E4%BB%8E%E6%9C%A8%EF%BC%8C%E4%B8%80%E5%9C%A8%E5%85%B6%E4%B8%8A%E3%80%82"
+  },
+  "translation": {
+    "text": "The top of a tree is called mò. After a tree; a stroke is above it.",
+    "provenance": {
+      "source": { "type": "webpage", "title": "Glyphica", "author": [] }
+    }
+  },
+  "mappings": [
+    { "zh": [[0, 1]], "en": [[11, 12], [13, 17]] },
+    { "zh": [[1, 2]], "en": [[0, 3], [4, 7]] },
+    { "zh": [[2, 3]], "en": [[18, 20], [21, 27]] },
+    { "zh": [[3, 4]], "en": [[28, 31]] },
+    { "zh": [[5, 6]], "en": [[32, 37]] },
+    { "zh": [[6, 7]], "en": [[38, 39], [40, 45]] },
+    { "zh": [[8, 9]], "en": [[46, 47], [48, 54]] },
+    { "zh": [[9, 10]], "en": [[55, 57]] },
+    { "zh": [[10, 11]], "en": [[64, 67]] },
+    { "zh": [[11, 12]], "en": [[58, 63]] }
+  ],
+  "breaks": {
+    "sm": { "zh": [], "en": [] }
+  }
+}
