@@ -133,7 +133,11 @@ describe("characters", () => {
 
   it("rejects pinyin that does not have one entry per character", () => {
     expect(problemOf((q) => q.attestation.pinyin.pop())).toBe("attestation.pinyin has 4 entries for 5 characters");
-    expect(problemOf((q) => (q.attestation.pinyin[0] = ""))).toBe("attestation.pinyin[0] must be null or a non-empty string");
+    for (const written of ["", "biān", "bian", "nü3"]) {
+      expect(problemOf((q) => (q.attestation.pinyin[0] = written)), written).toBe(
+        'attestation.pinyin[0] must be null or a syllable with its tone number, such as "nv3"',
+      );
+    }
     expect(problemOf((q) => (q.attestation.pinyin[4] = "ji2"))).toBe(
       'attestation.pinyin[4] must be null, because "。" is punctuation',
     );

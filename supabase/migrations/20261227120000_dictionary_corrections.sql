@@ -5,11 +5,6 @@
 alter table public.headword add column radical smallint;
 alter table public.headword add constraint headword_radical_check check (radical between 1 and 214);
 
--- Pinyin writes ü as ü, as the quotations do, not as v.
-alter table public.reading drop constraint reading_pinyin_check;
-alter table public.reading add constraint reading_pinyin_check
-  check (pinyin ~ '^[a-uw-zü]+[1-5]( [a-uw-zü]+[1-5])*$');
-
 -- A sense is named by a tag, like a quotation.
 alter table public.sense rename column key to tag;
 alter table public.sense rename constraint sense_key_check to sense_tag_check;

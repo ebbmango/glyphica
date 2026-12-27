@@ -60,12 +60,12 @@ describe("what the dictionary tables accept", () => {
     await expect(db.query("insert into public.headword values ('一', $1)", [radical])).rejects.toMatchObject(refusedByCheck);
   });
 
-  it.each(["nü3", "ma5", "jun1 zi3"])("accepts the pinyin %s", async (pinyin) => {
+  it.each(["nv3", "ma5", "jun1 zi3"])("accepts the pinyin %s", async (pinyin) => {
     await db.query("insert into public.reading (headword, pinyin) values ('大', $1)", [pinyin]);
     expect(await count("reading")).toBe(4);
   });
 
-  it.each(["dà", "da", "da6", "Da4", "nv3", "da4 "])("refuses the pinyin %j", async (pinyin) => {
+  it.each(["dà", "da", "da6", "Da4", "nü3", "da4 "])("refuses the pinyin %j", async (pinyin) => {
     await expect(
       db.query("insert into public.reading (headword, pinyin) values ('大', $1)", [pinyin]),
     ).rejects.toMatchObject(refusedByCheck);

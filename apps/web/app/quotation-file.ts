@@ -219,7 +219,10 @@ function parsePinyin(value: unknown, characters: string[]): Array<string | null>
     const at = `attestation.pinyin[${index}]`;
     if (entry === null) return null;
     if (isSpaceOrPunctuation(characters[index])) fail(at, `must be null, because "${characters[index]}" is punctuation`);
-    if (typeof entry !== "string" || entry.trim() === "") fail(at, "must be null or a non-empty string");
+    // As the database stores readings: v stands for ü.
+    if (typeof entry !== "string" || !/^[a-z]+[1-5]$/.test(entry)) {
+      fail(at, 'must be null or a syllable with its tone number, such as "nv3"');
+    }
     return entry;
   });
 }
