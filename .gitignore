@@ -14,3 +14,6 @@ supabase/.branches/
 # 小學堂 historical-form traces: shown on the site, kept out of this public repo.
 # Copied from the private repo hanzi-old-forms by apps/web/scripts/fetch-forms.sh.
 apps/web/public/forms/sinica-*
+
+# Font Awesome Pro icons: their licence forbids a public repo. Copied the same way.
+apps/web/public/icons/fa-pro-*

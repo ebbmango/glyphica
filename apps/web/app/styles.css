@@ -257,6 +257,13 @@ button {
   outline-offset: 1.98px;
 }
 
+/* A Font Awesome Pro icon: its drawing masks the text's colour (pro-icon.tsx). */
+.pro-icon {
+  display: block;
+  background: currentColor;
+  mask: center / contain no-repeat;
+}
+
 .side-nav-icon {
   width: 27.72px;
   height: 27.72px;
@@ -1323,7 +1330,8 @@ a [data-part-linked] {
   outline-offset: 2.97px;
 }
 
-.headword-view svg {
+.headword-view svg,
+.headword-view .pro-icon {
   width: 17.82px;
   height: 17.82px;
 }

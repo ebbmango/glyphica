@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Copies the historical-form pictures that are not kept in this public repo
-# (the 小學堂 traces, public/forms/sinica-*.svg) from the private repo
+# Copies the pictures that are not kept in this public repo (the 小學堂 traces,
+# public/forms/sinica-*.svg, and the Font Awesome Pro icons,
+# public/icons/fa-pro-*.svg) from the private repo
 # hanzi-old-forms, cloned beside verbarium (or wherever FORMS_REPO_DIR points).
 set -euo pipefail
 
@@ -16,3 +17,8 @@ mkdir -p "$here/public/forms"
 rm -f "$here/public/forms"/sinica-*.svg
 cp "$source_dir"/sinica-*.svg "$here/public/forms/"
 echo "Copied $(ls "$source_dir"/sinica-*.svg | wc -l | tr -d ' ') pictures from $source_dir into public/forms."
+
+mkdir -p "$here/public/icons"
+rm -f "$here/public/icons"/fa-pro-*.svg
+cp "$source_dir"/icons/fa-pro-*.svg "$here/public/icons/"
+echo "Copied $(ls "$source_dir"/icons/fa-pro-*.svg | wc -l | tr -d ' ') icons from $source_dir/icons into public/icons."

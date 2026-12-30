@@ -310,6 +310,12 @@ repo `ebbmango/hanzi-old-forms`, cloned beside this one
   is revoked, the deploy stops at "Check out historical-form pictures"; make a new one and
   replace the secret.
 
+The Font Awesome Pro icons (`public/icons/fa-pro-*`) are kept out of this
+public repo the same way, because their licence forbids sharing them in one:
+their masters are in `hanzi-old-forms/icons/`, and the same command and deploy
+step copy them. Never paste a Pro icon's path into the code; add its file there
+and its name to `apps/web/app/components/pro-icon.tsx`.
+
 ## The form-study font
 
 Historical-form studies set their current form in TW-Kai, shipped whole as

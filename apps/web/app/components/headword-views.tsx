@@ -3,12 +3,13 @@ import { type PointerEvent, type ReactNode, useEffect, useId, useMemo, useRef, u
 import { strokeGroups } from "../content/stroke-groups";
 import { type StrokeOrder, useStrokeOrderIfAny } from "../content/stroke-order";
 import { linkStrokeGroups } from "../lib/part-lighting";
+import { ProIcon } from "./pro-icon";
 
 // Font Awesome 7.3.1 (solid): `a` and `list-ol` from Font Awesome Free (CC BY 4.0),
-// `scribble` from Font Awesome Pro under the site owner's licence; recorded in Hylia Licences.md.
+// `scribble` from Font Awesome Pro, whose drawing is not kept in this repo (pro-icon.tsx).
 const headwordViews = [
   { view: "character", label: "Character", path: "M349.5 115.7C344.6 103.8 332.9 96 320 96C307.1 96 295.4 103.8 290.5 115.7C197.2 339.7 143.8 467.7 130.5 499.7C123.7 516 131.4 534.7 147.7 541.5C164 548.3 182.7 540.6 189.5 524.3L221.3 448L418.6 448L450.4 524.3C457.2 540.6 475.9 548.3 492.2 541.5C508.5 534.7 516.2 516 509.4 499.7C496.1 467.7 442.7 339.7 349.4 115.7zM392 384L248 384L320 211.2L392 384z" },
-  { view: "animation", label: "Stroke animation", path: "M64 64L576 64L576 576L64 576z" },
+  { view: "animation", label: "Stroke animation", icon: "scribble" },
   { view: "components", label: "Components", path: "M64 136C64 122.8 74.7 112 88 112L136 112C149.3 112 160 122.7 160 136L160 240L184 240C197.3 240 208 250.7 208 264C208 277.3 197.3 288 184 288L88 288C74.7 288 64 277.3 64 264C64 250.7 74.7 240 88 240L112 240L112 160L88 160C74.7 160 64 149.3 64 136zM94.4 365.2C105.8 356.6 119.7 352 134 352L138.9 352C172.6 352 200 379.4 200 413.1C200 432.7 190.6 451 174.8 462.5L150.8 480L184 480C197.3 480 208 490.7 208 504C208 517.3 197.3 528 184 528L93.3 528C77.1 528 64 514.9 64 498.7C64 489.3 68.5 480.5 76.1 475L146.6 423.7C150 421.2 152 417.3 152 413.1C152 405.9 146.1 400 138.9 400L134 400C130.1 400 126.3 401.3 123.2 403.6L102.4 419.2C91.8 427.2 76.8 425 68.8 414.4C60.8 403.8 63 388.8 73.6 380.8L94.4 365.2zM288 128L544 128C561.7 128 576 142.3 576 160C576 177.7 561.7 192 544 192L288 192C270.3 192 256 177.7 256 160C256 142.3 270.3 128 288 128zM288 288L544 288C561.7 288 576 302.3 576 320C576 337.7 561.7 352 544 352L288 352C270.3 352 256 337.7 256 320C256 302.3 270.3 288 288 288zM288 448L544 448C561.7 448 576 462.3 576 480C576 497.7 561.7 512 544 512L288 512C270.3 512 256 497.7 256 480C256 462.3 270.3 448 288 448z" },
 ] as const;
 
@@ -22,7 +23,7 @@ export type HeadwordView = (typeof headwordViews)[number]["view"];
 export function HeadwordViews({ current, onPick }: { current: HeadwordView; onPick: (view: HeadwordView) => void }) {
   return (
     <div aria-label="Headword view" className="headword-views" role="group">
-      {headwordViews.map(({ view, label, path }) => (
+      {headwordViews.map(({ view, label, ...drawing }) => (
         <button
           aria-label={label}
           aria-pressed={view === current}
@@ -32,9 +33,13 @@ export function HeadwordViews({ current, onPick }: { current: HeadwordView; onPi
           title={label}
           type="button"
         >
-          <svg aria-hidden="true" fill="currentColor" focusable="false" viewBox="0 0 640 640">
-            <path d={path} />
-          </svg>
+          {"icon" in drawing ? (
+            <ProIcon name={drawing.icon} />
+          ) : (
+            <svg aria-hidden="true" fill="currentColor" focusable="false" viewBox="0 0 640 640">
+              <path d={drawing.path} />
+            </svg>
+          )}
         </button>
       ))}
     </div>
